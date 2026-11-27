@@ -18,7 +18,7 @@
     justify-content: center;
     align-items: center;
     box-sizing: border-box;
-    overflow: hidden;
+    min-height: 100vh;
   }
   .wrap { max-width: 880px; width: 100%; }
   h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; margin: 0 0 0.9rem; color: #eef2f9; letter-spacing: -0.01em; }
@@ -71,13 +71,24 @@
   }
   #btn-sample:hover { background: #7aa3f3; }
 
-  .chart-wrap { position: relative; height: 210px; margin-bottom: 0.7rem; }
+  .chart-wrap { position: relative; height: 340px; margin-bottom: 0.9rem; }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #9db0cc;
+    text-decoration: none;
+    margin-bottom: 1rem;
+  }
+  .back-link:hover { color: #8fb4f7; }
   #note { font-size: 14px; color: #9db0cc; margin: 0 0 1rem; line-height: 1.45; }
 
   .roulette-label { font-size: 14px; color: #9db0cc; margin: 0 0 7px; }
   .roulette {
     position: relative;
-    height: 38px;
+    height: 48px;
     border-radius: 9px;
     overflow: hidden;
     display: flex;
@@ -116,6 +127,7 @@
 </head>
 <body>
 <div class="wrap">
+  <a class="back-link" href="../">← Все демо</a>
   <h1>Как модель выбирает следующий токен</h1>
 
   <div class="prompt-box">Я иду в <span class="blank" id="blankWord">&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
