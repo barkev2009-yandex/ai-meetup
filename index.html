@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Распределения вероятностей токенов: температура и методы сэмплирования</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #fcfcfb;
+    color: #0b0b0b;
+    margin: 0;
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+  }
+  .wrap { max-width: 720px; width: 100%; }
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 1.5rem; }
+  .controls-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  label { font-size: 14px; color: #52514e; min-width: 110px; }
+  input[type=range] { flex: 1; }
+  #tempOut { font-size: 14px; font-weight: 500; min-width: 32px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  button {
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 0.5px solid rgba(11,11,11,0.15);
+    background: transparent;
+    cursor: pointer;
+  }
+  button:hover { background: rgba(11,11,11,0.05); }
+  button.active { background: #0b0b0b; color: #fff; border-color: #0b0b0b; }
+  .chart-wrap { position: relative; height: 320px; margin-bottom: 1rem; }
+  #note { font-size: 13px; color: #52514e; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Распределение вероятностей выходного токена</h1>
+
+  <div class="controls-row">
+    <label>Температура</label>
+    <input type="range" min="0.1" max="2" step="0.1" value="0.8" id="temp" />
+    <span id="tempOut">0.8</span>
+  </div>
+  <div class="btn-row">
+    <button id="btn-full" class="active">Full (greedy/sampling)</button>
+    <button id="btn-topk">Top-k = 4</button>
+    <button id="btn-topp">Top-p = 0.85</button>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="chart" role="img" aria-label="Столбчатая диаграмма вероятностей токенов при выбранной температуре и методе отбора, ось Y масштабируется под максимум"></canvas>
+  </div>
+
+  <p id="note"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const tokens = ['the','a','this','that','some','an','one','my'];
+const logits = [4.2, 3.9, 3.1, 2.8, 1.9, 1.5, 0.8, 0.3];
+const colors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
+
+function softmax(xs, temp) {
+  const scaled = xs.map(x => x / temp);
+  const m = Math.max(...scaled);
+  const exps = scaled.map(x => Math.exp(x - m));
+  const sum = exps.reduce((a,b)=>a+b,0);
+  return exps.map(e => e/sum);
+}
+
+function applyTopK(probs, k) {
+  const idx = probs.map((p,i)=>i).sort((a,b)=>probs[b]-probs[a]);
+  const keep = new Set(idx.slice(0,k));
+  const masked = probs.map((p,i)=> keep.has(i) ? p : 0);
+  const sum = masked.reduce((a,b)=>a+b,0);
+  return masked.map(p=>p/sum);
+}
+
+function applyTopP(probs, p) {
+  const idx = probs.map((p,i)=>i).sort((a,b)=>probs[b]-probs[a]);
+  let cum = 0, keep = new Set();
+  for (const i of idx) {
+    if (cum >= p) break;
+    keep.add(i);
+    cum += probs[i];
+  }
+  const masked = probs.map((pr,i)=> keep.has(i) ? pr : 0);
+  const sum = masked.reduce((a,b)=>a+b,0);
+  return masked.map(pr=>pr/sum);
+}
+
+let mode = 'full';
+const temp = document.getElementById('temp');
+const tempOut = document.getElementById('tempOut');
+const note = document.getElementById('note');
+const btnFull = document.getElementById('btn-full');
+const btnTopk = document.getElementById('btn-topk');
+const btnTopp = document.getElementById('btn-topp');
+
+const ctx = document.getElementById('chart');
+let chart = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: tokens,
+    datasets: [{ label: 'Вероятность', data: [], backgroundColor: colors, borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 0, max: 1, ticks: { callback: v => (v*100).toFixed(0)+'%' }, grid: { color: '#e1e0d9' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+function setActive(btn) {
+  [btnFull, btnTopk, btnTopp].forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function render() {
+  const t = parseFloat(temp.value);
+  tempOut.textContent = t.toFixed(1);
+  let probs = softmax(logits, t);
+  let noteText = `Softmax при температуре ${t.toFixed(1)} — чем выше температура, тем более плоское (случайное) распределение; чем ниже, тем более острое (уверенное).`;
+
+  if (mode === 'topk') {
+    probs = applyTopK(probs, 4);
+    noteText = `Top-k=4: оставлены только 4 самых вероятных токена, остальные обнулены и вероятности перенормированы.`;
+  } else if (mode === 'topp') {
+    probs = applyTopP(probs, 0.85);
+    noteText = `Top-p=0.85 (nucleus): оставлены токены, чья суммарная вероятность покрывает 85% массы, остальные отброшены.`;
+  }
+
+  const rounded = probs.map(p => Math.round(p*1000)/1000);
+  chart.data.datasets[0].data = rounded;
+
+  const maxVal = Math.max(...rounded);
+  const niceMax = Math.min(1, Math.ceil((maxVal * 1.15) * 20) / 20);
+  chart.options.scales.y.max = niceMax;
+
+  chart.update();
+  note.textContent = noteText;
+}
+
+btnFull.onclick = () => { mode='full'; setActive(btnFull); render(); };
+btnTopk.onclick = () => { mode='topk'; setActive(btnTopk); render(); };
+btnTopp.onclick = () => { mode='topp'; setActive(btnTopp); render(); };
+temp.addEventListener('input', render);
+
+render();
+</script>
+</body>
+</html>
