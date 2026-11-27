@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Как работает tool calling у языковой модели</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #0d1420;
+    color: #e4e9f2;
+    margin: 0;
+    padding: 1.5rem 2.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 760px; width: 100%; }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #9db0cc;
+    text-decoration: none;
+    margin-bottom: 1rem;
+  }
+  .back-link:hover { color: #8fb4f7; }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; margin: 0 0 1.25rem; color: #eef2f9; letter-spacing: -0.01em; }
+  .diagram-wrap { background: rgba(255,255,255,0.02); border: 0.5px solid rgba(146,180,230,0.2); border-radius: 14px; padding: 1.25rem; }
+  text.t, text.ts, text.th { fill: #e4e9f2; font-family: 'Inter', sans-serif; }
+  text.th { font-weight: 500; }
+  .c-gray rect { fill: rgba(146,180,230,0.08); stroke: #6b7a94; }
+  .c-blue rect { fill: rgba(91,141,239,0.14); stroke: #5b8def; }
+  .c-amber rect { fill: rgba(237,161,0,0.14); stroke: #eda100; }
+  .c-teal rect { fill: rgba(27,175,122,0.14); stroke: #1baf7a; }
+  .c-coral rect { fill: rgba(216,90,48,0.14); stroke: #d85a30; }
+  .c-pink rect { fill: rgba(212,83,126,0.14); stroke: #d4537e; }
+  .arr { stroke: #6b7a94; }
+  .node { cursor: default; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="../">← Все демо</a>
+  <h1>Как работает tool calling у языковой модели</h1>
+  <div class="diagram-wrap">
+<svg width="100%" viewBox="0 0 680 400" role="img">
+<title>Горизонтальная схема вызова инструмента языковой моделью с явным циклом возврата</title>
+<desc>Вопрос пользователя идёт в модель, модель решает между текстовым ответом и вызовом инструмента; при вызове инструмента внешняя система выполняет его, а результат по широкой дуге возвращается обратно к модели для нового предсказания.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7a94" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5b8def" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+<g class="node c-gray">
+  <rect x="20" y="30" width="120" height="56" rx="8" stroke-width="0.5"/>
+  <text class="th" x="80" y="50" text-anchor="middle" dominant-baseline="central">Вопрос</text>
+  <text class="ts" x="80" y="68" text-anchor="middle" dominant-baseline="central">пользователя</text>
+</g>
+<line x1="140" y1="58" x2="176" y2="58" class="arr" marker-end="url(#arrow)"/>
+
+<g class="node c-blue">
+  <rect x="176" y="30" width="120" height="56" rx="8" stroke-width="0.5"/>
+  <text class="th" x="236" y="50" text-anchor="middle" dominant-baseline="central">Модель</text>
+  <text class="ts" x="236" y="68" text-anchor="middle" dominant-baseline="central">предсказывает</text>
+</g>
+
+<line x1="236" y1="86" x2="236" y2="122" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-amber">
+  <rect x="166" y="122" width="140" height="56" rx="8" stroke-width="0.5"/>
+  <text class="ts" x="236" y="142" text-anchor="middle" dominant-baseline="central">Текст или вызов</text>
+  <text class="ts" x="236" y="160" text-anchor="middle" dominant-baseline="central">инструмента?</text>
+</g>
+
+<line x1="236" y1="178" x2="236" y2="214" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="270" y="200" text-anchor="middle">текст</text>
+<g class="node c-teal">
+  <rect x="166" y="214" width="140" height="48" rx="8" stroke-width="0.5"/>
+  <text class="th" x="236" y="238" text-anchor="middle" dominant-baseline="central">Финальный ответ</text>
+</g>
+
+<line x1="306" y1="150" x2="386" y2="150" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="346" y="136" text-anchor="middle">вызов</text>
+
+<g class="node c-coral">
+  <rect x="386" y="122" width="140" height="56" rx="8" stroke-width="0.5"/>
+  <text class="th" x="456" y="142" text-anchor="middle" dominant-baseline="central">Токены вызова</text>
+  <text class="ts" x="456" y="160" text-anchor="middle" dominant-baseline="central">web_search(...)</text>
+</g>
+
+<line x1="526" y1="150" x2="562" y2="150" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="544" y="110" text-anchor="middle">вне модели</text>
+
+<g class="node c-pink">
+  <rect x="562" y="122" width="98" height="56" rx="8" stroke-width="0.5"/>
+  <text class="ts" x="611" y="142" text-anchor="middle" dominant-baseline="central">Внешняя</text>
+  <text class="ts" x="611" y="160" text-anchor="middle" dominant-baseline="central">система</text>
+</g>
+
+<path d="M611 178 L611 340 L80 340 L80 86" fill="none" stroke="#5b8def" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow-blue)"/>
+<text class="ts" x="346" y="356" text-anchor="middle">результат дописан в контекст — модель снова предсказывает</text>
+</svg>
+  </div>
+</div>
+</body>
+</html>
