@@ -5,29 +5,52 @@
 <title>Распределения вероятностей токенов: температура и методы сэмплирования</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
     background: #0d1420;
     color: #e4e9f2;
     margin: 0;
-    padding: 2rem;
+    padding: 2.5rem;
     display: flex;
     justify-content: center;
   }
-  .wrap { max-width: 720px; width: 100%; }
-  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin: 0 0 1.5rem; color: #eef2f9; letter-spacing: -0.01em; }
-  .controls-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-  label { font-size: 14px; color: #9db0cc; min-width: 110px; }
-  input[type=range] { flex: 1; accent-color: #5b8def; }
-  #tempOut { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 500; min-width: 32px; }
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .wrap { max-width: 880px; width: 100%; }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; margin: 0 0 1.5rem; color: #eef2f9; letter-spacing: -0.01em; }
+
+  .prompt-box {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px;
+    font-weight: 500;
+    background: rgba(91,141,239,0.08);
+    border: 0.5px solid rgba(146,180,230,0.3);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    color: #eef2f9;
+  }
+  .prompt-box .blank {
+    display: inline-block;
+    min-width: 64px;
+    padding: 2px 10px;
+    border-radius: 8px;
+    background: rgba(91,141,239,0.18);
+    color: #8fb4f7;
+    font-weight: 600;
+  }
+
+  .controls-row { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+  label { font-size: 16px; color: #9db0cc; min-width: 130px; }
+  input[type=range] { flex: 1; accent-color: #5b8def; height: 20px; }
+  #tempOut { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; min-width: 36px; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 2rem; align-items: center; }
   button {
     font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    padding: 6px 12px;
-    border-radius: 8px;
+    font-size: 15px;
+    padding: 9px 16px;
+    border-radius: 10px;
     border: 0.5px solid rgba(146,180,230,0.3);
     background: transparent;
     color: #e4e9f2;
@@ -35,13 +58,63 @@
   }
   button:hover { background: rgba(91,141,239,0.12); }
   button.active { background: #5b8def; color: #0d1420; border-color: #5b8def; }
-  .chart-wrap { position: relative; height: 320px; margin-bottom: 1rem; }
-  #note { font-size: 13px; color: #9db0cc; margin: 0; }
+  .spacer { flex: 1; }
+  #btn-sample {
+    background: #5b8def;
+    color: #0d1420;
+    font-weight: 600;
+    border-color: #5b8def;
+  }
+  #btn-sample:hover { background: #7aa3f3; }
+
+  .chart-wrap { position: relative; height: 340px; margin-bottom: 1.25rem; }
+  #note { font-size: 15px; color: #9db0cc; margin: 0 0 1.75rem; line-height: 1.5; }
+
+  .roulette-label { font-size: 15px; color: #9db0cc; margin: 0 0 8px; }
+  .roulette {
+    position: relative;
+    height: 44px;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    border: 0.5px solid rgba(146,180,230,0.3);
+  }
+  .roulette-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: filter 0.2s;
+  }
+  .roulette-marker {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    width: 3px;
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(255,255,255,0.8);
+    transition: left 0.6s cubic-bezier(.2,.8,.2,1);
+    pointer-events: none;
+  }
+  #sampleResult {
+    font-size: 15px;
+    color: #9db0cc;
+    margin: 10px 0 0;
+    min-height: 22px;
+  }
+  #sampleResult b { color: #8fb4f7; font-family: 'Space Grotesk', sans-serif; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Распределение вероятностей выходного токена</h1>
+  <h1>Как модель выбирает следующий токен</h1>
+
+  <div class="prompt-box">Я иду в <span class="blank" id="blankWord">&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
 
   <div class="controls-row">
     <label>Температура</label>
@@ -49,23 +122,29 @@
     <span id="tempOut">0.3</span>
   </div>
   <div class="btn-row">
-    <button id="btn-full" class="active">Full (greedy/sampling)</button>
+    <button id="btn-full" class="active">Полное распределение</button>
     <button id="btn-topk">Top-k = 4</button>
     <button id="btn-topp">Top-p = 0.85</button>
+    <span class="spacer"></span>
+    <button id="btn-sample">🎲 Сгенерировать токен</button>
   </div>
 
   <div class="chart-wrap">
-    <canvas id="chart" role="img" aria-label="Столбчатая диаграмма вероятностей токенов при выбранной температуре и методе отбора, ось Y масштабируется под максимум"></canvas>
+    <canvas id="chart" role="img" aria-label="Столбчатая диаграмма вероятностей токенов-продолжений фразы «Я иду в», при выбранной температуре и методе отбора"></canvas>
   </div>
 
   <p id="note"></p>
+
+  <p class="roulette-label">Как именно выбирается один токен: вероятности превращаются в отрезки на шкале 0–1, затем бросается случайное число</p>
+  <div class="roulette" id="roulette"></div>
+  <p id="sampleResult"></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
-const tokens = ['the','a','this','that','some','an','one','my'];
+const tokens = ['школу','магазин','кино','парк','лес','гости','армию','туалет'];
 const logits = [4.2, 3.9, 3.1, 2.8, 1.9, 1.5, 0.8, 0.3];
-const colors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
+const colors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#73d279', '#6250d6', '#e34948'];
 
 function softmax(xs, temp) {
   const scaled = xs.map(x => x / temp);
@@ -97,12 +176,17 @@ function applyTopP(probs, p) {
 }
 
 let mode = 'full';
+let currentProbs = [];
 const temp = document.getElementById('temp');
 const tempOut = document.getElementById('tempOut');
 const note = document.getElementById('note');
 const btnFull = document.getElementById('btn-full');
 const btnTopk = document.getElementById('btn-topk');
 const btnTopp = document.getElementById('btn-topp');
+const btnSample = document.getElementById('btn-sample');
+const blankWord = document.getElementById('blankWord');
+const rouletteEl = document.getElementById('roulette');
+const sampleResult = document.getElementById('sampleResult');
 
 const ctx = document.getElementById('chart');
 let chart = new Chart(ctx, {
@@ -115,8 +199,8 @@ let chart = new Chart(ctx, {
     responsive: true, maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      y: { min: 0, max: 1, ticks: { color: '#9db0cc', callback: v => (v*100).toFixed(0)+'%' }, grid: { color: '#1f2c3f' } },
-      x: { ticks: { color: '#9db0cc' }, grid: { display: false } }
+      y: { min: 0, max: 1, ticks: { color: '#9db0cc', font: { size: 13 }, callback: v => (v*100).toFixed(0)+'%' }, grid: { color: '#1f2c3f' } },
+      x: { ticks: { color: '#9db0cc', font: { size: 14 } }, grid: { display: false } }
     }
   }
 });
@@ -124,6 +208,28 @@ let chart = new Chart(ctx, {
 function setActive(btn) {
   [btnFull, btnTopk, btnTopp].forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+}
+
+function buildRoulette(probs) {
+  rouletteEl.innerHTML = '';
+  let cum = 0;
+  probs.forEach((p, i) => {
+    if (p <= 0) return;
+    const seg = document.createElement('div');
+    seg.className = 'roulette-seg';
+    seg.style.width = (p * 100) + '%';
+    seg.style.background = colors[i];
+    seg.style.color = '#0d1420';
+    seg.textContent = p > 0.06 ? tokens[i] : '';
+    seg.title = tokens[i] + ': ' + (p*100).toFixed(1) + '%';
+    rouletteEl.appendChild(seg);
+    cum += p;
+  });
+  const marker = document.createElement('div');
+  marker.className = 'roulette-marker';
+  marker.id = 'rouletteMarker';
+  marker.style.left = '-10px';
+  rouletteEl.appendChild(marker);
 }
 
 function render() {
@@ -141,6 +247,7 @@ function render() {
   }
 
   const rounded = probs.map(p => Math.round(p*1000)/1000);
+  currentProbs = rounded;
   chart.data.datasets[0].data = rounded;
 
   const maxVal = Math.max(...rounded);
@@ -149,11 +256,31 @@ function render() {
 
   chart.update();
   note.textContent = noteText;
+  buildRoulette(rounded);
+  sampleResult.innerHTML = '';
+}
+
+function sampleToken() {
+  if (!currentProbs.length) return;
+  const r = Math.random();
+  let cum = 0, chosen = 0;
+  for (let i = 0; i < currentProbs.length; i++) {
+    cum += currentProbs[i];
+    if (r <= cum) { chosen = i; break; }
+    chosen = i;
+  }
+  const markerPos = r * 100;
+  const marker = document.getElementById('rouletteMarker');
+  if (marker) marker.style.left = `calc(${markerPos}% - 1px)`;
+
+  blankWord.textContent = tokens[chosen];
+  sampleResult.innerHTML = `Случайное число r = <b>${r.toFixed(3)}</b> → попало в отрезок токена «<b>${tokens[chosen]}</b>» (вероятность ${(currentProbs[chosen]*100).toFixed(1)}%)`;
 }
 
 btnFull.onclick = () => { mode='full'; setActive(btnFull); render(); };
 btnTopk.onclick = () => { mode='topk'; setActive(btnTopk); render(); };
 btnTopp.onclick = () => { mode='topp'; setActive(btnTopp); render(); };
+btnSample.onclick = sampleToken;
 temp.addEventListener('input', render);
 
 render();
