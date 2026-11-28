@@ -26,7 +26,43 @@
     background: transparent;
   }
   body.embed .back-link { display: none; }
-  body.embed h1 { font-size: 19px; margin-bottom: 0.6rem; }
+  body.embed h1 { font-size: 18px; margin-bottom: 0.6rem; }
+  body.embed .wrap {
+    max-width: none;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 0 2rem;
+    align-items: start;
+  }
+  body.embed .col-left { grid-column: 1; }
+  body.embed .col-right {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+  }
+  body.embed .chart-wrap { height: 230px; }
+  body.embed .roulette-label { margin-bottom: 10px; }
+  body.embed .roulette {
+    flex-direction: column;
+    height: 320px;
+  }
+  body.embed .roulette-seg {
+    width: 100% !important;
+    height: auto;
+    writing-mode: horizontal-tb;
+  }
+  body.embed .roulette-marker {
+    left: -6px !important;
+    right: -6px;
+    width: auto !important;
+    top: 0;
+    bottom: auto;
+    height: 3px;
+    box-shadow: 0 0 8px rgba(255,255,255,0.8);
+  }
   .wrap { max-width: 880px; width: 100%; }
   h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; margin: 0 0 0.9rem; color: #eef2f9; letter-spacing: -0.01em; }
 
@@ -134,33 +170,37 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back-link" href="../">← Все демо</a>
-  <h1>Как модель выбирает следующий токен</h1>
+  <div class="col-left">
+    <a class="back-link" href="../">← Все демо</a>
+    <h1>Как модель выбирает следующий токен</h1>
 
-  <div class="prompt-box">Я иду в <span class="blank" id="blankWord">&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
+    <div class="prompt-box">Я иду в <span class="blank" id="blankWord">&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
 
-  <div class="controls-row">
-    <label>Температура</label>
-    <input type="range" min="0.1" max="2" step="0.1" value="0.3" id="temp" />
-    <span id="tempOut">0.3</span>
+    <div class="controls-row">
+      <label>Температура</label>
+      <input type="range" min="0.1" max="2" step="0.1" value="0.3" id="temp" />
+      <span id="tempOut">0.3</span>
+    </div>
+    <div class="btn-row">
+      <button id="btn-full" class="active">Полное распределение</button>
+      <button id="btn-topk">Top-k = 4</button>
+      <button id="btn-topp">Top-p = 0.85</button>
+      <span class="spacer"></span>
+      <button id="btn-sample">🎲 Сгенерировать токен</button>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="chart" role="img" aria-label="Столбчатая диаграмма вероятностей токенов-продолжений фразы «Я иду в», при выбранной температуре и методе отбора"></canvas>
+    </div>
+
+    <p id="note"></p>
   </div>
-  <div class="btn-row">
-    <button id="btn-full" class="active">Полное распределение</button>
-    <button id="btn-topk">Top-k = 4</button>
-    <button id="btn-topp">Top-p = 0.85</button>
-    <span class="spacer"></span>
-    <button id="btn-sample">🎲 Сгенерировать токен</button>
+
+  <div class="col-right">
+    <p class="roulette-label">Как именно выбирается один токен: вероятности превращаются в отрезки на шкале 0–1, затем бросается случайное число</p>
+    <div class="roulette" id="roulette"></div>
+    <p id="sampleResult"></p>
   </div>
-
-  <div class="chart-wrap">
-    <canvas id="chart" role="img" aria-label="Столбчатая диаграмма вероятностей токенов-продолжений фразы «Я иду в», при выбранной температуре и методе отбора"></canvas>
-  </div>
-
-  <p id="note"></p>
-
-  <p class="roulette-label">Как именно выбирается один токен: вероятности превращаются в отрезки на шкале 0–1, затем бросается случайное число</p>
-  <div class="roulette" id="roulette"></div>
-  <p id="sampleResult"></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
@@ -235,23 +275,24 @@ function setActive(btn) {
 
 function buildRoulette(probs) {
   rouletteEl.innerHTML = '';
-  let cum = 0;
+  const vertical = document.body.classList.contains('embed');
   probs.forEach((p, i) => {
     if (p <= 0) return;
     const seg = document.createElement('div');
     seg.className = 'roulette-seg';
-    seg.style.width = (p * 100) + '%';
+    if (vertical) seg.style.height = (p * 100) + '%';
+    else seg.style.width = (p * 100) + '%';
     seg.style.background = colors[i];
     seg.style.color = '#0d1420';
     seg.textContent = p > 0.06 ? tokens[i] : '';
     seg.title = tokens[i] + ': ' + (p*100).toFixed(1) + '%';
     rouletteEl.appendChild(seg);
-    cum += p;
   });
   const marker = document.createElement('div');
   marker.className = 'roulette-marker';
   marker.id = 'rouletteMarker';
-  marker.style.left = '-10px';
+  if (vertical) marker.style.top = '-10px';
+  else marker.style.left = '-10px';
   rouletteEl.appendChild(marker);
 }
 
@@ -294,7 +335,10 @@ function sampleToken() {
   }
   const markerPos = r * 100;
   const marker = document.getElementById('rouletteMarker');
-  if (marker) marker.style.left = `calc(${markerPos}% - 1px)`;
+  if (marker) {
+    if (document.body.classList.contains('embed')) marker.style.top = `calc(${markerPos}% - 1px)`;
+    else marker.style.left = `calc(${markerPos}% - 1px)`;
+  }
 
   blankWord.textContent = tokens[chosen];
   sampleResult.innerHTML = `Случайное число r = <b>${r.toFixed(3)}</b> → попало в отрезок токена «<b>${tokens[chosen]}</b>» (вероятность ${(currentProbs[chosen]*100).toFixed(1)}%)`;
