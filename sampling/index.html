@@ -154,15 +154,6 @@
     transition: top 0.6s cubic-bezier(.2,.8,.2,1);
     pointer-events: none;
   }
-  #sampleResult {
-    font-size: 12px;
-    color: #9db0cc;
-    margin: 8px 0 0;
-    min-height: 16px;
-    text-align: center;
-  }
-  #sampleResult b { color: #8fb4f7; font-family: 'Space Grotesk', sans-serif; }
-
   @media (max-width: 720px) {
     .main-row { flex-direction: column; }
     .roulette { min-height: 70px; }
@@ -202,7 +193,6 @@
 
     <div class="col-right">
       <div class="roulette" id="roulette"></div>
-      <p id="sampleResult"></p>
     </div>
   </div>
 </div>
@@ -254,7 +244,6 @@ const btnTopp = document.getElementById('btn-topp');
 const btnSample = document.getElementById('btn-sample');
 const blankWord = document.getElementById('blankWord');
 const rouletteEl = document.getElementById('roulette');
-const sampleResult = document.getElementById('sampleResult');
 
 const ctx = document.getElementById('chart');
 let chart = new Chart(ctx, {
@@ -324,7 +313,6 @@ function render() {
   chart.update();
   note.textContent = noteText;
   buildRoulette(rounded);
-  sampleResult.innerHTML = '';
 }
 
 function sampleToken() {
@@ -340,7 +328,6 @@ function sampleToken() {
   if (marker) marker.style.top = `calc(${r * 100}% - 1px)`;
 
   blankWord.textContent = tokens[chosen];
-  sampleResult.innerHTML = `Случайное число r = <b>${r.toFixed(3)}</b> → попало в отрезок токена «<b>${tokens[chosen]}</b>» (вероятность ${(currentProbs[chosen]*100).toFixed(1)}%)`;
 }
 
 btnFull.onclick = () => { mode='full'; setActive(btnFull); render(); };
