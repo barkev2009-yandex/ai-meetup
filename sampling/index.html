@@ -68,8 +68,8 @@
     flex: 1;
     min-height: 0;
   }
-  .col-left { flex: 1.5; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-  .col-right { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .col-left { flex: 2.6; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .col-right { flex: 1; max-width: 130px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 
   .controls-row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
   label { font-size: 14px; color: #9db0cc; min-width: 100px; }
@@ -113,9 +113,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
+    line-height: 1.15;
+    padding: 2px;
     overflow: hidden;
   }
   .roulette-marker {
@@ -181,6 +184,7 @@
 const tokens = ['школу','магазин','кино','парк','лес','гости','армию','туалет'];
 const logits = [4.2, 3.9, 3.1, 2.8, 1.9, 1.5, 0.8, 0.3];
 const colors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#73d279', '#6250d6', '#e34948'];
+const rouletteColors = ['#4a6a94', '#a57256', '#3f8a71', '#a1854a', '#a37489', '#6b8f6e', '#625a84', '#a15a58'];
 
 function softmax(xs, temp) {
   const scaled = xs.map(x => x / temp);
@@ -253,9 +257,9 @@ function buildRoulette(probs) {
     const seg = document.createElement('div');
     seg.className = 'roulette-seg';
     seg.style.height = (p * 100) + '%';
-    seg.style.background = colors[i];
-    seg.style.color = '#0d1420';
-    seg.textContent = p > 0.07 ? tokens[i] : '';
+    seg.style.background = rouletteColors[i];
+    seg.style.color = 'rgba(255,255,255,0.85)';
+    seg.textContent = p > 0.1 ? tokens[i] : '';
     seg.title = tokens[i] + ': ' + (p*100).toFixed(1) + '%';
     rouletteEl.appendChild(seg);
   });
