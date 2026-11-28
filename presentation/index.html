@@ -111,9 +111,9 @@
   }
 
   .split-row {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 3vw;
     width: 100%;
     max-width: 1200px;
     flex: 1;
@@ -124,8 +124,8 @@
     width: min(460px, 94%);
     min-width: 0;
     text-align: left;
-    margin: 0 auto;
-    transition: margin 0.6s cubic-bezier(.22,.9,.3,1);
+    margin-left: calc(50% - min(230px, 47%));
+    transition: margin-left 0.6s cubic-bezier(.22,.9,.3,1);
   }
   .split-right {
     flex: none;
@@ -134,9 +134,10 @@
     height: 100%;
     opacity: 0;
     overflow: hidden;
+    margin-left: 3vw;
     transition: width 0.6s cubic-bezier(.22,.9,.3,1), opacity 0.5s ease 0.15s;
   }
-  #mcp-slide.expanded .split-left { margin: 0; }
+  #mcp-slide.expanded .split-left { margin-left: 0; }
   #mcp-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
 
   .mcp-def {
@@ -154,12 +155,11 @@
     background: linear-gradient(180deg, #5b8def, #8fb4f7);
     border-radius: 4px;
   }
-  .mcp-def-term {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(17px, 1.9vw, 21px);
-    font-weight: 600;
-    color: #eef2f9;
-    margin: 0 0 0.4rem;
+  .h1-sub {
+    font-size: 0.5em;
+    font-weight: 400;
+    color: #76839c;
+    letter-spacing: 0;
   }
   .mcp-def-text {
     font-size: clamp(15px, 1.5vw, 18px);
@@ -366,9 +366,8 @@
     <div class="split-row">
       <div class="split-left">
         <p class="eyebrow">Инфраструктура</p>
-        <h1>MCP</h1>
+        <h1>MCP <span class="h1-sub">(Model Context Protocol)</span></h1>
         <div class="mcp-def">
-          <p class="mcp-def-term">Model Context Protocol</p>
           <p class="mcp-def-text">Протокол для стандартизации взаимодействия ИИ-ассистентов с внешними системами.</p>
         </div>
         <p class="body">Каждый MCP-сервер предоставляет <span class="highlight">MCP-инструменты</span> — вызываемые действия с чётким описанием.</p>
