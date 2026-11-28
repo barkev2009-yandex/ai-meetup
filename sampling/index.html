@@ -7,76 +7,50 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
     background: #0d1420;
     color: #e4e9f2;
     margin: 0;
-    padding: 1.5rem 2.5rem;
+    padding: 1.5rem 2rem;
     display: flex;
     justify-content: center;
-    align-items: center;
-    box-sizing: border-box;
     min-height: 100vh;
-    overflow: hidden;
+    overflow-x: hidden;
   }
-  body.embed {
-    padding: 1.1rem 1.75rem;
-    background: transparent;
+  body.embed { background: transparent; padding: 1rem 1.5rem; }
+
+  .page { max-width: 1040px; width: 100%; display: flex; flex-direction: column; }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #9db0cc;
+    text-decoration: none;
+    margin-bottom: 0.75rem;
   }
+  .back-link:hover { color: #8fb4f7; }
   body.embed .back-link { display: none; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin: 0 0 0.75rem; color: #eef2f9; letter-spacing: -0.01em; }
   body.embed h1 { font-size: 18px; margin-bottom: 0.6rem; }
-  body.embed .wrap {
-    max-width: none;
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    gap: 0 2rem;
-    align-items: start;
-  }
-  body.embed .col-left { grid-column: 1; }
-  body.embed .col-right {
-    grid-column: 2;
-    grid-row: 1 / span 6;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: 100%;
-  }
-  body.embed .chart-wrap { height: 230px; }
-  body.embed .roulette-label { margin-bottom: 10px; }
-  body.embed .roulette {
-    flex-direction: column;
-    height: 320px;
-  }
-  body.embed .roulette-seg {
-    width: 100% !important;
-    height: auto;
-    writing-mode: horizontal-tb;
-  }
-  body.embed .roulette-marker {
-    left: -6px !important;
-    right: -6px;
-    width: auto !important;
-    top: 0;
-    bottom: auto;
-    height: 3px;
-    box-shadow: 0 0 8px rgba(255,255,255,0.8);
-  }
-  .wrap { max-width: 880px; width: 100%; }
-  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; margin: 0 0 0.9rem; color: #eef2f9; letter-spacing: -0.01em; }
 
   .prompt-box {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 500;
     background: rgba(91,141,239,0.08);
     border: 0.5px solid rgba(146,180,230,0.3);
     border-radius: 12px;
-    padding: 0.8rem 1.25rem;
-    margin-bottom: 1.1rem;
+    padding: 0.65rem 1.1rem;
+    margin-bottom: 1rem;
     color: #eef2f9;
   }
+  body.embed .prompt-box { font-size: 17px; padding: 0.5rem 0.9rem; margin-bottom: 0.75rem; }
   .prompt-box .blank {
     display: inline-block;
     min-width: 64px;
@@ -87,119 +61,118 @@
     font-weight: 600;
   }
 
-  .controls-row { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
-  label { font-size: 15px; color: #9db0cc; min-width: 120px; }
-  input[type=range] { flex: 1; accent-color: #5b8def; height: 18px; }
-  #tempOut { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; min-width: 34px; }
+  .main-row {
+    display: flex;
+    gap: 2rem;
+    align-items: stretch;
+    flex: 1;
+    min-height: 0;
+  }
+  .col-left { flex: 1.5; min-width: 0; display: flex; flex-direction: column; }
+  .col-right { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
-  .btn-row { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 0.9rem; align-items: center; }
+  .controls-row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  label { font-size: 14px; color: #9db0cc; min-width: 100px; }
+  input[type=range] { flex: 1; accent-color: #5b8def; height: 18px; }
+  #tempOut { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; min-width: 32px; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 0.8rem; align-items: center; }
   button {
     font-family: 'Inter', sans-serif;
-    font-size: 14px;
-    padding: 7px 14px;
+    font-size: 13px;
+    padding: 7px 13px;
     border-radius: 9px;
     border: 0.5px solid rgba(146,180,230,0.3);
     background: transparent;
     color: #e4e9f2;
     cursor: pointer;
+    white-space: nowrap;
   }
   button:hover { background: rgba(91,141,239,0.12); }
   button.active { background: #5b8def; color: #0d1420; border-color: #5b8def; }
   .spacer { flex: 1; }
-  #btn-sample {
-    background: #5b8def;
-    color: #0d1420;
-    font-weight: 600;
-    border-color: #5b8def;
-  }
+  #btn-sample { background: #5b8def; color: #0d1420; font-weight: 600; border-color: #5b8def; }
   #btn-sample:hover { background: #7aa3f3; }
 
-  .chart-wrap { position: relative; height: 280px; margin-bottom: 0.9rem; }
+  .chart-wrap { position: relative; flex: 1; min-height: 160px; margin-bottom: 0.6rem; }
+  #note { font-size: 13px; color: #9db0cc; margin: 0; line-height: 1.4; }
 
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    color: #9db0cc;
-    text-decoration: none;
-    margin-bottom: 1rem;
-  }
-  .back-link:hover { color: #8fb4f7; }
-  #note { font-size: 14px; color: #9db0cc; margin: 0 0 1rem; line-height: 1.45; }
-
-  .roulette-label { font-size: 14px; color: #9db0cc; margin: 0 0 7px; }
+  .roulette-label { font-size: 13px; color: #9db0cc; margin: 0 0 8px; }
   .roulette {
     position: relative;
-    height: 48px;
+    flex: 1;
+    min-height: 140px;
     border-radius: 9px;
     overflow: hidden;
     display: flex;
+    flex-direction: column;
     border: 0.5px solid rgba(146,180,230,0.3);
   }
   .roulette-seg {
-    height: 100%;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: 'Space Grotesk', sans-serif;
     font-size: 12px;
     font-weight: 500;
-    white-space: nowrap;
     overflow: hidden;
-    transition: filter 0.2s;
   }
   .roulette-marker {
     position: absolute;
-    top: -5px;
-    bottom: -5px;
-    width: 3px;
+    left: -6px;
+    right: -6px;
+    height: 3px;
     background: #ffffff;
     box-shadow: 0 0 8px rgba(255,255,255,0.8);
-    transition: left 0.6s cubic-bezier(.2,.8,.2,1);
+    transition: top 0.6s cubic-bezier(.2,.8,.2,1);
     pointer-events: none;
   }
   #sampleResult {
-    font-size: 14px;
+    font-size: 13px;
     color: #9db0cc;
     margin: 8px 0 0;
-    min-height: 20px;
+    min-height: 18px;
   }
   #sampleResult b { color: #8fb4f7; font-family: 'Space Grotesk', sans-serif; }
+
+  @media (max-width: 720px) {
+    .main-row { flex-direction: column; }
+    .roulette { min-height: 70px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="col-left">
-    <a class="back-link" href="../">← Все демо</a>
-    <h1>Как модель выбирает следующий токен</h1>
+<div class="page">
+  <a class="back-link" href="../">← Все демо</a>
+  <h1>Как модель выбирает следующий токен</h1>
+  <div class="prompt-box">Я иду в <span class="blank" id="blankWord">&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
 
-    <div class="prompt-box">Я иду в <span class="blank" id="blankWord">&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
-
-    <div class="controls-row">
-      <label>Температура</label>
-      <input type="range" min="0.1" max="2" step="0.1" value="0.3" id="temp" />
-      <span id="tempOut">0.3</span>
+  <div class="main-row">
+    <div class="col-left">
+      <div class="controls-row">
+        <label>Температура</label>
+        <input type="range" min="0.1" max="2" step="0.1" value="0.3" id="temp" />
+        <span id="tempOut">0.3</span>
+      </div>
+      <div class="btn-row">
+        <button id="btn-full" class="active">Полное распределение</button>
+        <button id="btn-topk">Top-k = 4</button>
+        <button id="btn-topp">Top-p = 0.85</button>
+        <span class="spacer"></span>
+        <button id="btn-sample">🎲 Сгенерировать токен</button>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart" role="img" aria-label="Столбчатая диаграмма вероятностей токенов-продолжений фразы «Я иду в», при выбранной температуре и методе отбора"></canvas>
+      </div>
+      <p id="note"></p>
     </div>
-    <div class="btn-row">
-      <button id="btn-full" class="active">Полное распределение</button>
-      <button id="btn-topk">Top-k = 4</button>
-      <button id="btn-topp">Top-p = 0.85</button>
-      <span class="spacer"></span>
-      <button id="btn-sample">🎲 Сгенерировать токен</button>
+
+    <div class="col-right">
+      <p class="roulette-label">Как выбирается один токен: вероятности превращаются в отрезки на шкале 0–1, затем бросается случайное число</p>
+      <div class="roulette" id="roulette"></div>
+      <p id="sampleResult"></p>
     </div>
-
-    <div class="chart-wrap">
-      <canvas id="chart" role="img" aria-label="Столбчатая диаграмма вероятностей токенов-продолжений фразы «Я иду в», при выбранной температуре и методе отбора"></canvas>
-    </div>
-
-    <p id="note"></p>
-  </div>
-
-  <div class="col-right">
-    <p class="roulette-label">Как именно выбирается один токен: вероятности превращаются в отрезки на шкале 0–1, затем бросается случайное число</p>
-    <div class="roulette" id="roulette"></div>
-    <p id="sampleResult"></p>
   </div>
 </div>
 
@@ -262,8 +235,8 @@ let chart = new Chart(ctx, {
     responsive: true, maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      y: { min: 0, max: 1, ticks: { color: '#9db0cc', font: { size: 13 }, callback: v => (v*100).toFixed(0)+'%' }, grid: { color: '#1f2c3f' } },
-      x: { ticks: { color: '#9db0cc', font: { size: 14 } }, grid: { display: false } }
+      y: { min: 0, max: 1, ticks: { color: '#9db0cc', font: { size: 12 }, callback: v => (v*100).toFixed(0)+'%' }, grid: { color: '#1f2c3f' } },
+      x: { ticks: { color: '#9db0cc', font: { size: 12 } }, grid: { display: false } }
     }
   }
 });
@@ -275,24 +248,21 @@ function setActive(btn) {
 
 function buildRoulette(probs) {
   rouletteEl.innerHTML = '';
-  const vertical = document.body.classList.contains('embed');
   probs.forEach((p, i) => {
     if (p <= 0) return;
     const seg = document.createElement('div');
     seg.className = 'roulette-seg';
-    if (vertical) seg.style.height = (p * 100) + '%';
-    else seg.style.width = (p * 100) + '%';
+    seg.style.height = (p * 100) + '%';
     seg.style.background = colors[i];
     seg.style.color = '#0d1420';
-    seg.textContent = p > 0.06 ? tokens[i] : '';
+    seg.textContent = p > 0.07 ? tokens[i] : '';
     seg.title = tokens[i] + ': ' + (p*100).toFixed(1) + '%';
     rouletteEl.appendChild(seg);
   });
   const marker = document.createElement('div');
   marker.className = 'roulette-marker';
   marker.id = 'rouletteMarker';
-  if (vertical) marker.style.top = '-10px';
-  else marker.style.left = '-10px';
+  marker.style.top = '-10px';
   rouletteEl.appendChild(marker);
 }
 
@@ -333,12 +303,8 @@ function sampleToken() {
     if (r <= cum) { chosen = i; break; }
     chosen = i;
   }
-  const markerPos = r * 100;
   const marker = document.getElementById('rouletteMarker');
-  if (marker) {
-    if (document.body.classList.contains('embed')) marker.style.top = `calc(${markerPos}% - 1px)`;
-    else marker.style.left = `calc(${markerPos}% - 1px)`;
-  }
+  if (marker) marker.style.top = `calc(${r * 100}% - 1px)`;
 
   blankWord.textContent = tokens[chosen];
   sampleResult.innerHTML = `Случайное число r = <b>${r.toFixed(3)}</b> → попало в отрезок токена «<b>${tokens[chosen]}</b>» (вероятность ${(currentProbs[chosen]*100).toFixed(1)}%)`;
