@@ -94,23 +94,38 @@
 
 <g class="step node c-coral" data-step="3a">
 <path d="M268 245 L350 245 L350 90 L428 90" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
-<rect x="430" y="60" width="220" height="60" rx="12" stroke-width="0.5"/>
-<text class="th" x="540" y="82" text-anchor="middle">MCP-сервер: файлы</text>
-<text class="ts" x="540" y="100" text-anchor="middle">tools, resources</text>
+<rect x="430" y="40" width="220" height="48" rx="12" stroke-width="0.5"/>
+<text class="th" x="540" y="64" text-anchor="middle">MCP-сервер: файлы</text>
+</g>
+<g class="step node c-blue" data-step="3a">
+<rect x="430" y="95" width="104" height="26" rx="13" stroke-width="0.5"/>
+<text class="ts" x="482" y="108" text-anchor="middle">read_file</text>
+<rect x="542" y="95" width="108" height="26" rx="13" stroke-width="0.5"/>
+<text class="ts" x="596" y="108" text-anchor="middle">write_file</text>
 </g>
 
 <g class="step node c-coral" data-step="3b">
 <path d="M268 245 L350 245 L428 245" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
-<rect x="430" y="215" width="220" height="60" rx="12" stroke-width="0.5"/>
-<text class="th" x="540" y="237" text-anchor="middle">MCP-сервер: БД</text>
-<text class="ts" x="540" y="255" text-anchor="middle">tools, resources</text>
+<rect x="430" y="196" width="220" height="48" rx="12" stroke-width="0.5"/>
+<text class="th" x="540" y="220" text-anchor="middle">MCP-сервер: БД</text>
+</g>
+<g class="step node c-blue" data-step="3b">
+<rect x="430" y="251" width="104" height="26" rx="13" stroke-width="0.5"/>
+<text class="ts" x="482" y="264" text-anchor="middle">run_query</text>
+<rect x="542" y="251" width="108" height="26" rx="13" stroke-width="0.5"/>
+<text class="ts" x="596" y="264" text-anchor="middle">insert_row</text>
 </g>
 
 <g class="step node c-coral" data-step="3c">
-<path d="M268 245 L350 245 L350 390 L428 390" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
-<rect x="430" y="360" width="220" height="60" rx="12" stroke-width="0.5"/>
-<text class="th" x="540" y="382" text-anchor="middle">MCP-сервер: веб-поиск</text>
-<text class="ts" x="540" y="400" text-anchor="middle">tools, prompts</text>
+<path d="M268 245 L350 245 L350 388 L428 388" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
+<rect x="430" y="352" width="220" height="48" rx="12" stroke-width="0.5"/>
+<text class="th" x="540" y="376" text-anchor="middle">MCP-сервер: веб-поиск</text>
+</g>
+<g class="step node c-blue" data-step="3c">
+<rect x="430" y="407" width="104" height="26" rx="13" stroke-width="0.5"/>
+<text class="ts" x="482" y="420" text-anchor="middle">web_search</text>
+<rect x="542" y="407" width="108" height="26" rx="13" stroke-width="0.5"/>
+<text class="ts" x="596" y="420" text-anchor="middle">fetch_page</text>
 </g>
 
 <g class="step" data-step="3c" id="dots-group">
@@ -121,7 +136,7 @@
 <animateMotion id="anim2" dur="2.4s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L428 245"/>
 </circle>
 <circle r="3" fill="#D4537E">
-<animateMotion id="anim3" dur="3.6s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L350 390 L428 390"/>
+<animateMotion id="anim3" dur="3.6s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L350 388 L428 388"/>
 </circle>
 </g>
 </svg>
