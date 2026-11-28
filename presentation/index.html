@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Аддитивный редактор — презентация</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: #0d1420;
+    color: #e4e9f2;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  #stage {
+    position: relative;
+    height: 100vh;
+    width: 100vw;
+    perspective: 1800px;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 4rem 8vw;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateZ(-200px) scale(0.92);
+    filter: blur(6px);
+    transition: opacity 0.65s cubic-bezier(.22,.9,.3,1), transform 0.65s cubic-bezier(.22,.9,.3,1), filter 0.65s cubic-bezier(.22,.9,.3,1);
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateZ(0) scale(1);
+    filter: blur(0);
+    z-index: 2;
+  }
+  .slide.prev {
+    opacity: 0;
+    transform: translateZ(-120px) translateX(-6%) scale(0.94);
+    filter: blur(4px);
+  }
+  .slide.next {
+    opacity: 0;
+    transform: translateZ(-120px) translateX(6%) scale(0.94);
+    filter: blur(4px);
+  }
+
+  .eyebrow {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5b8def;
+    font-weight: 500;
+    margin: 0 0 1rem;
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(28px, 4.2vw, 52px);
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0 0 1.5rem;
+    color: #f3f6fc;
+    letter-spacing: -0.015em;
+    max-width: 900px;
+  }
+  .body {
+    font-size: clamp(16px, 1.6vw, 20px);
+    line-height: 1.6;
+    color: #b9c6dc;
+    max-width: 760px;
+  }
+  .body p { margin: 0 0 0.9rem; }
+  .body ul { text-align: left; margin: 0.5rem 0; padding-left: 1.3rem; }
+  .body li { margin-bottom: 0.5rem; }
+  .highlight { color: #8fb4f7; font-weight: 500; }
+  .tag {
+    display: inline-block;
+    background: rgba(91,141,239,0.12);
+    border: 0.5px solid rgba(146,180,230,0.3);
+    color: #8fb4f7;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 13px;
+    margin: 0 6px 6px 0;
+  }
+
+  /* chrome */
+  #progress {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    z-index: 10;
+  }
+  #progress-bar {
+    height: 100%;
+    background: #5b8def;
+    transition: width 0.5s cubic-bezier(.22,.9,.3,1);
+  }
+  #nav {
+    position: fixed;
+    bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 10;
+    background: rgba(13,20,32,0.7);
+    backdrop-filter: blur(10px);
+    border: 0.5px solid rgba(146,180,230,0.2);
+    border-radius: 999px;
+    padding: 8px 14px;
+  }
+  #nav button {
+    background: transparent;
+    border: none;
+    color: #9db0cc;
+    cursor: pointer;
+    font-size: 18px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #nav button:hover { background: rgba(91,141,239,0.15); color: #e4e9f2; }
+  #slide-counter {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    color: #9db0cc;
+    min-width: 54px;
+    text-align: center;
+  }
+
+  #fullscreen-btn {
+    position: fixed;
+    top: 20px; right: 20px;
+    z-index: 10;
+    background: rgba(13,20,32,0.7);
+    backdrop-filter: blur(10px);
+    border: 0.5px solid rgba(146,180,230,0.25);
+    color: #9db0cc;
+    border-radius: 10px;
+    width: 40px; height: 40px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #fullscreen-btn:hover { color: #e4e9f2; border-color: rgba(91,141,239,0.5); }
+
+  #back-link {
+    position: fixed;
+    top: 20px; left: 20px;
+    z-index: 10;
+    font-size: 13px;
+    color: #9db0cc;
+    text-decoration: none;
+    background: rgba(13,20,32,0.7);
+    backdrop-filter: blur(10px);
+    border: 0.5px solid rgba(146,180,230,0.2);
+    border-radius: 10px;
+    padding: 9px 14px;
+  }
+  #back-link:hover { color: #8fb4f7; }
+</style>
+</head>
+<body>
+
+<a id="back-link" href="../">← Все демо</a>
+<button id="fullscreen-btn" onclick="toggleFullscreen()" aria-label="Полноэкранный режим">⛶</button>
+
+<div id="stage">
+
+  <section class="slide" data-index="0">
+    <p class="eyebrow">Митап</p>
+    <h1>Аддитивный редактор</h1>
+    <p class="body">Настолько было лень думать над заголовком ¯\_(ツ)_/¯</p>
+  </section>
+
+  <section class="slide" data-index="1">
+    <p class="eyebrow">Цели митапа</p>
+    <h1>Зачем мы здесь</h1>
+    <div class="body">
+      <ul>
+        <li>Познакомить с аддитивным редактором</li>
+        <li>Приближённо структурировать всё, что сейчас известно про ИИ — а появилось много чего</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-index="2">
+    <p class="eyebrow">История</p>
+    <h1>Идея LLM</h1>
+    <p class="body">
+      В середине XX века была издана статья, показывающая, что в естественном языке можно довольно точно предсказать каждую следующую букву, основываясь на контексте предыдущего текста. Так появилась идея о том, что естественный язык, кажущийся непредсказуемым, имеет структуру, которую можно просчитать методами статистики.
+      <br><br>
+      Автор статьи — <span class="highlight">Claude Shannon</span>.
+    </p>
+  </section>
+
+  <section class="slide" data-index="3">
+    <p class="eyebrow">Механика</p>
+    <h1>Что под капотом LLM?</h1>
+    <div class="body">
+      <p>LLM (Large Language Model) — языковая модель, «мозг» любого ИИ-ассистента по типу Claude / ChatGPT и т.д.</p>
+      <p>
+        <span class="tag">токенизация</span>
+        <span class="tag">векторизация</span>
+        <span class="tag">трансформер</span>
+        <span class="tag">предсказание</span>
+        <span class="tag">сэмплирование</span>
+        <span class="tag">и по новой →</span>
+      </p>
+      <p>Так что LLM <span class="highlight">никогда не знают</span>, что говорить — они <span class="highlight">предсказывают</span>, какой токен пойдёт следующим. Чистая линейная алгебра и статистика.</p>
+      <p>На каждый токен у больших моделей уходят миллиарды операций.</p>
+    </div>
+  </section>
+
+  <section class="slide" data-index="4">
+    <p class="eyebrow">Детали</p>
+    <h1>Токенизация</h1>
+    <div class="body">
+      <p>Токен — нечто среднее между словом и символом.</p>
+      <ul>
+        <li>Символы потребовали бы больше вычислений и потерю в точности предсказания</li>
+        <li>Слова раздули бы словари и ломались бы на нестандартностях (эмодзи, опечатки, имена собственные)</li>
+        <li>Тренировка токенизатора происходит вне работы пользователя</li>
+        <li>В векторизатор попадают даже не токены, а их айдишники</li>
+        <li>Выходные токены дороже входных — на генерацию требуется больше вычислений, чем на обработку входа</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-index="5">
+    <p class="eyebrow">Демо</p>
+    <h1>Выход LLM: великий и ужасный</h1>
+    <p class="body">Как LLM выбирает следующий токен?</p>
+  </section>
+
+  <section class="slide" data-index="6">
+    <p class="eyebrow">Провалы</p>
+    <h1>Почему модель может «уверенно» нести бред?</h1>
+    <div class="body">
+      <ul>
+        <li>Нет понимания правда/неправда</li>
+        <li>Тренировка на «уверенных» формулировках</li>
+        <li>Температура модели</li>
+        <li>Пробелы заполняются — нет варианта сказать «не знаю»</li>
+        <li>«Снежный ком» от одной ошибки в контексте</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-index="7">
+    <p class="eyebrow">Решения</p>
+    <h1>Как бороться?</h1>
+    <div class="body">
+      <ul>
+        <li>Дообучение</li>
+        <li>Дополнительные инструменты</li>
+        <li>Мульти-сэмплирование</li>
+        <li>Грамотный промптинг</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-index="8">
+    <p class="eyebrow">Инфраструктура</p>
+    <h1>MCP</h1>
+    <p class="body">Протокол, хост, клиент, сервер — как агент получает доступ к инструментам.</p>
+  </section>
+
+  <section class="slide" data-index="9">
+    <p class="eyebrow">Практика</p>
+    <h1>Промпт-инжиниринг</h1>
+    <div class="body">
+      <ul>
+        <li>Декомпозиция задачи</li>
+        <li>Артефакты разного рода для более стабильной работы модели</li>
+        <li>Структура промпта: контекст, описание фич, примеры, поведение, роли</li>
+        <li>Для сложных задач — просить модель пересказать суть своими словами</li>
+        <li>Маркеры, теги, структурирование текста</li>
+        <li>Итеративность</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-index="10">
+    <p class="eyebrow">Контекст</p>
+    <h1>«Память» модели</h1>
+    <div class="body">
+      <p>Контекст — количество токенов, одномоментно попадающих в модель.</p>
+      <p>Сама LLM не обладает памятью. Важен порядок расположения информации.</p>
+      <p>Входные токены считаются каждый раз заново — чем длиннее сессия, тем больше плата за вход, тем медленнее генерация, тем выше вероятность галлюцинирования.</p>
+    </div>
+  </section>
+
+  <section class="slide" data-index="11">
+    <p class="eyebrow">Решения</p>
+    <h1>Как бороться?</h1>
+    <div class="body">
+      <ul>
+        <li>Артефакты для долговременного хранения информации</li>
+        <li>Чистка контекста / суммаризация диалога</li>
+        <li>RAG-подход — поиск по векторной БД, срабатывает до фазы трансформера</li>
+        <li>AGENTS.md</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-index="12">
+    <p class="eyebrow">Практика</p>
+    <h1>AGENTS.md</h1>
+    <p class="body">Пишется один раз и задаёт более узкий контекст для модели, повышая корректность ответов. Переиспользуется — нет надобности каждый раз писать «я веб-разработчик, работаю в проприетарной платформе».</p>
+  </section>
+
+  <section class="slide" data-index="13">
+    <p class="eyebrow">Реклама</p>
+    <h1>Welcome to Unicraft!</h1>
+  </section>
+
+</div>
+
+<div id="progress"><div id="progress-bar"></div></div>
+<div id="nav">
+  <button onclick="go(-1)" aria-label="Предыдущий слайд">‹</button>
+  <span id="slide-counter">1 / 14</span>
+  <button onclick="go(1)" aria-label="Следующий слайд">›</button>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+
+function render() {
+  slides.forEach((s, i) => {
+    s.classList.remove('active', 'prev', 'next');
+    if (i === current) s.classList.add('active');
+    else if (i === current - 1) s.classList.add('prev');
+    else if (i === current + 1) s.classList.add('next');
+  });
+  document.getElementById('slide-counter').textContent = `${current + 1} / ${slides.length}`;
+  document.getElementById('progress-bar').style.width = `${((current + 1) / slides.length) * 100}%`;
+}
+
+function go(delta) {
+  const next = current + delta;
+  if (next < 0 || next >= slides.length) return;
+  current = next;
+  render();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { go(1); e.preventDefault(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { go(-1); e.preventDefault(); }
+  if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+});
+
+let touchStartX = 0;
+document.getElementById('stage').addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.getElementById('stage').addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+});
+
+let wheelLock = false;
+document.getElementById('stage').addEventListener('wheel', (e) => {
+  if (wheelLock) return;
+  if (Math.abs(e.deltaY) < 30) return;
+  wheelLock = true;
+  go(e.deltaY > 0 ? 1 : -1);
+  setTimeout(() => wheelLock = false, 700);
+}, { passive: true });
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+render();
+</script>
+</body>
+</html>
