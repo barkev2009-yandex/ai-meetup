@@ -121,6 +121,36 @@
   }
   .split-left { flex: 1; min-width: 0; text-align: left; }
   .split-right { flex: 1.3; min-width: 0; height: 100%; }
+  .definition {
+    background: rgba(91,141,239,0.08);
+    border-left: 3px solid #5b8def;
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.3rem;
+    max-width: 520px;
+    margin-top: 0.5rem;
+  }
+  .definition-term {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(15px, 1.5vw, 18px);
+    font-weight: 600;
+    color: #8fb4f7;
+    margin: 0 0 0.4rem;
+  }
+  .definition-text {
+    font-size: clamp(15px, 1.5vw, 18px);
+    line-height: 1.55;
+    color: #c3cee2;
+    margin: 0;
+  }
+  .primitives { margin-top: 1.3rem; }
+  .primitives-title {
+    font-size: 13px;
+    color: #76839c;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 0.6rem;
+  }
+  .primitives .tag { display: block; width: fit-content; margin: 0 0 8px; }
   .split-right iframe {
     width: 100%;
     height: 100%;
@@ -131,20 +161,19 @@
 
   /* chrome */
   #progress {
-    position: fixed;
-    bottom: 14px; left: 0; right: 0;
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 6px;
-    z-index: 10;
-    pointer-events: none;
+    padding: 0 6px;
+    border-left: 0.5px solid rgba(146,180,230,0.2);
+    margin-left: 4px;
   }
   .progress-dot {
     width: 7px; height: 7px;
     border-radius: 50%;
     background: rgba(255,255,255,0.15);
     cursor: pointer;
-    pointer-events: auto;
     transition: background 0.3s ease, transform 0.2s ease;
   }
   .progress-dot:hover { transform: scale(1.3); }
@@ -163,6 +192,7 @@
     border: 0.5px solid rgba(146,180,230,0.2);
     border-radius: 999px;
     padding: 8px 14px;
+    max-width: 90vw;
   }
   #nav button {
     background: transparent;
@@ -321,7 +351,16 @@
       <div class="split-left">
         <p class="eyebrow">Инфраструктура</p>
         <h1>MCP</h1>
-        <p class="body">Model Context Protocol — протокол для стандартизации взаимодействия ИИ-ассистентов с внешними системами.</p>
+        <div class="definition">
+          <p class="definition-term">Model Context Protocol</p>
+          <p class="definition-text">Протокол для стандартизации взаимодействия ИИ-ассистентов с внешними системами.</p>
+        </div>
+        <div class="primitives">
+          <p class="primitives-title">Что отдаёт MCP-сервер</p>
+          <p class="tag">tools — действия</p>
+          <p class="tag">resources — данные для чтения</p>
+          <p class="tag">prompts — шаблоны запросов</p>
+        </div>
       </div>
       <div class="split-right">
         <iframe id="mcp-iframe" src="../mcp/?embed=1" title="Архитектура MCP: пошаговая диаграмма" loading="lazy"></iframe>
@@ -380,11 +419,11 @@
 
 </div>
 
-<div id="progress"></div>
 <div id="nav">
   <button onclick="go(-1)" aria-label="Предыдущий слайд">‹</button>
   <span id="slide-counter">1 / 14</span>
   <button onclick="go(1)" aria-label="Следующий слайд">›</button>
+  <div id="progress"></div>
 </div>
 
 <script>
