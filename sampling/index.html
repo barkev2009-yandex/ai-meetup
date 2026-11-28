@@ -39,29 +39,30 @@
   h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin: 0 0 0.75rem; color: #eef2f9; letter-spacing: -0.01em; }
   body.embed h1 { font-size: 18px; margin-bottom: 0.6rem; }
 
-  .prompt-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
-  body.embed .prompt-row { margin-bottom: 0.75rem; }
+  .prompt-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1.8rem; }
+  body.embed .prompt-row { margin-bottom: 1.3rem; }
 
   .prompt-box {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 22px;
-    font-weight: 500;
-    background: rgba(91,141,239,0.1);
-    border: 0.5px solid rgba(146,180,230,0.35);
-    border-radius: 12px;
-    padding: 0.7rem 1.1rem;
+    font-size: 24px;
+    font-weight: 600;
+    background: rgba(91,141,239,0.16);
+    border: 1.5px solid rgba(146,180,230,0.55);
+    border-radius: 14px;
+    padding: 0.85rem 1.3rem;
     color: #eef2f9;
     flex: 1;
     min-width: 0;
+    box-shadow: 0 4px 20px rgba(91,141,239,0.12);
   }
-  body.embed .prompt-box { font-size: 18px; padding: 0.55rem 0.9rem; }
+  body.embed .prompt-box { font-size: 19px; padding: 0.65rem 1rem; }
   .prompt-box .blank {
     display: inline-block;
-    min-width: 72px;
-    padding: 2px 10px;
+    min-width: 76px;
+    padding: 3px 12px;
     border-radius: 8px;
-    background: rgba(91,141,239,0.22);
-    color: #9fc1fb;
+    background: #5b8def;
+    color: #0d1420;
     font-weight: 700;
   }
 
@@ -96,12 +97,13 @@
   .col-left { flex: 2.6; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
   .col-right { flex: 1; max-width: 130px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 
-  .controls-row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
-  label { font-size: 14px; color: #9db0cc; min-width: 100px; }
-  input[type=range] { flex: 1; accent-color: #5b8def; height: 18px; }
+  .controls-row { display: flex; align-items: center; gap: 14px; margin-bottom: 0.8rem; flex-wrap: wrap; }
+  .temp-group { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+  label { font-size: 14px; color: #9db0cc; white-space: nowrap; }
+  input[type=range] { width: 130px; accent-color: #5b8def; height: 18px; }
   #tempOut { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; min-width: 32px; }
 
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 0.8rem; align-items: center; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .mode-btn {
     font-family: 'Inter', sans-serif;
     font-size: 13px;
@@ -181,14 +183,16 @@
   <div class="main-row">
     <div class="col-left">
       <div class="controls-row">
-        <label>Температура</label>
-        <input type="range" min="0.1" max="2" step="0.1" value="0.3" id="temp" />
-        <span id="tempOut">0.3</span>
-      </div>
-      <div class="btn-row">
-        <button class="mode-btn" id="btn-full">Полное распределение</button>
-        <button class="mode-btn" id="btn-topk">Top-k = 4</button>
-        <button class="mode-btn" id="btn-topp">Top-p = 0.85</button>
+        <div class="temp-group">
+          <label>Температура</label>
+          <input type="range" min="0.1" max="2" step="0.1" value="0.3" id="temp" />
+          <span id="tempOut">0.3</span>
+        </div>
+        <div class="btn-row">
+          <button class="mode-btn" id="btn-full">Полное распределение</button>
+          <button class="mode-btn" id="btn-topk">Top-k = 4</button>
+          <button class="mode-btn" id="btn-topp">Top-p = 0.85</button>
+        </div>
       </div>
       <div class="chart-wrap">
         <canvas id="chart" role="img" aria-label="Столбчатая диаграмма вероятностей токенов-продолжений фразы «Я иду в», при выбранной температуре и методе отбора"></canvas>
