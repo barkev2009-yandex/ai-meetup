@@ -39,27 +39,52 @@
   h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin: 0 0 0.75rem; color: #eef2f9; letter-spacing: -0.01em; }
   body.embed h1 { font-size: 18px; margin-bottom: 0.6rem; }
 
+  .prompt-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  body.embed .prompt-row { margin-bottom: 0.75rem; }
+
   .prompt-box {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 500;
-    background: rgba(91,141,239,0.08);
-    border: 0.5px solid rgba(146,180,230,0.3);
+    background: rgba(91,141,239,0.1);
+    border: 0.5px solid rgba(146,180,230,0.35);
     border-radius: 12px;
-    padding: 0.65rem 1.1rem;
-    margin-bottom: 1rem;
+    padding: 0.7rem 1.1rem;
     color: #eef2f9;
+    flex: 1;
+    min-width: 0;
   }
-  body.embed .prompt-box { font-size: 17px; padding: 0.5rem 0.9rem; margin-bottom: 0.75rem; }
+  body.embed .prompt-box { font-size: 18px; padding: 0.55rem 0.9rem; }
   .prompt-box .blank {
     display: inline-block;
-    min-width: 64px;
+    min-width: 72px;
     padding: 2px 10px;
     border-radius: 8px;
-    background: rgba(91,141,239,0.18);
-    color: #8fb4f7;
-    font-weight: 600;
+    background: rgba(91,141,239,0.22);
+    color: #9fc1fb;
+    font-weight: 700;
   }
+
+  #btn-sample {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #5b8def;
+    border: none;
+    color: #0d1420;
+    cursor: pointer;
+    box-shadow: 0 2px 14px rgba(91,141,239,0.4);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  #btn-sample:hover { background: #7aa3f3; transform: scale(1.06); }
+  #btn-sample:active { transform: scale(0.96); }
+  #btn-sample svg { width: 22px; height: 22px; }
+  body.embed #btn-sample { width: 44px; height: 44px; }
+  body.embed #btn-sample svg { width: 19px; height: 19px; }
 
   .main-row {
     display: flex;
@@ -77,7 +102,7 @@
   #tempOut { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; min-width: 32px; }
 
   .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 0.8rem; align-items: center; }
-  button {
+  .mode-btn {
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     padding: 7px 13px;
@@ -88,16 +113,12 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  button:hover { background: rgba(91,141,239,0.12); }
-  button.active { background: #5b8def; color: #0d1420; border-color: #5b8def; }
-  .spacer { flex: 1; }
-  #btn-sample { background: #5b8def; color: #0d1420; font-weight: 600; border-color: #5b8def; }
-  #btn-sample:hover { background: #7aa3f3; }
+  .mode-btn:hover { background: rgba(91,141,239,0.12); }
+  .mode-btn.active { background: #5b8def; color: #0d1420; border-color: #5b8def; }
 
   .chart-wrap { position: relative; flex: 1; min-height: 160px; margin-bottom: 0.6rem; }
   #note { font-size: 13px; color: #9db0cc; margin: 0; line-height: 1.4; }
 
-  .roulette-label { font-size: 13px; color: #9db0cc; margin: 0 0 8px; }
   .roulette {
     position: relative;
     flex: 1;
@@ -132,10 +153,11 @@
     pointer-events: none;
   }
   #sampleResult {
-    font-size: 13px;
+    font-size: 12px;
     color: #9db0cc;
     margin: 8px 0 0;
-    min-height: 18px;
+    min-height: 16px;
+    text-align: center;
   }
   #sampleResult b { color: #8fb4f7; font-family: 'Space Grotesk', sans-serif; }
 
@@ -149,7 +171,12 @@
 <div class="page">
   <a class="back-link" href="../">← Все демо</a>
   <h1>Как модель выбирает следующий токен</h1>
-  <div class="prompt-box">Я иду в <span class="blank" id="blankWord">&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
+  <div class="prompt-row">
+    <div class="prompt-box">Я иду в <span class="blank" id="blankWord">&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
+    <button id="btn-sample" title="Сгенерировать токен" aria-label="Сгенерировать токен">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12L20 4L13 21L11 13L3 12Z" fill="currentColor"/></svg>
+    </button>
+  </div>
 
   <div class="main-row">
     <div class="col-left">
@@ -159,11 +186,9 @@
         <span id="tempOut">0.3</span>
       </div>
       <div class="btn-row">
-        <button id="btn-full" class="active">Полное распределение</button>
-        <button id="btn-topk">Top-k = 4</button>
-        <button id="btn-topp">Top-p = 0.85</button>
-        <span class="spacer"></span>
-        <button id="btn-sample">🎲 Сгенерировать токен</button>
+        <button class="mode-btn" id="btn-full">Полное распределение</button>
+        <button class="mode-btn" id="btn-topk">Top-k = 4</button>
+        <button class="mode-btn" id="btn-topp">Top-p = 0.85</button>
       </div>
       <div class="chart-wrap">
         <canvas id="chart" role="img" aria-label="Столбчатая диаграмма вероятностей токенов-продолжений фразы «Я иду в», при выбранной температуре и методе отбора"></canvas>
@@ -172,7 +197,6 @@
     </div>
 
     <div class="col-right">
-      <p class="roulette-label">Как выбирается один токен: вероятности превращаются в отрезки на шкале 0–1, затем бросается случайное число</p>
       <div class="roulette" id="roulette"></div>
       <p id="sampleResult"></p>
     </div>
@@ -184,7 +208,7 @@
 const tokens = ['школу','магазин','кино','парк','лес','гости','армию','туалет'];
 const logits = [4.2, 3.9, 3.1, 2.8, 1.9, 1.5, 0.8, 0.3];
 const colors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#73d279', '#6250d6', '#e34948'];
-const rouletteColors = ['#4a6a94', '#a57256', '#3f8a71', '#a1854a', '#a37489', '#6b8f6e', '#625a84', '#a15a58'];
+const rouletteColors = colors;
 
 function softmax(xs, temp) {
   const scaled = xs.map(x => x / temp);
@@ -258,7 +282,8 @@ function buildRoulette(probs) {
     seg.className = 'roulette-seg';
     seg.style.height = (p * 100) + '%';
     seg.style.background = rouletteColors[i];
-    seg.style.color = 'rgba(255,255,255,0.85)';
+    seg.style.opacity = '0.62';
+    seg.style.color = 'rgba(255,255,255,0.8)';
     seg.textContent = p > 0.1 ? tokens[i] : '';
     seg.title = tokens[i] + ': ' + (p*100).toFixed(1) + '%';
     rouletteEl.appendChild(seg);
@@ -324,6 +349,7 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
   document.body.classList.add('embed');
 }
 
+setActive(btnFull);
 render();
 </script>
 </body>
