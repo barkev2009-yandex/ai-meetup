@@ -19,7 +19,14 @@
     align-items: center;
     box-sizing: border-box;
     min-height: 100vh;
+    overflow: hidden;
   }
+  body.embed {
+    padding: 1.1rem 1.75rem;
+    background: transparent;
+  }
+  body.embed .back-link { display: none; }
+  body.embed h1 { font-size: 19px; margin-bottom: 0.6rem; }
   .wrap { max-width: 880px; width: 100%; }
   h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; margin: 0 0 0.9rem; color: #eef2f9; letter-spacing: -0.01em; }
 
@@ -298,6 +305,10 @@ btnTopk.onclick = () => { mode='topk'; setActive(btnTopk); render(); };
 btnTopp.onclick = () => { mode='topp'; setActive(btnTopp); render(); };
 btnSample.onclick = sampleToken;
 temp.addEventListener('input', render);
+
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.body.classList.add('embed');
+}
 
 render();
 </script>

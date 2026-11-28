@@ -99,18 +99,15 @@
   .slide-wide { padding: 2.5rem 4vw; justify-content: flex-start; padding-top: 6vh; }
   .slide-wide h1 { font-size: clamp(22px, 2.8vw, 34px); }
   .embed-frame {
-    width: min(900px, 90vw);
-    height: min(640px, 62vh);
-    border-radius: 16px;
-    overflow: hidden;
-    border: 0.5px solid rgba(146,180,230,0.25);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    width: min(960px, 92vw);
+    height: min(600px, 58vh);
   }
   .embed-frame iframe {
     width: 100%;
     height: 100%;
     border: none;
     display: block;
+    background: transparent;
   }
 
   /* chrome */
@@ -263,7 +260,7 @@
     <h1 style="margin-bottom: 1rem;">Выход LLM: великий и ужасный</h1>
     <p class="body" style="margin-bottom: 1.25rem;">Как LLM выбирает следующий токен?</p>
     <div class="embed-frame">
-      <iframe src="../sampling/" title="Интерактивная демонстрация температуры и сэмплирования токенов" loading="lazy"></iframe>
+      <iframe src="../sampling/?embed=1" title="Интерактивная демонстрация температуры и сэмплирования токенов" loading="lazy"></iframe>
     </div>
   </section>
 
@@ -360,7 +357,16 @@
 
 <script>
 const slides = Array.from(document.querySelectorAll('.slide'));
-let current = 0;
+
+function slideFromHash() {
+  const m = location.hash.match(/^#slide-(\d+)$/);
+  if (!m) return 0;
+  const n = parseInt(m[1], 10) - 1;
+  return (n >= 0 && n < slides.length) ? n : 0;
+}
+
+let current = slideFromHash();
+let suppressHashHandler = false;
 
 function render() {
   slides.forEach((s, i) => {
@@ -371,6 +377,10 @@ function render() {
   });
   document.getElementById('slide-counter').textContent = `${current + 1} / ${slides.length}`;
   document.getElementById('progress-bar').style.width = `${((current + 1) / slides.length) * 100}%`;
+
+  suppressHashHandler = true;
+  history.replaceState(null, '', `#slide-${current + 1}`);
+  setTimeout(() => { suppressHashHandler = false; }, 0);
 }
 
 function go(delta) {
@@ -379,6 +389,12 @@ function go(delta) {
   current = next;
   render();
 }
+
+window.addEventListener('hashchange', () => {
+  if (suppressHashHandler) return;
+  current = slideFromHash();
+  render();
+});
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { go(1); e.preventDefault(); }
