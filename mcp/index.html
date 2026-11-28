@@ -20,8 +20,9 @@
     align-items: center;
     min-height: 100vh;
   }
-  body.embed { background: transparent; padding: 1rem 1.5rem; }
-  .wrap { max-width: 760px; width: 100%; }
+  body.embed { background: transparent; padding: 0; }
+  .wrap { max-width: 800px; width: 100%; }
+  body.embed .wrap { max-width: none; }
   .back-link {
     display: inline-flex;
     align-items: center;
@@ -34,8 +35,9 @@
   .back-link:hover { color: #8fb4f7; }
   body.embed .back-link { display: none; }
   h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; margin: 0 0 1.25rem; color: #eef2f9; letter-spacing: -0.01em; }
-  body.embed h1 { font-size: 18px; margin-bottom: 0.75rem; }
+  body.embed h1 { display: none; }
   .diagram-wrap { position: relative; background: rgba(255,255,255,0.02); border: 0.5px solid rgba(146,180,230,0.2); border-radius: 14px; padding: 1.25rem; }
+  body.embed .diagram-wrap { background: none; border: none; padding: 0; }
   text.t, text.ts, text.th { fill: #e4e9f2; font-family: 'Inter', sans-serif; }
   text.th { font-weight: 500; }
   .c-blue rect { fill: rgba(91,141,239,0.14); stroke: #5b8def; }
@@ -48,6 +50,7 @@
   .step.visible { opacity: 1; }
 
   .nav-row { display: flex; align-items: center; justify-content: center; gap: 1.2rem; margin-top: 1rem; }
+  body.embed .nav-row { display: none; }
   .nav-btn {
     width: 40px; height: 40px; border-radius: 50%;
     border: 0.5px solid rgba(146,180,230,0.35);
@@ -77,53 +80,50 @@
 </defs>
 
 <g class="step c-blue" data-step="1">
-<rect x="50" y="150" width="210" height="140" rx="20" stroke-width="0.5"/>
-<text class="th" x="155" y="178" text-anchor="middle">Host-приложение</text>
-<text class="ts" x="155" y="196" text-anchor="middle">Claude, IDE, чат-бот</text>
+<rect x="40" y="150" width="220" height="140" rx="20" stroke-width="0.5"/>
+<text class="th" x="150" y="178" text-anchor="middle">Host-приложение</text>
+<text class="ts" x="150" y="196" text-anchor="middle">Claude, IDE, чат-бот</text>
 </g>
 
 <g class="step c-teal" data-step="2">
-<rect x="75" y="220" width="160" height="50" rx="10" stroke-width="0.5"/>
-<text class="th" x="155" y="240" text-anchor="middle">MCP-клиент</text>
-<text class="ts" x="155" y="258" text-anchor="middle">1 соединение на сервер</text>
+<rect x="62" y="220" width="176" height="50" rx="10" stroke-width="0.5"/>
+<text class="th" x="150" y="240" text-anchor="middle">MCP-клиент</text>
+<text class="ts" x="150" y="258" text-anchor="middle">1 соединение на сервер</text>
 </g>
 
-<g class="step" data-step="6">
-<path d="M260 245 L350 245 L350 80 L438 80" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
-<path d="M260 245 L350 245 L438 245" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
-<path d="M260 245 L350 245 L350 400 L438 400" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
+<g class="step node c-coral" data-step="3a">
+<path d="M268 245 L350 245 L350 80 L428 80" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
+<rect x="430" y="40" width="220" height="80" rx="12" stroke-width="0.5"/>
+<text class="th" x="540" y="68" text-anchor="middle">MCP-сервер: файлы</text>
+<text class="ts" x="540" y="86" text-anchor="middle">tools: read, write</text>
+<text class="ts" x="540" y="102" text-anchor="middle">resources: содержимое файлов</text>
 </g>
 
-<g class="step node c-coral" data-step="3">
-<rect x="440" y="40" width="190" height="80" rx="12" stroke-width="0.5"/>
-<text class="th" x="535" y="68" text-anchor="middle">MCP-сервер: файлы</text>
-<text class="ts" x="535" y="86" text-anchor="middle">tools: read, write</text>
-<text class="ts" x="535" y="102" text-anchor="middle">resources: содержимое файлов</text>
+<g class="step node c-coral" data-step="3b">
+<path d="M268 245 L350 245 L428 245" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
+<rect x="430" y="205" width="220" height="80" rx="12" stroke-width="0.5"/>
+<text class="th" x="540" y="233" text-anchor="middle">MCP-сервер: БД</text>
+<text class="ts" x="540" y="251" text-anchor="middle">tools: query, insert</text>
+<text class="ts" x="540" y="267" text-anchor="middle">resources: схема таблиц</text>
 </g>
 
-<g class="step node c-coral" data-step="4">
-<rect x="440" y="205" width="190" height="80" rx="12" stroke-width="0.5"/>
-<text class="th" x="535" y="233" text-anchor="middle">MCP-сервер: БД</text>
-<text class="ts" x="535" y="251" text-anchor="middle">tools: query, insert</text>
-<text class="ts" x="535" y="267" text-anchor="middle">resources: схема таблиц</text>
+<g class="step node c-coral" data-step="3c">
+<path d="M268 245 L350 245 L350 400 L428 400" fill="none" stroke="#6b7a94" stroke-width="1" opacity="0.6" marker-end="url(#arrow)"/>
+<rect x="430" y="360" width="220" height="80" rx="12" stroke-width="0.5"/>
+<text class="th" x="540" y="388" text-anchor="middle">MCP-сервер: веб-поиск</text>
+<text class="ts" x="540" y="406" text-anchor="middle">tools: search, fetch</text>
+<text class="ts" x="540" y="422" text-anchor="middle">prompts: шаблоны запросов</text>
 </g>
 
-<g class="step node c-coral" data-step="5">
-<rect x="440" y="360" width="190" height="80" rx="12" stroke-width="0.5"/>
-<text class="th" x="535" y="388" text-anchor="middle">MCP-сервер: веб-поиск</text>
-<text class="ts" x="535" y="406" text-anchor="middle">tools: search, fetch</text>
-<text class="ts" x="535" y="422" text-anchor="middle">prompts: шаблоны запросов</text>
-</g>
-
-<g class="step" data-step="6" id="dots-group">
+<g class="step" data-step="3c" id="dots-group">
 <circle r="3" fill="#EF9F27">
-<animateMotion id="anim1" dur="3s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M260 245 L350 245 L350 80 L438 80"/>
+<animateMotion id="anim1" dur="3s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L350 80 L428 80"/>
 </circle>
 <circle r="3" fill="#1D9E75">
-<animateMotion id="anim2" dur="2.4s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M260 245 L350 245 L438 245"/>
+<animateMotion id="anim2" dur="2.4s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L428 245"/>
 </circle>
 <circle r="3" fill="#D4537E">
-<animateMotion id="anim3" dur="3.6s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M260 245 L350 245 L350 400 L438 400"/>
+<animateMotion id="anim3" dur="3.6s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L350 400 L428 400"/>
 </circle>
 </g>
 </svg>
@@ -139,36 +139,37 @@
   </div>
 </div>
 <script>
-const TOTAL_STEPS = 6;
-const SERVER_STEPS = [3, 4, 5];
+const STEPS = ['0', '1', '2', '3a', '3b', '3c'];
+const AUTO_SEQUENCE = { '3a': '3b', '3b': '3c' };
 const stepEls = document.querySelectorAll('[data-step]');
 const stepDotsEl = document.getElementById('stepDots');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 
-for (let i = 1; i <= TOTAL_STEPS; i++) {
+for (let i = 1; i < STEPS.length; i++) {
   const dot = document.createElement('div');
   dot.className = 'step-dot';
-  dot.dataset.dot = i;
   stepDotsEl.appendChild(dot);
 }
 const dotEls = stepDotsEl.querySelectorAll('.step-dot');
 
+function stepIndex(step) { return STEPS.indexOf(step); }
+
 function applyVisible(step) {
+  const idx = stepIndex(step);
   stepEls.forEach(el => {
-    const s = parseInt(el.dataset.step, 10);
-    el.classList.toggle('visible', s <= step);
+    const s = stepIndex(el.dataset.step);
+    el.classList.toggle('visible', s <= idx);
   });
-  dotEls.forEach((d, i) => d.classList.toggle('active', i < step));
-  prevBtn.disabled = step <= 0;
-  nextBtn.disabled = step >= TOTAL_STEPS;
+  dotEls.forEach((d, i) => d.classList.toggle('active', i < idx));
+  prevBtn.disabled = idx <= 0;
+  nextBtn.disabled = idx >= STEPS.length - 1;
 }
 
 function stepFromHash() {
-  const m = location.hash.match(/^#mcp-step-(\d+)$/);
-  if (!m) return 0;
-  const n = parseInt(m[1], 10);
-  return (n >= 0 && n <= TOTAL_STEPS) ? n : 0;
+  const m = location.hash.match(/^#mcp-step-(.+)$/);
+  if (!m) return STEPS[0];
+  return STEPS.includes(m[1]) ? m[1] : STEPS[0];
 }
 
 let current = stepFromHash();
@@ -182,44 +183,50 @@ function clearAutoAdvance() {
   if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
 }
 
-function goTo(step, { auto = false } = {}) {
-  clearAutoAdvance();
-  current = Math.max(0, Math.min(TOTAL_STEPS, step));
+function render() {
   applyVisible(current);
   setHash(current);
-  if (!auto && SERVER_STEPS.includes(current) && current < 5) {
-    scheduleServerAutoAdvance();
-  }
 }
 
-function scheduleServerAutoAdvance() {
+function goTo(step, { auto = false } = {}) {
+  if (!auto) clearAutoAdvance();
+  current = step;
+  render();
+  if (AUTO_SEQUENCE[current]) scheduleAutoAdvance();
+}
+
+function scheduleAutoAdvance() {
   clearAutoAdvance();
   autoAdvanceTimer = setTimeout(() => {
-    if (current < 5 && SERVER_STEPS.includes(current)) {
-      goTo(current + 1, { auto: true });
-      if (current < 5) scheduleServerAutoAdvance();
-    }
+    const next = AUTO_SEQUENCE[current];
+    if (next) goTo(next, { auto: true });
   }, 1000);
 }
 
-nextBtn.addEventListener('click', () => {
-  if (current === 2) {
-    goTo(3);
-    scheduleServerAutoAdvance();
-  } else {
-    goTo(current + 1);
-  }
-});
-prevBtn.addEventListener('click', () => goTo(current - 1));
+function next() {
+  const idx = stepIndex(current);
+  if (idx < STEPS.length - 1) goTo(STEPS[idx + 1]);
+}
+function prev() {
+  clearAutoAdvance();
+  const idx = stepIndex(current);
+  if (idx > 0) goTo(STEPS[idx - 1]);
+}
+function reset() { goTo(STEPS[0]); }
+function atStart() { return stepIndex(current) <= 0; }
+function atEnd() { return stepIndex(current) >= STEPS.length - 1; }
+
+nextBtn.addEventListener('click', next);
+prevBtn.addEventListener('click', prev);
 
 if (new URLSearchParams(location.search).get('embed') === '1') {
   document.body.classList.add('embed');
 }
 
-applyVisible(current);
-if (SERVER_STEPS.includes(current) && current < 5) {
-  scheduleServerAutoAdvance();
-}
+window.mcpDiagram = { next, prev, reset, atStart, atEnd };
+
+render();
+if (AUTO_SEQUENCE[current]) scheduleAutoAdvance();
 </script>
 </body>
 </html>
