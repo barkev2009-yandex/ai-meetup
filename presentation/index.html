@@ -119,8 +119,23 @@
     flex: 1;
     min-height: 0;
   }
-  .split-left { flex: 1; min-width: 0; text-align: left; }
-  .split-right { flex: 1.3; min-width: 0; height: 100%; }
+  .split-left {
+    flex: 1 1 100%;
+    min-width: 0;
+    text-align: left;
+    transition: flex-basis 0.6s cubic-bezier(.22,.9,.3,1);
+  }
+  .split-right {
+    flex: 0 0 0%;
+    min-width: 0;
+    height: 100%;
+    opacity: 0;
+    overflow: hidden;
+    transition: flex-basis 0.6s cubic-bezier(.22,.9,.3,1), opacity 0.5s ease 0.15s;
+  }
+  #mcp-slide.expanded .split-left { flex-basis: 42%; }
+  #mcp-slide.expanded .split-right { flex: 1.3 1 0%; opacity: 1; }
+
   .primitives { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 10px; }
   .primitive-row {
     display: flex;
@@ -344,10 +359,12 @@
         <p class="eyebrow">Инфраструктура</p>
         <h1>MCP</h1>
         <p class="body"><span class="highlight">Model Context Protocol</span> — протокол для стандартизации взаимодействия ИИ-ассистентов с внешними системами.</p>
+        <p class="body">Каждый MCP-сервер регистрирует у себя <span class="highlight">MCP tools</span> — отдельные функции с чётким описанием: что она делает, какие параметры принимает. Модель видит список доступных tools и сама решает, какой вызвать.</p>
+        <p class="body">Это тот же механизм, что стоит за <span class="highlight">ApplicationEditor</span> — с точки зрения архитектуры это один комплексный MCP tool.</p>
         <div class="primitives">
           <div class="primitive-row">
             <span class="primitive-name">tools</span>
-            <span class="primitive-desc">действия, которые может выполнить сервер</span>
+            <span class="primitive-desc">вызываемые действия сервера — ядро MCP</span>
           </div>
           <div class="primitive-row">
             <span class="primitive-name">resources</span>
@@ -437,8 +454,28 @@ const dotEls = slides.map((_, i) => {
   return d;
 });
 
+const mcpSlideEl = document.getElementById('mcp-slide');
+
+function makeMcpStepper() {
+  const inner = document.getElementById('mcp-iframe').contentWindow.mcpDiagram;
+  const expanded = () => mcpSlideEl.classList.contains('expanded');
+  return {
+    atStart: () => !expanded(),
+    atEnd: () => expanded() && inner.atEnd(),
+    next: () => {
+      if (!expanded()) { mcpSlideEl.classList.add('expanded'); return; }
+      inner.next();
+    },
+    prev: () => {
+      if (expanded() && inner.atStart()) { mcpSlideEl.classList.remove('expanded'); return; }
+      inner.prev();
+    },
+    reset: () => { mcpSlideEl.classList.remove('expanded'); inner.reset(); }
+  };
+}
+
 const SLIDE_STEPPERS = {
-  8: () => document.getElementById('mcp-iframe').contentWindow.mcpDiagram
+  8: makeMcpStepper
 };
 
 function getStepper(index) {
