@@ -121,10 +121,11 @@
   }
   .split-left {
     flex: none;
-    width: 100%;
+    width: min(460px, 94%);
     min-width: 0;
     text-align: left;
-    transition: width 0.6s cubic-bezier(.22,.9,.3,1);
+    margin: 0 auto;
+    transition: margin 0.6s cubic-bezier(.22,.9,.3,1);
   }
   .split-right {
     flex: none;
@@ -135,8 +136,8 @@
     overflow: hidden;
     transition: width 0.6s cubic-bezier(.22,.9,.3,1), opacity 0.5s ease 0.15s;
   }
-  #mcp-slide.expanded .split-left { width: 38%; }
-  #mcp-slide.expanded .split-right { width: 58%; opacity: 1; }
+  #mcp-slide.expanded .split-left { margin: 0; }
+  #mcp-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
 
   .mcp-def {
     position: relative;
@@ -370,7 +371,7 @@
           <p class="mcp-def-term">Model Context Protocol</p>
           <p class="mcp-def-text">Протокол для стандартизации взаимодействия ИИ-ассистентов с внешними системами.</p>
         </div>
-        <p class="body">Каждый MCP-сервер предоставляет <span class="highlight">MCP-инструменты</span> — вызываемые действия с чётким описанием. <span class="highlight">ApplicationEditor</span> с этой точки зрения — один комплексный MCP-инструмент.</p>
+        <p class="body">Каждый MCP-сервер предоставляет <span class="highlight">MCP-инструменты</span> — вызываемые действия с чётким описанием.</p>
       </div>
       <div class="split-right">
         <iframe id="mcp-iframe" src="../mcp/?embed=1" title="Архитектура MCP: пошаговая диаграмма" loading="lazy"></iframe>
