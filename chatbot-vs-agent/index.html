@@ -74,7 +74,7 @@
   <a class="back-link" href="../">← Все демо</a>
   <h1>Чат-бот против агента</h1>
   <div class="diagram-wrap">
-<svg width="100%" viewBox="0 0 680 460" role="img">
+<svg width="100%" viewBox="0 0 680 500" role="img">
 <title>Чат-бот против агента</title>
 <desc>Чат-бот — один линейный проход от вопроса к ответу. Агент получает задачу и повторяет цикл «модель решает шаг → инструмент → результат» самостоятельно, пока не решит, что задача выполнена; при этом агент может распараллелить разные роли/подзадачи одновременно, а финальный результат собирается из них.</desc>
 <defs>
@@ -140,34 +140,35 @@
 </g>
 
 <g class="step" data-step="5">
-<text class="ts" x="40" y="315">Можно распараллелить роли</text>
-<line x1="262" y1="222" x2="262" y2="248" class="arr" style="opacity:0.5"/>
-<path d="M262 248 L262 260 L140 260 L140 300" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
-<path d="M262 248 L262 300" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
-<path d="M262 248 L262 260 L384 260 L384 300" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<text class="ts" x="40" y="290">Можно распараллелить роли</text>
+
+<line x1="262" y1="222" x2="262" y2="300" class="arr" style="opacity:0.5"/>
+<path d="M262 300 L262 312 L140 312 L140 326" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M262 300 L262 326" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M262 300 L262 312 L384 312 L384 326" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
 
 <g class="node c-purple">
-<rect x="88" y="304" width="104" height="40" rx="8" stroke-width="0.5"/>
-<text class="ts" x="140" y="324" text-anchor="middle" dominant-baseline="central">Роль: поиск</text>
+<rect x="88" y="330" width="104" height="40" rx="8" stroke-width="0.5"/>
+<text class="ts" x="140" y="350" text-anchor="middle" dominant-baseline="central">Роль: поиск</text>
 </g>
 <g class="node c-purple">
-<rect x="210" y="304" width="104" height="40" rx="8" stroke-width="0.5"/>
-<text class="ts" x="262" y="324" text-anchor="middle" dominant-baseline="central">Роль: код</text>
+<rect x="210" y="330" width="104" height="40" rx="8" stroke-width="0.5"/>
+<text class="ts" x="262" y="350" text-anchor="middle" dominant-baseline="central">Роль: код</text>
 </g>
 <g class="node c-purple">
-<rect x="332" y="304" width="104" height="40" rx="8" stroke-width="0.5"/>
-<text class="ts" x="384" y="324" text-anchor="middle" dominant-baseline="central">Роль: тесты</text>
+<rect x="332" y="330" width="104" height="40" rx="8" stroke-width="0.5"/>
+<text class="ts" x="384" y="350" text-anchor="middle" dominant-baseline="central">Роль: тесты</text>
 </g>
 
-<path d="M140 344 L140 370 L520 370 L520 352" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
-<path d="M262 344 L262 360 L520 360 L520 352" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
-<path d="M384 344 L384 362 L520 362 L520 352" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)" style="opacity:0.6"/>
+<path d="M140 370 L140 400 L212 400" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
+<path d="M262 370 L262 400 L212 400" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
+<path d="M384 370 L384 400 L212 400" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)" style="opacity:0.6"/>
 
 <g class="node c-gray">
-<rect x="440" y="308" width="160" height="44" rx="8" stroke-width="0.5"/>
-<text class="th" x="520" y="330" text-anchor="middle" dominant-baseline="central">Финальный результат</text>
+<rect x="50" y="378" width="162" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="131" y="400" text-anchor="middle" dominant-baseline="central">Финальный результат</text>
 </g>
-<text class="ts" x="40" y="400">Чат-бот всегда один линейный путь; агент — дерево параллельных шагов</text>
+<text class="ts" x="40" y="460">Чат-бот всегда один линейный путь; агент — дерево параллельных шагов</text>
 </g>
 </svg>
   </div>
