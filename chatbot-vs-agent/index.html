@@ -74,11 +74,12 @@
   <a class="back-link" href="../">← Все демо</a>
   <h1>Чат-бот против агента</h1>
   <div class="diagram-wrap">
-<svg width="100%" viewBox="0 0 680 420" role="img">
+<svg width="100%" viewBox="0 0 680 460" role="img">
 <title>Чат-бот против агента</title>
-<desc>Чат-бот — один линейный проход от вопроса к ответу. Агент получает задачу и повторяет цикл «модель решает шаг → инструмент → результат» самостоятельно, пока не решит, что задача выполнена, и только тогда выдаёт финальный результат.</desc>
+<desc>Чат-бот — один линейный проход от вопроса к ответу. Агент получает задачу и повторяет цикл «модель решает шаг → инструмент → результат» самостоятельно, пока не решит, что задача выполнена; при этом агент может распараллелить разные роли/подзадачи одновременно, а финальный результат собирается из них.</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7a94" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7f77dd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </defs>
 
 <g class="step" data-step="1">
@@ -87,12 +88,12 @@
 <rect x="40" y="50" width="110" height="44" rx="8" stroke-width="0.5"/>
 <text class="th" x="95" y="72" text-anchor="middle" dominant-baseline="central">Вопрос</text>
 </g>
-<line x1="150" y1="72" x2="210" y2="72" class="arr" marker-end="url(#arrow)"/>
+<line x1="150" y1="72" x2="206" y2="72" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-blue">
 <rect x="210" y="50" width="110" height="44" rx="8" stroke-width="0.5"/>
 <text class="th" x="265" y="72" text-anchor="middle" dominant-baseline="central">Модель</text>
 </g>
-<line x1="320" y1="72" x2="380" y2="72" class="arr" marker-end="url(#arrow)"/>
+<line x1="320" y1="72" x2="376" y2="72" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-gray">
 <rect x="380" y="50" width="110" height="44" rx="8" stroke-width="0.5"/>
 <text class="th" x="435" y="72" text-anchor="middle" dominant-baseline="central">Ответ</text>
@@ -104,45 +105,69 @@
 <g class="step" data-step="2">
 <text class="ts" x="40" y="155">Агент</text>
 <g class="node c-coral">
-<rect x="40" y="170" width="110" height="44" rx="8" stroke-width="0.5"/>
-<text class="th" x="95" y="192" text-anchor="middle" dominant-baseline="central">Задача</text>
+<rect x="40" y="170" width="100" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="90" y="192" text-anchor="middle" dominant-baseline="central">Задача</text>
 </g>
-<line x1="150" y1="192" x2="210" y2="192" class="arr" marker-end="url(#arrow)"/>
+<line x1="140" y1="192" x2="196" y2="192" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-blue">
-<rect x="210" y="170" width="140" height="44" rx="8" stroke-width="0.5"/>
-<text class="th" x="280" y="192" text-anchor="middle" dominant-baseline="central">Модель решает шаг</text>
+<rect x="200" y="166" width="124" height="52" rx="8" stroke-width="0.5"/>
+<text class="th" x="262" y="186" text-anchor="middle" dominant-baseline="central">Модель</text>
+<text class="th" x="262" y="202" text-anchor="middle" dominant-baseline="central">решает шаг</text>
 </g>
 </g>
 
 <g class="step" data-step="3">
-<line x1="350" y1="192" x2="410" y2="192" class="arr" marker-end="url(#arrow)"/>
+<line x1="324" y1="192" x2="380" y2="192" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-purple">
-<rect x="410" y="170" width="110" height="44" rx="8" stroke-width="0.5"/>
-<text class="th" x="465" y="192" text-anchor="middle" dominant-baseline="central">Инструмент</text>
+<rect x="384" y="170" width="106" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="437" y="192" text-anchor="middle" dominant-baseline="central">Инструмент</text>
 </g>
-<line x1="520" y1="192" x2="580" y2="192" class="arr" marker-end="url(#arrow)"/>
+<line x1="490" y1="192" x2="546" y2="192" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-purple">
-<rect x="580" y="170" width="60" height="44" rx="8" stroke-width="0.5"/>
-<text class="ts" x="610" y="192" text-anchor="middle" dominant-baseline="central">Результат</text>
+<rect x="550" y="170" width="90" height="44" rx="8" stroke-width="0.5"/>
+<text class="ts" x="595" y="192" text-anchor="middle" dominant-baseline="central">Результат</text>
 </g>
 </g>
 
 <g class="step" data-step="4">
-<path d="M610 214 L610 250 L280 250 L280 214" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
-<text class="ts" x="445" y="268" text-anchor="middle">цикл повторяется, пока модель не решит, что хватит</text>
+<path id="loopPath" d="M595 214 L595 252 L262 252 L262 222" fill="none" stroke="#7f77dd" stroke-width="1.25" marker-end="url(#arrow-loop)"/>
+<text class="ts" x="428" y="270" text-anchor="middle">цикл повторяется, пока модель не решит, что хватит</text>
+<circle id="loopDot" r="4" fill="#9f97f5">
+<animateMotion id="loopAnim" begin="indefinite" dur="2.2s" repeatCount="indefinite" calcMode="linear">
+<mpath href="#loopPath"/>
+</animateMotion>
+</circle>
 </g>
 
 <g class="step" data-step="5">
-<line x1="280" y1="214" x2="280" y2="310" class="arr" style="opacity:0.35"/>
-<path d="M280 310 L280 330 L440 330" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<text class="ts" x="40" y="315">Можно распараллелить роли</text>
+<line x1="262" y1="222" x2="262" y2="248" class="arr" style="opacity:0.5"/>
+<path d="M262 248 L262 260 L140 260 L140 300" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M262 248 L262 300" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M262 248 L262 260 L384 260 L384 300" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+
+<g class="node c-purple">
+<rect x="88" y="304" width="104" height="40" rx="8" stroke-width="0.5"/>
+<text class="ts" x="140" y="324" text-anchor="middle" dominant-baseline="central">Роль: поиск</text>
+</g>
+<g class="node c-purple">
+<rect x="210" y="304" width="104" height="40" rx="8" stroke-width="0.5"/>
+<text class="ts" x="262" y="324" text-anchor="middle" dominant-baseline="central">Роль: код</text>
+</g>
+<g class="node c-purple">
+<rect x="332" y="304" width="104" height="40" rx="8" stroke-width="0.5"/>
+<text class="ts" x="384" y="324" text-anchor="middle" dominant-baseline="central">Роль: тесты</text>
+</g>
+
+<path d="M140 344 L140 370 L520 370 L520 352" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
+<path d="M262 344 L262 360 L520 360 L520 352" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
+<path d="M384 344 L384 362 L520 362 L520 352" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)" style="opacity:0.6"/>
+
 <g class="node c-gray">
 <rect x="440" y="308" width="160" height="44" rx="8" stroke-width="0.5"/>
 <text class="th" x="520" y="330" text-anchor="middle" dominant-baseline="central">Финальный результат</text>
 </g>
-</g>
-
-<g class="step" data-step="5">
-<text class="ts" x="40" y="390">Разница — не в интерфейсе, а в том, кто управляет циклом «шаг → результат → следующий шаг»</text>
+<text class="ts" x="40" y="400">Чат-бот всегда один линейный путь; агент — дерево параллельных шагов</text>
 </g>
 </svg>
   </div>
@@ -170,6 +195,9 @@ for (let i = 1; i <= TOTAL_STEPS; i++) {
 }
 const dotEls = stepDotsEl.querySelectorAll('.step-dot');
 
+const loopAnim = document.getElementById('loopAnim');
+let loopRunning = false;
+
 function applyVisible(step) {
   stepEls.forEach(el => {
     const s = parseInt(el.dataset.step, 10);
@@ -178,6 +206,15 @@ function applyVisible(step) {
   dotEls.forEach((d, i) => d.classList.toggle('active', i < step));
   prevBtn.disabled = step <= 0;
   nextBtn.disabled = step >= TOTAL_STEPS;
+
+  const shouldRunLoop = step >= 4;
+  if (shouldRunLoop && !loopRunning) {
+    loopAnim.beginElement();
+    loopRunning = true;
+  } else if (!shouldRunLoop && loopRunning) {
+    loopAnim.endElement();
+    loopRunning = false;
+  }
 }
 
 function stepFromHash() {
