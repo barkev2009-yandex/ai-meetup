@@ -130,13 +130,13 @@
 
 <g class="step" data-step="3c" id="dots-group">
 <circle r="3" fill="#EF9F27">
-<animateMotion id="anim1" dur="3s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L350 90 L428 90"/>
+<animateMotion id="anim1" begin="indefinite" dur="3s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L350 90 L428 90"/>
 </circle>
 <circle r="3" fill="#1D9E75">
-<animateMotion id="anim2" dur="2.4s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L428 245"/>
+<animateMotion id="anim2" begin="indefinite" dur="3s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L428 245"/>
 </circle>
 <circle r="3" fill="#D4537E">
-<animateMotion id="anim3" dur="3.6s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L350 388 L428 388"/>
+<animateMotion id="anim3" begin="indefinite" dur="3s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path="M268 245 L350 245 L350 388 L428 388"/>
 </circle>
 </g>
 </svg>
@@ -196,9 +196,21 @@ function clearAutoAdvance() {
   if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
 }
 
+const dotAnims = ['anim1', 'anim2', 'anim3'].map(id => document.getElementById(id));
+let dotsRunning = false;
+
 function render() {
   applyVisible(current);
   setHash(current);
+
+  const shouldRun = current === '3c';
+  if (shouldRun && !dotsRunning) {
+    dotsRunning = true;
+    dotAnims.forEach(a => { a.endElement(); a.beginElement(); });
+  } else if (!shouldRun && dotsRunning) {
+    dotsRunning = false;
+    dotAnims.forEach(a => a.endElement());
+  }
 }
 
 function goTo(step, { auto = false } = {}) {
