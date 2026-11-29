@@ -458,41 +458,30 @@ const dotEls = slides.map((_, i) => {
 
 const mcpSlideEl = document.getElementById('mcp-slide');
 const mcpToolsNoteEl = document.querySelector('.mcp-tools-note');
-let mcpNotePoll = null;
-
-function mcpSyncNote() {
-  let inner;
-  try { inner = document.getElementById('mcp-iframe').contentWindow.mcpDiagram; } catch (e) { return; }
-  if (!inner) return;
-  mcpToolsNoteEl.classList.toggle('visible', mcpSlideEl.classList.contains('expanded') && inner.atEnd());
-}
-
-function startMcpNotePoll() {
-  if (mcpNotePoll) return;
-  mcpNotePoll = setInterval(mcpSyncNote, 250);
-}
-function stopMcpNotePoll() {
-  if (mcpNotePoll) { clearInterval(mcpNotePoll); mcpNotePoll = null; }
-}
+let mcpNoteShown = false;
 
 function makeMcpStepper() {
   const inner = document.getElementById('mcp-iframe').contentWindow.mcpDiagram;
   const expanded = () => mcpSlideEl.classList.contains('expanded');
-  startMcpNotePoll();
   return {
     atStart: () => !expanded(),
-    atEnd: () => expanded() && inner.atEnd(),
+    atEnd: () => expanded() && inner.atEnd() && mcpNoteShown,
     next: () => {
-      if (!expanded()) { mcpSlideEl.classList.add('expanded'); mcpSyncNote(); return; }
+      if (!expanded()) { mcpSlideEl.classList.add('expanded'); return; }
+      if (inner.atEnd()) { mcpNoteShown = true; mcpToolsNoteEl.classList.add('visible'); return; }
       inner.next();
-      mcpSyncNote();
     },
     prev: () => {
-      if (expanded() && inner.atStart()) { mcpSlideEl.classList.remove('expanded'); mcpSyncNote(); return; }
+      if (expanded() && mcpNoteShown) { mcpNoteShown = false; mcpToolsNoteEl.classList.remove('visible'); return; }
+      if (expanded() && inner.atStart()) { mcpSlideEl.classList.remove('expanded'); return; }
       inner.prev();
-      mcpSyncNote();
     },
-    reset: () => { mcpSlideEl.classList.remove('expanded'); inner.reset(); mcpSyncNote(); }
+    reset: () => {
+      mcpSlideEl.classList.remove('expanded');
+      mcpNoteShown = false;
+      mcpToolsNoteEl.classList.remove('visible');
+      inner.reset();
+    }
   };
 }
 
