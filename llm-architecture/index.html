@@ -49,16 +49,13 @@
   .arr { stroke: #6b7a94; }
   .node { cursor: default; }
 
-  .fade { opacity: 0; transition: opacity 0.5s ease; }
-  .fade.visible { opacity: 1; }
-
-  /* shell halves: slide apart */
+  /* shell halves: slide apart, dead horizontal, fast and sharp */
   .shell-half {
-    transition: transform 0.9s cubic-bezier(.3,.85,.3,1), opacity 0.7s ease 0.1s;
+    transition: transform 0.38s cubic-bezier(.5,0,.4,1);
   }
-  .shell-left.broken { transform: translateX(-380px) rotate(-6deg); opacity: 0; }
-  .shell-right.broken { transform: translateX(380px) rotate(6deg); opacity: 0; }
-  #shellLabel.broken { opacity: 0; transition: opacity 0.4s ease; }
+  .shell-left.broken { transform: translateX(-420px); }
+  .shell-right.broken { transform: translateX(420px); }
+  #shellLabel.broken { opacity: 0; transition: opacity 0.15s ease; }
 
   .loop-dash {
     stroke-dasharray: 6 5;
@@ -101,70 +98,66 @@
 <clipPath id="shellRightClip"><rect x="400" y="60" width="380" height="200"/></clipPath>
 </defs>
 
-<!-- the pipeline underneath, hidden until the shell breaks -->
-<g id="pipeline" class="fade">
+<!-- the pipeline underneath; sits behind the shell until it breaks apart -->
+<g id="pipeline">
   <g class="node c-blue">
-    <rect x="16" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="81" y="165" text-anchor="middle" dominant-baseline="central">Токени-</text>
-    <text class="th" x="81" y="181" text-anchor="middle" dominant-baseline="central">зация</text>
+    <rect x="8" y="134" width="144" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="80" y="160" text-anchor="middle" dominant-baseline="central">Токенизация</text>
   </g>
-  <line x1="146" y1="171" x2="180" y2="171" class="arr" marker-end="url(#arrow)"/>
+  <line x1="152" y1="160" x2="168" y2="160" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-teal">
-    <rect x="184" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="249" y="165" text-anchor="middle" dominant-baseline="central">Вектори-</text>
-    <text class="th" x="249" y="181" text-anchor="middle" dominant-baseline="central">зация</text>
+    <rect x="168" y="134" width="144" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="240" y="160" text-anchor="middle" dominant-baseline="central">Векторизация</text>
   </g>
-  <line x1="314" y1="171" x2="348" y2="171" class="arr" marker-end="url(#arrow)"/>
+  <line x1="312" y1="160" x2="328" y2="160" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-purple">
-    <rect x="352" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="417" y="171" text-anchor="middle" dominant-baseline="central">Трансформер</text>
+    <rect x="328" y="134" width="144" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="400" y="160" text-anchor="middle" dominant-baseline="central">Трансформер</text>
   </g>
-  <line x1="482" y1="171" x2="516" y2="171" class="arr" marker-end="url(#arrow)"/>
+  <line x1="472" y1="160" x2="488" y2="160" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-coral">
-    <rect x="520" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="585" y="165" text-anchor="middle" dominant-baseline="central">Предска-</text>
-    <text class="th" x="585" y="181" text-anchor="middle" dominant-baseline="central">зание</text>
+    <rect x="488" y="134" width="144" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="560" y="160" text-anchor="middle" dominant-baseline="central">Предсказание</text>
   </g>
-  <line x1="650" y1="171" x2="684" y2="171" class="arr" marker-end="url(#arrow)"/>
+  <line x1="632" y1="160" x2="648" y2="160" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-coral">
-    <rect x="654" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="719" y="165" text-anchor="middle" dominant-baseline="central">Сэмпли-</text>
-    <text class="th" x="719" y="181" text-anchor="middle" dominant-baseline="central">рование</text>
+    <rect x="648" y="134" width="144" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="720" y="160" text-anchor="middle" dominant-baseline="central">Сэмплирование</text>
   </g>
 
-  <path id="pipelineLoop" class="loop-dash" d="M784 171 L792 171 L792 262 L81 262 L81 201" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
-  <text class="ts" x="438" y="282" text-anchor="middle">новый токен — и цикл повторяется заново</text>
+  <path id="pipelineLoop" class="loop-dash" d="M792 160 L800 160 L800 250 L80 250 L80 190" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
+  <text class="ts" x="436" y="270" text-anchor="middle">новый токен — и цикл повторяется заново</text>
 </g>
 
 <!-- the machine shell, visible until it breaks -->
 <g id="shellLeft" class="shell-half shell-left">
   <g clip-path="url(#shellLeftClip)">
     <rect x="20" y="60" width="760" height="200" rx="18" fill="#161f30" stroke="#3a4a66" stroke-width="1.5"/>
-    <rect x="42" y="84" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="42" y="106" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="42" y="128" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="42" y="150" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="42" y="172" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="42" y="194" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="42" y="216" width="10" height="10" rx="2" fill="#2a3750"/>
-    <circle cx="378" cy="94" r="5" fill="#5b8def" opacity="0.7"/>
+    <rect x="42" y="94" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="116" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="138" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="160" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="182" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="204" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="226" width="10" height="10" rx="2" fill="#2a3750"/>
+    <circle cx="378" cy="100" r="5" fill="#5b8def" opacity="0.7"/>
   </g>
 </g>
 <g id="shellRight" class="shell-half shell-right">
   <g clip-path="url(#shellRightClip)">
     <rect x="20" y="60" width="760" height="200" rx="18" fill="#161f30" stroke="#3a4a66" stroke-width="1.5"/>
-    <rect x="748" y="84" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="748" y="106" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="748" y="128" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="748" y="150" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="748" y="172" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="748" y="194" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="748" y="216" width="10" height="10" rx="2" fill="#2a3750"/>
-    <circle cx="442" cy="94" r="5" fill="#1baf7a" opacity="0.7"/>
+    <rect x="748" y="94" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="116" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="138" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="160" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="182" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="204" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="226" width="10" height="10" rx="2" fill="#2a3750"/>
+    <circle cx="442" cy="100" r="5" fill="#1baf7a" opacity="0.7"/>
   </g>
 </g>
 <g id="shellLabel" class="shell-half">
-  <text x="400" y="170" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="64" font-weight="700" fill="#eef2f9" letter-spacing="2">LLM</text>
+  <text x="400" y="160" text-anchor="middle" dominant-baseline="central" font-family="'Space Grotesk', sans-serif" font-size="64" font-weight="700" fill="#eef2f9" letter-spacing="2">LLM</text>
 </g>
 </svg>
   </div>
@@ -195,7 +188,6 @@ const dotEls = stepDotsEl.querySelectorAll('.step-dot');
 const shellLeft = document.getElementById('shellLeft');
 const shellRight = document.getElementById('shellRight');
 const shellLabel = document.getElementById('shellLabel');
-const pipeline = document.getElementById('pipeline');
 const pipelineLoop = document.getElementById('pipelineLoop');
 
 function applyVisible(step) {
@@ -203,7 +195,6 @@ function applyVisible(step) {
   shellLeft.classList.toggle('broken', broken);
   shellRight.classList.toggle('broken', broken);
   shellLabel.classList.toggle('broken', broken);
-  pipeline.classList.toggle('visible', broken);
   pipelineLoop.classList.toggle('running', broken);
   dotEls.forEach((d, i) => d.classList.toggle('active', i < step));
   prevBtn.disabled = step <= 0;

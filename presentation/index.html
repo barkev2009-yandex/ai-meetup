@@ -218,6 +218,7 @@
     transition: opacity 0.5s ease, transform 0.5s ease;
   }
   .llm-thesis.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .llm-thesis-em { font-weight: 700; color: #ff9466; }
 
   /* chrome */
   #progress {
@@ -341,16 +342,16 @@
 
   <section class="slide slide-wide llm-slide" data-index="3" id="llm-slide">
     <div class="llm-top">
-      <p class="eyebrow">Механика</p>
-      <h1>Что под капотом LLM?</h1>
+      <p class="eyebrow">Что под капотом LLM?</p>
+      <h1>LLM <span class="h1-sub">(Large Language Model)</span></h1>
       <div class="mcp-def llm-def">
-        <p class="mcp-def-text">LLM (Large Language Model) — языковая модель, «мозг» любого ИИ-ассистента по типу Claude / ChatGPT и т.д. Предсказывает следующий токен шаг за шагом, повторяя один и тот же конвейер.</p>
+        <p class="mcp-def-text">Языковая модель, «мозг» любого ИИ-ассистента по типу Claude / ChatGPT и т.д. Предсказывает следующий токен шаг за шагом, повторяя один и тот же конвейер.</p>
       </div>
     </div>
     <div class="embed-frame llm-frame">
       <iframe id="llm-iframe" src="../llm-architecture/?embed=1" title="Что под капотом LLM: раскалывающийся корпус открывает конвейер токенизации"></iframe>
     </div>
-    <p class="llm-thesis">LLM никогда не знают, что говорить — они предсказывают, какой токен пойдёт следующим.</p>
+    <p class="llm-thesis">LLM <span class="llm-thesis-em">никогда не знают</span>, что говорить — они <span class="llm-thesis-em">предсказывают</span>, какой токен пойдёт следующим.</p>
   </section>
 
   <section class="slide" data-index="4">
