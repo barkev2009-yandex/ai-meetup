@@ -146,17 +146,14 @@
 <g class="step" data-step="5">
 <text class="ts" x="40" y="290">Можно распараллелить на несколько ролей — каждая повторяет тот же цикл</text>
 
-<line x1="262" y1="222" x2="262" y2="300" class="arr" style="opacity:0.5"/>
-<path d="M262 300 L262 326" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
-<path d="M262 300 L262 450" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0"/>
+<!-- branch from the shared Задача box down into three parallel lanes -->
+<line x1="90" y1="214" x2="90" y2="300" class="arr" style="opacity:0.5"/>
+<path d="M90 300 L170 300 L170 350 L196 350" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M90 300 L170 300 L170 452 L196 452" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M90 300 L170 300 L170 554 L196 554" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
 
-<!-- lane 1: Поиск (y offset +108 from main cycle) -->
+<!-- lane 1: Поиск -->
 <text class="ts" x="40" y="313">Поиск</text>
-<g class="node c-coral">
-<rect x="40" y="328" width="100" height="44" rx="8" stroke-width="0.5"/>
-<text class="th" x="90" y="350" text-anchor="middle" dominant-baseline="central">Задача</text>
-</g>
-<line x1="140" y1="350" x2="196" y2="350" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-blue">
 <rect x="200" y="324" width="124" height="52" rx="8" stroke-width="0.5"/>
 <text class="th" x="262" y="344" text-anchor="middle" dominant-baseline="central">Модель</text>
@@ -176,11 +173,6 @@
 
 <!-- lane 2: Код -->
 <text class="ts" x="40" y="415">Код</text>
-<g class="node c-coral">
-<rect x="40" y="430" width="100" height="44" rx="8" stroke-width="0.5"/>
-<text class="th" x="90" y="452" text-anchor="middle" dominant-baseline="central">Задача</text>
-</g>
-<line x1="140" y1="452" x2="196" y2="452" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-blue">
 <rect x="200" y="426" width="124" height="52" rx="8" stroke-width="0.5"/>
 <text class="th" x="262" y="446" text-anchor="middle" dominant-baseline="central">Модель</text>
@@ -200,11 +192,6 @@
 
 <!-- lane 3: Тесты -->
 <text class="ts" x="40" y="517">Тесты</text>
-<g class="node c-coral">
-<rect x="40" y="532" width="100" height="44" rx="8" stroke-width="0.5"/>
-<text class="th" x="90" y="554" text-anchor="middle" dominant-baseline="central">Задача</text>
-</g>
-<line x1="140" y1="554" x2="196" y2="554" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-blue">
 <rect x="200" y="528" width="124" height="52" rx="8" stroke-width="0.5"/>
 <text class="th" x="262" y="548" text-anchor="middle" dominant-baseline="central">Модель</text>
