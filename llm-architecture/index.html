@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Что под капотом LLM?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #0d1420;
+    color: #e4e9f2;
+    margin: 0;
+    padding: 1.5rem 2.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  body.embed { background: transparent; padding: 0; }
+  .wrap { max-width: 900px; width: 100%; }
+  body.embed .wrap { max-width: none; }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #9db0cc;
+    text-decoration: none;
+    margin-bottom: 1rem;
+  }
+  .back-link:hover { color: #8fb4f7; }
+  body.embed .back-link { display: none; }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; margin: 0 0 1.25rem; color: #eef2f9; letter-spacing: -0.01em; }
+  body.embed h1 { display: none; }
+  .diagram-wrap { position: relative; background: rgba(255,255,255,0.02); border: 0.5px solid rgba(146,180,230,0.2); border-radius: 14px; padding: 1.25rem; }
+  body.embed .diagram-wrap { background: none; border: none; padding: 0; }
+  text.t, text.ts, text.th { fill: #e4e9f2; font-family: 'Inter', sans-serif; font-size: 14px; }
+  text.ts { font-size: 12px; }
+  text.th { font-weight: 500; }
+  .c-blue rect { fill: rgba(91,141,239,0.14); stroke: #5b8def; }
+  .c-teal rect { fill: rgba(27,175,122,0.14); stroke: #1baf7a; }
+  .c-coral rect { fill: rgba(216,90,48,0.14); stroke: #d85a30; }
+  .c-purple rect { fill: rgba(127,119,221,0.16); stroke: #7f77dd; }
+  .arr { stroke: #6b7a94; }
+  .node { cursor: default; }
+
+  .fade { opacity: 0; transition: opacity 0.5s ease; }
+  .fade.visible { opacity: 1; }
+
+  /* shell halves: slide apart */
+  .shell-half {
+    transition: transform 0.9s cubic-bezier(.3,.85,.3,1), opacity 0.7s ease 0.1s;
+  }
+  .shell-left.broken { transform: translateX(-330px) rotate(-6deg); opacity: 0; }
+  .shell-right.broken { transform: translateX(330px) rotate(6deg); opacity: 0; }
+  #shellLabel.broken { opacity: 0; transition: opacity 0.4s ease; }
+
+  .loop-dash {
+    stroke-dasharray: 6 5;
+    animation: dash-march 0.7s linear infinite;
+    animation-play-state: paused;
+  }
+  .loop-dash.running { animation-play-state: running; }
+  @keyframes dash-march { to { stroke-dashoffset: -11; } }
+
+  .nav-row { display: flex; align-items: center; justify-content: center; gap: 1.2rem; margin-top: 1rem; }
+  body.embed .nav-row { display: none; }
+  .nav-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 0.5px solid rgba(146,180,230,0.35);
+    background: transparent;
+    color: #e4e9f2;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(91,141,239,0.14); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn svg { width: 18px; height: 18px; }
+  .step-dots { display: flex; gap: 6px; }
+  .step-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(146,180,230,0.25); transition: background 0.3s ease; }
+  .step-dot.active { background: #5b8def; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="../">← Все демо</a>
+  <h1>Что под капотом LLM?</h1>
+  <div class="diagram-wrap">
+<svg width="100%" viewBox="0 0 760 320" role="img">
+<title>Что под капотом LLM?</title>
+<desc>Корпус с надписью LLM раскалывается на две половины, которые разъезжаются в стороны, открывая внутренний конвейер: токенизация, векторизация, трансформер, предсказание, сэмплирование — и цикл возврата к токенизации для следующего токена.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7a94" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7f77dd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<clipPath id="shellLeftClip"><rect x="40" y="70" width="340" height="180"/></clipPath>
+<clipPath id="shellRightClip"><rect x="380" y="70" width="340" height="180"/></clipPath>
+</defs>
+
+<!-- the pipeline underneath, hidden until the shell breaks -->
+<g id="pipeline" class="fade">
+  <g class="node c-blue">
+    <rect x="30" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="89" y="160" text-anchor="middle" dominant-baseline="central">Токени-</text>
+    <text class="th" x="89" y="176" text-anchor="middle" dominant-baseline="central">зация</text>
+  </g>
+  <line x1="148" y1="166" x2="188" y2="166" class="arr" marker-end="url(#arrow)"/>
+  <g class="node c-teal">
+    <rect x="192" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="251" y="160" text-anchor="middle" dominant-baseline="central">Вектори-</text>
+    <text class="th" x="251" y="176" text-anchor="middle" dominant-baseline="central">зация</text>
+  </g>
+  <line x1="310" y1="166" x2="350" y2="166" class="arr" marker-end="url(#arrow)"/>
+  <g class="node c-purple">
+    <rect x="354" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="413" y="166" text-anchor="middle" dominant-baseline="central">Трансформер</text>
+  </g>
+  <line x1="472" y1="166" x2="512" y2="166" class="arr" marker-end="url(#arrow)"/>
+  <g class="node c-coral">
+    <rect x="516" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="575" y="160" text-anchor="middle" dominant-baseline="central">Предска-</text>
+    <text class="th" x="575" y="176" text-anchor="middle" dominant-baseline="central">зание</text>
+  </g>
+  <line x1="634" y1="166" x2="674" y2="166" class="arr" marker-end="url(#arrow)"/>
+  <g class="node c-coral">
+    <rect x="678" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="737" y="160" text-anchor="middle" dominant-baseline="central">Сэмпли-</text>
+    <text class="th" x="737" y="176" text-anchor="middle" dominant-baseline="central">рование</text>
+  </g>
+
+  <path id="pipelineLoop" class="loop-dash" d="M796 166 L820 166 L820 250 L89 250 L89 196" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
+  <text class="ts" x="454" y="270" text-anchor="middle">новый токен — и цикл повторяется заново</text>
+</g>
+
+<!-- the machine shell, visible until it breaks -->
+<g id="shellLeft" class="shell-half shell-left">
+  <g clip-path="url(#shellLeftClip)">
+    <rect x="40" y="70" width="340" height="180" rx="18" fill="#161f30" stroke="#3a4a66" stroke-width="1.5"/>
+    <rect x="60" y="92" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="60" y="112" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="60" y="132" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="60" y="152" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="60" y="172" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="60" y="192" width="10" height="10" rx="2" fill="#2a3750"/>
+    <circle cx="340" cy="100" r="5" fill="#5b8def" opacity="0.7"/>
+  </g>
+</g>
+<g id="shellRight" class="shell-half shell-right">
+  <g clip-path="url(#shellRightClip)">
+    <rect x="40" y="70" width="340" height="180" rx="18" fill="#161f30" stroke="#3a4a66" stroke-width="1.5"/>
+    <rect x="700" y="92" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="700" y="112" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="700" y="132" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="700" y="152" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="700" y="172" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="700" y="192" width="10" height="10" rx="2" fill="#2a3750"/>
+    <circle cx="420" cy="100" r="5" fill="#1baf7a" opacity="0.7"/>
+  </g>
+</g>
+<g id="shellLabel" class="shell-half">
+  <text x="380" y="168" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="56" font-weight="700" fill="#eef2f9" letter-spacing="2">LLM</text>
+</g>
+</svg>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="step-dots" id="stepDots"></div>
+    <button class="nav-btn" id="nextBtn" aria-label="Вперёд">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+<script>
+// TOTAL_STEPS: 0 = intact shell, 1 = broken shell + pipeline visible
+const TOTAL_STEPS = 1;
+const stepDotsEl = document.getElementById('stepDots');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+for (let i = 0; i < TOTAL_STEPS; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'step-dot';
+  stepDotsEl.appendChild(dot);
+}
+const dotEls = stepDotsEl.querySelectorAll('.step-dot');
+
+const shellLeft = document.getElementById('shellLeft');
+const shellRight = document.getElementById('shellRight');
+const shellLabel = document.getElementById('shellLabel');
+const pipeline = document.getElementById('pipeline');
+const pipelineLoop = document.getElementById('pipelineLoop');
+
+function applyVisible(step) {
+  const broken = step >= 1;
+  shellLeft.classList.toggle('broken', broken);
+  shellRight.classList.toggle('broken', broken);
+  shellLabel.classList.toggle('broken', broken);
+  pipeline.classList.toggle('visible', broken);
+  pipelineLoop.classList.toggle('running', broken);
+  dotEls.forEach((d, i) => d.classList.toggle('active', i < step));
+  prevBtn.disabled = step <= 0;
+  nextBtn.disabled = step >= TOTAL_STEPS;
+}
+
+function stepFromHash() {
+  const m = location.hash.match(/^#llm-step-(\d+)$/);
+  if (!m) return 0;
+  const n = parseInt(m[1], 10);
+  return (n >= 0 && n <= TOTAL_STEPS) ? n : 0;
+}
+
+let current = stepFromHash();
+
+function setHash(step) {
+  history.replaceState(null, '', `#llm-step-${step}`);
+}
+
+function render() {
+  applyVisible(current);
+  setHash(current);
+}
+
+function goTo(step) {
+  current = step;
+  render();
+}
+
+function next() { if (current < TOTAL_STEPS) goTo(current + 1); }
+function prev() { if (current > 0) goTo(current - 1); }
+function reset() { goTo(0); }
+function atStart() { return current <= 0; }
+function atEnd() { return current >= TOTAL_STEPS; }
+
+nextBtn.addEventListener('click', next);
+prevBtn.addEventListener('click', prev);
+
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.body.classList.add('embed');
+}
+
+window.llmDiagram = { next, prev, reset, atStart, atEnd };
+
+render();
+</script>
+</body>
+</html>

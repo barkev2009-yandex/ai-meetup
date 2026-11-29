@@ -183,6 +183,40 @@
     background: transparent;
   }
 
+  .llm-slide { align-items: center; }
+  .llm-top {
+    width: min(760px, 94vw);
+    text-align: left;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    margin-bottom: 0.75rem;
+  }
+  .llm-top.visible { opacity: 1; transform: translateY(0); }
+  .llm-top h1 { margin-bottom: 0.5rem; }
+  .llm-def { margin: 0.4rem 0 0; }
+  .llm-frame {
+    width: min(900px, 94vw);
+    height: min(400px, 48vh);
+  }
+  .llm-thesis {
+    width: min(760px, 94vw);
+    margin: 1rem 0 0;
+    padding: 1rem 1.3rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(16px, 1.7vw, 20px);
+    font-weight: 500;
+    line-height: 1.45;
+    color: #eef2f9;
+    background: linear-gradient(135deg, rgba(216,90,48,0.12), rgba(216,90,48,0.02));
+    border: 0.5px solid rgba(216,90,48,0.4);
+    border-radius: 12px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .llm-thesis.visible { opacity: 1; transform: translateY(0) scale(1); }
+
   /* chrome */
   #progress {
     display: flex;
@@ -303,22 +337,18 @@
     </p>
   </section>
 
-  <section class="slide" data-index="3">
-    <p class="eyebrow">Механика</p>
-    <h1>Что под капотом LLM?</h1>
-    <div class="body">
-      <p>LLM (Large Language Model) — языковая модель, «мозг» любого ИИ-ассистента по типу Claude / ChatGPT и т.д.</p>
-      <p>
-        <span class="tag">токенизация</span>
-        <span class="tag">векторизация</span>
-        <span class="tag">трансформер</span>
-        <span class="tag">предсказание</span>
-        <span class="tag">сэмплирование</span>
-        <span class="tag">и по новой →</span>
-      </p>
-      <p>Так что LLM <span class="highlight">никогда не знают</span>, что говорить — они <span class="highlight">предсказывают</span>, какой токен пойдёт следующим. Чистая линейная алгебра и статистика.</p>
-      <p>На каждый токен у больших моделей уходят миллиарды операций.</p>
+  <section class="slide slide-wide llm-slide" data-index="3" id="llm-slide">
+    <div class="llm-top">
+      <p class="eyebrow">Механика</p>
+      <h1>Что под капотом LLM?</h1>
+      <div class="mcp-def llm-def">
+        <p class="mcp-def-text">LLM (Large Language Model) — языковая модель, «мозг» любого ИИ-ассистента по типу Claude / ChatGPT и т.д. Предсказывает следующий токен шаг за шагом, повторяя один и тот же конвейер.</p>
+      </div>
     </div>
+    <div class="embed-frame llm-frame">
+      <iframe id="llm-iframe" src="../llm-architecture/?embed=1" title="Что под капотом LLM: раскалывающийся корпус открывает конвейер токенизации"></iframe>
+    </div>
+    <p class="llm-thesis">LLM никогда не знают, что говорить — они предсказывают, какой токен пойдёт следующим.</p>
   </section>
 
   <section class="slide" data-index="4">
@@ -500,6 +530,32 @@ function makeMcpStepper() {
   };
 }
 
+const llmTopEl = document.querySelector('.llm-top');
+const llmThesisEl = document.querySelector('.llm-thesis');
+let llmState = 0; // 0: intact shell, 1: broken + definition shown, 2: thesis shown
+
+function makeLlmStepper() {
+  const inner = document.getElementById('llm-iframe').contentWindow.llmDiagram;
+  return {
+    atStart: () => llmState <= 0,
+    atEnd: () => llmState >= 2,
+    next: () => {
+      if (llmState === 0) { inner.next(); llmTopEl.classList.add('visible'); llmState = 1; return; }
+      if (llmState === 1) { llmThesisEl.classList.add('visible'); llmState = 2; return; }
+    },
+    prev: () => {
+      if (llmState === 2) { llmThesisEl.classList.remove('visible'); llmState = 1; return; }
+      if (llmState === 1) { inner.prev(); llmTopEl.classList.remove('visible'); llmState = 0; return; }
+    },
+    reset: () => {
+      llmState = 0;
+      llmTopEl.classList.remove('visible');
+      llmThesisEl.classList.remove('visible');
+      inner.reset();
+    }
+  };
+}
+
 function makeExpandStepper(slideId, iframeId, windowKey) {
   const slideEl = document.getElementById(slideId);
   const expanded = () => slideEl.classList.contains('expanded');
@@ -522,6 +578,7 @@ function makeExpandStepper(slideId, iframeId, windowKey) {
 }
 
 const SLIDE_STEPPERS = {
+  3: makeLlmStepper,
   8: makeMcpStepper,
   13: makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram')
 };
