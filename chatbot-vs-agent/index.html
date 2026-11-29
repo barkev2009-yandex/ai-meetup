@@ -74,7 +74,7 @@
   <a class="back-link" href="../">← Все демо</a>
   <h1>Чат-бот против агента</h1>
   <div class="diagram-wrap">
-<svg width="100%" viewBox="0 0 680 520" role="img">
+<svg width="100%" viewBox="0 0 840 630" role="img">
 <title>Чат-бот против агента</title>
 <desc>Чат-бот — один линейный проход от вопроса к ответу. Агент получает задачу и повторяет цикл «модель решает шаг → инструмент → результат» самостоятельно, пока не решит, что задача выполнена. Агент может распараллелить несколько таких циклов одновременно (поиск, код, тесты), а их результаты сходятся в один финальный результат справа.</desc>
 <defs>
@@ -144,69 +144,92 @@
 </g>
 
 <g class="step" data-step="5">
-<text class="ts" x="40" y="290">Можно распараллелить на несколько ролей</text>
+<text class="ts" x="40" y="290">Можно распараллелить на несколько ролей — каждая повторяет тот же цикл</text>
 
 <line x1="262" y1="222" x2="262" y2="300" class="arr" style="opacity:0.5"/>
-<path d="M262 300 L120 300 L120 316" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
-<path d="M262 300 L262 316" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
-<path d="M262 300 L404 300 L404 316" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M262 300 L262 326" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M262 300 L262 450" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0"/>
 
-<text class="ts" x="40" y="333">Поиск</text>
+<!-- lane 1: Поиск (y offset +108 from main cycle) -->
+<text class="ts" x="40" y="313">Поиск</text>
+<g class="node c-coral">
+<rect x="40" y="328" width="100" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="90" y="350" text-anchor="middle" dominant-baseline="central">Задача</text>
+</g>
+<line x1="140" y1="350" x2="196" y2="350" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-blue">
-<rect x="40" y="340" width="118" height="36" rx="8" stroke-width="0.5"/>
-<text class="ts" x="99" y="358" text-anchor="middle" dominant-baseline="central">Модель решает шаг</text>
+<rect x="200" y="324" width="124" height="52" rx="8" stroke-width="0.5"/>
+<text class="th" x="262" y="344" text-anchor="middle" dominant-baseline="central">Модель</text>
+<text class="th" x="262" y="360" text-anchor="middle" dominant-baseline="central">решает шаг</text>
 </g>
-<line x1="158" y1="358" x2="196" y2="358" class="arr" marker-end="url(#arrow)"/>
+<line x1="324" y1="350" x2="380" y2="350" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-purple">
-<rect x="200" y="340" width="90" height="36" rx="8" stroke-width="0.5"/>
-<text class="ts" x="245" y="358" text-anchor="middle" dominant-baseline="central">Инструмент</text>
+<rect x="384" y="328" width="106" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="437" y="350" text-anchor="middle" dominant-baseline="central">Инструмент</text>
 </g>
-<line x1="290" y1="358" x2="328" y2="358" class="arr" marker-end="url(#arrow)"/>
+<line x1="490" y1="350" x2="546" y2="350" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-purple">
-<rect x="332" y="340" width="76" height="36" rx="8" stroke-width="0.5"/>
-<text class="ts" x="370" y="358" text-anchor="middle" dominant-baseline="central">Результат</text>
+<rect x="550" y="328" width="90" height="44" rx="8" stroke-width="0.5"/>
+<text class="ts" x="595" y="350" text-anchor="middle" dominant-baseline="central">Результат</text>
 </g>
+<path class="loop-dash running" d="M595 372 L595 396 L262 396 L262 376" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
 
-<text class="ts" x="40" y="397">Код</text>
+<!-- lane 2: Код -->
+<text class="ts" x="40" y="415">Код</text>
+<g class="node c-coral">
+<rect x="40" y="430" width="100" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="90" y="452" text-anchor="middle" dominant-baseline="central">Задача</text>
+</g>
+<line x1="140" y1="452" x2="196" y2="452" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-blue">
-<rect x="40" y="404" width="118" height="36" rx="8" stroke-width="0.5"/>
-<text class="ts" x="99" y="422" text-anchor="middle" dominant-baseline="central">Модель решает шаг</text>
+<rect x="200" y="426" width="124" height="52" rx="8" stroke-width="0.5"/>
+<text class="th" x="262" y="446" text-anchor="middle" dominant-baseline="central">Модель</text>
+<text class="th" x="262" y="462" text-anchor="middle" dominant-baseline="central">решает шаг</text>
 </g>
-<line x1="158" y1="422" x2="196" y2="422" class="arr" marker-end="url(#arrow)"/>
+<line x1="324" y1="452" x2="380" y2="452" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-purple">
-<rect x="200" y="404" width="90" height="36" rx="8" stroke-width="0.5"/>
-<text class="ts" x="245" y="422" text-anchor="middle" dominant-baseline="central">Инструмент</text>
+<rect x="384" y="430" width="106" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="437" y="452" text-anchor="middle" dominant-baseline="central">Инструмент</text>
 </g>
-<line x1="290" y1="422" x2="328" y2="422" class="arr" marker-end="url(#arrow)"/>
+<line x1="490" y1="452" x2="546" y2="452" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-purple">
-<rect x="332" y="404" width="76" height="36" rx="8" stroke-width="0.5"/>
-<text class="ts" x="370" y="422" text-anchor="middle" dominant-baseline="central">Результат</text>
+<rect x="550" y="430" width="90" height="44" rx="8" stroke-width="0.5"/>
+<text class="ts" x="595" y="452" text-anchor="middle" dominant-baseline="central">Результат</text>
 </g>
+<path class="loop-dash running" d="M595 474 L595 498 L262 498 L262 478" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
 
-<text class="ts" x="40" y="461">Тесты</text>
+<!-- lane 3: Тесты -->
+<text class="ts" x="40" y="517">Тесты</text>
+<g class="node c-coral">
+<rect x="40" y="532" width="100" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="90" y="554" text-anchor="middle" dominant-baseline="central">Задача</text>
+</g>
+<line x1="140" y1="554" x2="196" y2="554" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-blue">
-<rect x="40" y="468" width="118" height="36" rx="8" stroke-width="0.5"/>
-<text class="ts" x="99" y="486" text-anchor="middle" dominant-baseline="central">Модель решает шаг</text>
+<rect x="200" y="528" width="124" height="52" rx="8" stroke-width="0.5"/>
+<text class="th" x="262" y="548" text-anchor="middle" dominant-baseline="central">Модель</text>
+<text class="th" x="262" y="564" text-anchor="middle" dominant-baseline="central">решает шаг</text>
 </g>
-<line x1="158" y1="486" x2="196" y2="486" class="arr" marker-end="url(#arrow)"/>
+<line x1="324" y1="554" x2="380" y2="554" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-purple">
-<rect x="200" y="468" width="90" height="36" rx="8" stroke-width="0.5"/>
-<text class="ts" x="245" y="486" text-anchor="middle" dominant-baseline="central">Инструмент</text>
+<rect x="384" y="532" width="106" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="437" y="554" text-anchor="middle" dominant-baseline="central">Инструмент</text>
 </g>
-<line x1="290" y1="486" x2="328" y2="486" class="arr" marker-end="url(#arrow)"/>
+<line x1="490" y1="554" x2="546" y2="554" class="arr" marker-end="url(#arrow)"/>
 <g class="node c-purple">
-<rect x="332" y="468" width="76" height="36" rx="8" stroke-width="0.5"/>
-<text class="ts" x="370" y="486" text-anchor="middle" dominant-baseline="central">Результат</text>
+<rect x="550" y="532" width="90" height="44" rx="8" stroke-width="0.5"/>
+<text class="ts" x="595" y="554" text-anchor="middle" dominant-baseline="central">Результат</text>
 </g>
+<path class="loop-dash running" d="M595 576 L595 600 L262 600 L262 580" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
 
-<path d="M408 358 L460 358 L460 422 L560 422" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
-<path d="M408 422 L560 422" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
-<path d="M408 486 L460 486 L460 422 L556 422" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)" style="opacity:0.6"/>
+<path d="M640 350 L670 350 L670 452 L700 452" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
+<path d="M640 452 L700 452" fill="none" stroke="#6b7a94" stroke-width="1" style="opacity:0.6"/>
+<path d="M640 554 L670 554 L670 452 L696 452" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)" style="opacity:0.6"/>
 
 <g class="node c-gray">
-<rect x="560" y="396" width="108" height="52" rx="8" stroke-width="0.5"/>
-<text class="th" x="614" y="414" text-anchor="middle" dominant-baseline="central">Финальный</text>
-<text class="th" x="614" y="430" text-anchor="middle" dominant-baseline="central">результат</text>
+<rect x="700" y="428" width="108" height="52" rx="8" stroke-width="0.5"/>
+<text class="th" x="754" y="446" text-anchor="middle" dominant-baseline="central">Финальный</text>
+<text class="th" x="754" y="462" text-anchor="middle" dominant-baseline="central">результат</text>
 </g>
 </g>
 </svg>
