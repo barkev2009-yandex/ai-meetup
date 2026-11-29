@@ -187,23 +187,15 @@
   .llm-top {
     width: min(760px, 94vw);
     text-align: left;
-    opacity: 0;
-    transform: translateY(-8px);
-    transition: opacity 0.4s ease, transform 0.4s ease, max-height 0.4s ease, margin-bottom 0.4s ease;
-    max-height: 0;
-    overflow: hidden;
-    margin-bottom: 0;
+    margin-bottom: 0.75rem;
   }
-  .llm-top.visible { opacity: 1; transform: translateY(0); max-height: 300px; margin-bottom: 0.75rem; }
   .llm-top h1 { margin-bottom: 0.5rem; }
-  .llm-def { margin: 0.4rem 0 0; transition: margin-top 0.5s ease; }
-  #llm-slide.def-shown .llm-def { margin-top: 2.8rem; }
+  .llm-def { margin: 0.4rem 0 0; }
   .llm-frame {
     width: min(900px, 94vw);
     height: min(440px, 46vh);
     transition: height 0.5s ease;
   }
-  #llm-slide.def-shown .llm-frame { height: min(322px, 36vh); }
   #llm-slide.thesis-shown .llm-frame { height: min(300px, 32vh); }
   .llm-thesis {
     width: min(760px, 94vw);
@@ -538,30 +530,25 @@ function makeMcpStepper() {
 }
 
 const llmSlideEl = document.getElementById('llm-slide');
-const llmTopEl = document.querySelector('.llm-top');
 const llmThesisEl = document.querySelector('.llm-thesis');
-let llmState = 0; // 0: intact shell, 1: broken (diagram only), 2: definition shown, 3: thesis shown
+let llmState = 0; // 0: intact shell (title+def already visible), 1: broken (diagram shown), 2: thesis shown
 
 function makeLlmStepper() {
   const inner = document.getElementById('llm-iframe').contentWindow.llmDiagram;
   return {
     atStart: () => llmState <= 0,
-    atEnd: () => llmState >= 3,
+    atEnd: () => llmState >= 2,
     next: () => {
       if (llmState === 0) { inner.next(); llmState = 1; return; }
-      if (llmState === 1) { llmTopEl.classList.add('visible'); llmSlideEl.classList.add('def-shown'); llmState = 2; return; }
-      if (llmState === 2) { llmThesisEl.classList.add('visible'); llmSlideEl.classList.remove('def-shown'); llmSlideEl.classList.add('thesis-shown'); llmState = 3; return; }
+      if (llmState === 1) { llmThesisEl.classList.add('visible'); llmSlideEl.classList.add('thesis-shown'); llmState = 2; return; }
     },
     prev: () => {
-      if (llmState === 3) { llmThesisEl.classList.remove('visible'); llmSlideEl.classList.remove('thesis-shown'); llmSlideEl.classList.add('def-shown'); llmState = 2; return; }
-      if (llmState === 2) { llmTopEl.classList.remove('visible'); llmSlideEl.classList.remove('def-shown'); llmState = 1; return; }
+      if (llmState === 2) { llmThesisEl.classList.remove('visible'); llmSlideEl.classList.remove('thesis-shown'); llmState = 1; return; }
       if (llmState === 1) { inner.prev(); llmState = 0; return; }
     },
     reset: () => {
       llmState = 0;
-      llmTopEl.classList.remove('visible');
       llmThesisEl.classList.remove('visible');
-      llmSlideEl.classList.remove('def-shown');
       llmSlideEl.classList.remove('thesis-shown');
       inner.reset();
     }
