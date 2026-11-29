@@ -197,16 +197,18 @@
   .llm-def { margin: 0.4rem 0 0; }
   .llm-frame {
     width: min(900px, 94vw);
-    height: min(440px, 50vh);
+    height: min(440px, 46vh);
+    transition: height 0.5s ease;
   }
+  #llm-slide.thesis-shown .llm-frame { height: min(320px, 34vh); }
   .llm-thesis {
     width: min(760px, 94vw);
-    margin: 1rem 0 0;
-    padding: 1rem 1.3rem;
+    margin: 0.6rem 0 0;
+    padding: 0.7rem 1.3rem;
     font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(16px, 1.7vw, 20px);
+    font-size: clamp(14px, 1.5vw, 18px);
     font-weight: 500;
-    line-height: 1.45;
+    line-height: 1.4;
     color: #eef2f9;
     background: linear-gradient(135deg, rgba(216,90,48,0.12), rgba(216,90,48,0.02));
     border: 0.5px solid rgba(216,90,48,0.4);
@@ -530,6 +532,7 @@ function makeMcpStepper() {
   };
 }
 
+const llmSlideEl = document.getElementById('llm-slide');
 const llmTopEl = document.querySelector('.llm-top');
 const llmThesisEl = document.querySelector('.llm-thesis');
 let llmState = 0; // 0: intact shell, 1: broken + definition shown, 2: thesis shown
@@ -541,16 +544,17 @@ function makeLlmStepper() {
     atEnd: () => llmState >= 2,
     next: () => {
       if (llmState === 0) { inner.next(); llmTopEl.classList.add('visible'); llmState = 1; return; }
-      if (llmState === 1) { llmThesisEl.classList.add('visible'); llmState = 2; return; }
+      if (llmState === 1) { llmThesisEl.classList.add('visible'); llmSlideEl.classList.add('thesis-shown'); llmState = 2; return; }
     },
     prev: () => {
-      if (llmState === 2) { llmThesisEl.classList.remove('visible'); llmState = 1; return; }
+      if (llmState === 2) { llmThesisEl.classList.remove('visible'); llmSlideEl.classList.remove('thesis-shown'); llmState = 1; return; }
       if (llmState === 1) { inner.prev(); llmTopEl.classList.remove('visible'); llmState = 0; return; }
     },
     reset: () => {
       llmState = 0;
       llmTopEl.classList.remove('visible');
       llmThesisEl.classList.remove('visible');
+      llmSlideEl.classList.remove('thesis-shown');
       inner.reset();
     }
   };
