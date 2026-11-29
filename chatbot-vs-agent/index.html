@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Чат-бот против агента</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #0d1420;
+    color: #e4e9f2;
+    margin: 0;
+    padding: 1.5rem 2.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  body.embed { background: transparent; padding: 0; }
+  .wrap { max-width: 800px; width: 100%; }
+  body.embed .wrap { max-width: none; }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #9db0cc;
+    text-decoration: none;
+    margin-bottom: 1rem;
+  }
+  .back-link:hover { color: #8fb4f7; }
+  body.embed .back-link { display: none; }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; margin: 0 0 1.25rem; color: #eef2f9; letter-spacing: -0.01em; }
+  body.embed h1 { display: none; }
+  .diagram-wrap { position: relative; background: rgba(255,255,255,0.02); border: 0.5px solid rgba(146,180,230,0.2); border-radius: 14px; padding: 1.25rem; }
+  body.embed .diagram-wrap { background: none; border: none; padding: 0; }
+  text.t, text.ts, text.th { fill: #e4e9f2; font-family: 'Inter', sans-serif; font-size: 14px; }
+  text.ts { font-size: 12px; }
+  text.th { font-weight: 500; }
+  .c-gray rect { fill: rgba(146,180,230,0.08); stroke: #6b7a94; }
+  .c-blue rect { fill: rgba(91,141,239,0.14); stroke: #5b8def; }
+  .c-coral rect { fill: rgba(216,90,48,0.14); stroke: #d85a30; }
+  .c-purple rect { fill: rgba(127,119,221,0.14); stroke: #7f77dd; }
+  .arr { stroke: #6b7a94; }
+  .node { cursor: default; }
+
+  .step { opacity: 0; transition: opacity 0.5s ease; }
+  .step.visible { opacity: 1; }
+
+  .nav-row { display: flex; align-items: center; justify-content: center; gap: 1.2rem; margin-top: 1rem; }
+  body.embed .nav-row { display: none; }
+  .nav-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 0.5px solid rgba(146,180,230,0.35);
+    background: transparent;
+    color: #e4e9f2;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(91,141,239,0.14); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn svg { width: 18px; height: 18px; }
+  .step-dots { display: flex; gap: 6px; }
+  .step-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(146,180,230,0.25); transition: background 0.3s ease; }
+  .step-dot.active { background: #5b8def; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="../">← Все демо</a>
+  <h1>Чат-бот против агента</h1>
+  <div class="diagram-wrap">
+<svg width="100%" viewBox="0 0 680 420" role="img">
+<title>Чат-бот против агента</title>
+<desc>Чат-бот — один линейный проход от вопроса к ответу. Агент получает задачу и повторяет цикл «модель решает шаг → инструмент → результат» самостоятельно, пока не решит, что задача выполнена, и только тогда выдаёт финальный результат.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7a94" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+
+<g class="step" data-step="1">
+<text class="ts" x="40" y="35">Чат-бот</text>
+<g class="node c-gray">
+<rect x="40" y="50" width="110" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="95" y="72" text-anchor="middle" dominant-baseline="central">Вопрос</text>
+</g>
+<line x1="150" y1="72" x2="210" y2="72" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-blue">
+<rect x="210" y="50" width="110" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="265" y="72" text-anchor="middle" dominant-baseline="central">Модель</text>
+</g>
+<line x1="320" y1="72" x2="380" y2="72" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-gray">
+<rect x="380" y="50" width="110" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="435" y="72" text-anchor="middle" dominant-baseline="central">Ответ</text>
+</g>
+<text class="ts" x="500" y="66">Ждёт следующий</text>
+<text class="ts" x="500" y="80">вопрос</text>
+</g>
+
+<g class="step" data-step="2">
+<text class="ts" x="40" y="155">Агент</text>
+<g class="node c-coral">
+<rect x="40" y="170" width="110" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="95" y="192" text-anchor="middle" dominant-baseline="central">Задача</text>
+</g>
+<line x1="150" y1="192" x2="210" y2="192" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-blue">
+<rect x="210" y="170" width="140" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="280" y="192" text-anchor="middle" dominant-baseline="central">Модель решает шаг</text>
+</g>
+</g>
+
+<g class="step" data-step="3">
+<line x1="350" y1="192" x2="410" y2="192" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-purple">
+<rect x="410" y="170" width="110" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="465" y="192" text-anchor="middle" dominant-baseline="central">Инструмент</text>
+</g>
+<line x1="520" y1="192" x2="580" y2="192" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-purple">
+<rect x="580" y="170" width="60" height="44" rx="8" stroke-width="0.5"/>
+<text class="ts" x="610" y="192" text-anchor="middle" dominant-baseline="central">Результат</text>
+</g>
+</g>
+
+<g class="step" data-step="4">
+<path d="M610 214 L610 250 L280 250 L280 214" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<text class="ts" x="445" y="268" text-anchor="middle">цикл повторяется, пока модель не решит, что хватит</text>
+</g>
+
+<g class="step" data-step="5">
+<line x1="280" y1="214" x2="280" y2="310" class="arr" style="opacity:0.35"/>
+<path d="M280 310 L280 330 L440 330" fill="none" stroke="#6b7a94" stroke-width="1" marker-end="url(#arrow)"/>
+<g class="node c-gray">
+<rect x="440" y="308" width="160" height="44" rx="8" stroke-width="0.5"/>
+<text class="th" x="520" y="330" text-anchor="middle" dominant-baseline="central">Финальный результат</text>
+</g>
+</g>
+
+<g class="step" data-step="5">
+<text class="ts" x="40" y="390">Разница — не в интерфейсе, а в том, кто управляет циклом «шаг → результат → следующий шаг»</text>
+</g>
+</svg>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="step-dots" id="stepDots"></div>
+    <button class="nav-btn" id="nextBtn" aria-label="Вперёд">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+<script>
+const TOTAL_STEPS = 5;
+const stepEls = document.querySelectorAll('[data-step]');
+const stepDotsEl = document.getElementById('stepDots');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+for (let i = 1; i <= TOTAL_STEPS; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'step-dot';
+  stepDotsEl.appendChild(dot);
+}
+const dotEls = stepDotsEl.querySelectorAll('.step-dot');
+
+function applyVisible(step) {
+  stepEls.forEach(el => {
+    const s = parseInt(el.dataset.step, 10);
+    el.classList.toggle('visible', s <= step);
+  });
+  dotEls.forEach((d, i) => d.classList.toggle('active', i < step));
+  prevBtn.disabled = step <= 0;
+  nextBtn.disabled = step >= TOTAL_STEPS;
+}
+
+function stepFromHash() {
+  const m = location.hash.match(/^#cva-step-(\d+)$/);
+  if (!m) return 0;
+  const n = parseInt(m[1], 10);
+  return (n >= 0 && n <= TOTAL_STEPS) ? n : 0;
+}
+
+let current = stepFromHash();
+
+function setHash(step) { history.replaceState(null, '', `#cva-step-${step}`); }
+
+function render() { applyVisible(current); setHash(current); }
+
+function next() { if (current < TOTAL_STEPS) { current++; render(); } }
+function prev() { if (current > 0) { current--; render(); } }
+function reset() { current = 0; render(); }
+function atStart() { return current <= 0; }
+function atEnd() { return current >= TOTAL_STEPS; }
+
+nextBtn.addEventListener('click', next);
+prevBtn.addEventListener('click', prev);
+
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.body.classList.add('embed');
+}
+
+window.chatbotVsAgentDiagram = { next, prev, reset, atStart, atEnd };
+
+render();
+</script>
+</body>
+</html>
