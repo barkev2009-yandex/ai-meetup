@@ -40,8 +40,8 @@
   body.embed .diagram-wrap { background: none; border: none; padding: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
   body.embed .diagram-wrap svg { width: auto; height: 100%; max-width: 100%; }
   text.t, text.ts, text.th { fill: #e4e9f2; font-family: 'Inter', sans-serif; font-size: 14px; }
-  text.ts { font-size: 12px; }
-  text.th { font-weight: 500; }
+  text.ts { font-size: 13px; }
+  text.th { font-weight: 500; font-size: 16px; }
   .c-blue rect { fill: rgba(91,141,239,0.14); stroke: #5b8def; }
   .c-teal rect { fill: rgba(27,175,122,0.14); stroke: #1baf7a; }
   .c-coral rect { fill: rgba(216,90,48,0.14); stroke: #d85a30; }
@@ -101,31 +101,31 @@
 <!-- the pipeline underneath; sits behind the shell until it breaks apart -->
 <g id="pipeline">
   <g class="node c-blue">
-    <rect x="16" y="144" width="138" height="52" rx="10" stroke-width="0.5"/>
+    <rect x="16" y="140" width="138" height="60" rx="10" stroke-width="0.5"/>
     <text class="th" x="85" y="170" text-anchor="middle" dominant-baseline="central">Токенизация</text>
   </g>
   <line x1="154" y1="170" x2="170" y2="170" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-teal">
-    <rect x="170" y="144" width="138" height="52" rx="10" stroke-width="0.5"/>
+    <rect x="170" y="140" width="138" height="60" rx="10" stroke-width="0.5"/>
     <text class="th" x="239" y="170" text-anchor="middle" dominant-baseline="central">Векторизация</text>
   </g>
   <line x1="308" y1="170" x2="324" y2="170" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-purple">
-    <rect x="324" y="144" width="138" height="52" rx="10" stroke-width="0.5"/>
+    <rect x="324" y="140" width="138" height="60" rx="10" stroke-width="0.5"/>
     <text class="th" x="393" y="170" text-anchor="middle" dominant-baseline="central">Трансформер</text>
   </g>
   <line x1="462" y1="170" x2="478" y2="170" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-coral">
-    <rect x="478" y="144" width="138" height="52" rx="10" stroke-width="0.5"/>
+    <rect x="478" y="140" width="138" height="60" rx="10" stroke-width="0.5"/>
     <text class="th" x="547" y="170" text-anchor="middle" dominant-baseline="central">Предсказание</text>
   </g>
   <line x1="616" y1="170" x2="632" y2="170" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-coral">
-    <rect x="632" y="144" width="138" height="52" rx="10" stroke-width="0.5"/>
+    <rect x="632" y="140" width="138" height="60" rx="10" stroke-width="0.5"/>
     <text class="th" x="701" y="170" text-anchor="middle" dominant-baseline="central">Сэмплирование</text>
   </g>
 
-  <path id="pipelineLoop" class="loop-dash" d="M770 196 L770 260 L85 260 L85 200" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
+  <path id="pipelineLoop" class="loop-dash" d="M770 200 L770 262 L85 262 L85 204" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
   <text class="ts" x="428" y="280" text-anchor="middle">новый токен — и цикл повторяется заново</text>
 </g>
 
