@@ -20,7 +20,7 @@
     align-items: center;
     min-height: 100vh;
   }
-  body.embed { background: transparent; padding: 0; }
+  body.embed { background: transparent; padding: 0; overflow: hidden; align-items: flex-start; }
   .wrap { max-width: 900px; width: 100%; }
   body.embed .wrap { max-width: none; }
   .back-link {
@@ -55,8 +55,8 @@
   .shell-half {
     transition: transform 0.9s cubic-bezier(.3,.85,.3,1), opacity 0.7s ease 0.1s;
   }
-  .shell-left.broken { transform: translateX(-330px) rotate(-6deg); opacity: 0; }
-  .shell-right.broken { transform: translateX(330px) rotate(6deg); opacity: 0; }
+  .shell-left.broken { transform: translateX(-380px) rotate(-6deg); opacity: 0; }
+  .shell-right.broken { transform: translateX(380px) rotate(6deg); opacity: 0; }
   #shellLabel.broken { opacity: 0; transition: opacity 0.4s ease; }
 
   .loop-dash {
@@ -90,78 +90,80 @@
   <a class="back-link" href="../">← Все демо</a>
   <h1>Что под капотом LLM?</h1>
   <div class="diagram-wrap">
-<svg width="100%" viewBox="0 0 760 320" role="img">
+<svg width="100%" viewBox="0 0 800 340" role="img">
 <title>Что под капотом LLM?</title>
 <desc>Корпус с надписью LLM раскалывается на две половины, которые разъезжаются в стороны, открывая внутренний конвейер: токенизация, векторизация, трансформер, предсказание, сэмплирование — и цикл возврата к токенизации для следующего токена.</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7a94" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7f77dd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
-<clipPath id="shellLeftClip"><rect x="40" y="70" width="340" height="180"/></clipPath>
-<clipPath id="shellRightClip"><rect x="380" y="70" width="340" height="180"/></clipPath>
+<clipPath id="shellLeftClip"><rect x="20" y="60" width="380" height="200"/></clipPath>
+<clipPath id="shellRightClip"><rect x="400" y="60" width="380" height="200"/></clipPath>
 </defs>
 
 <!-- the pipeline underneath, hidden until the shell breaks -->
 <g id="pipeline" class="fade">
   <g class="node c-blue">
-    <rect x="30" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="89" y="160" text-anchor="middle" dominant-baseline="central">Токени-</text>
-    <text class="th" x="89" y="176" text-anchor="middle" dominant-baseline="central">зация</text>
+    <rect x="16" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="81" y="165" text-anchor="middle" dominant-baseline="central">Токени-</text>
+    <text class="th" x="81" y="181" text-anchor="middle" dominant-baseline="central">зация</text>
   </g>
-  <line x1="148" y1="166" x2="188" y2="166" class="arr" marker-end="url(#arrow)"/>
+  <line x1="146" y1="171" x2="180" y2="171" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-teal">
-    <rect x="192" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="251" y="160" text-anchor="middle" dominant-baseline="central">Вектори-</text>
-    <text class="th" x="251" y="176" text-anchor="middle" dominant-baseline="central">зация</text>
+    <rect x="184" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="249" y="165" text-anchor="middle" dominant-baseline="central">Вектори-</text>
+    <text class="th" x="249" y="181" text-anchor="middle" dominant-baseline="central">зация</text>
   </g>
-  <line x1="310" y1="166" x2="350" y2="166" class="arr" marker-end="url(#arrow)"/>
+  <line x1="314" y1="171" x2="348" y2="171" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-purple">
-    <rect x="354" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="413" y="166" text-anchor="middle" dominant-baseline="central">Трансформер</text>
+    <rect x="352" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="417" y="171" text-anchor="middle" dominant-baseline="central">Трансформер</text>
   </g>
-  <line x1="472" y1="166" x2="512" y2="166" class="arr" marker-end="url(#arrow)"/>
+  <line x1="482" y1="171" x2="516" y2="171" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-coral">
-    <rect x="516" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="575" y="160" text-anchor="middle" dominant-baseline="central">Предска-</text>
-    <text class="th" x="575" y="176" text-anchor="middle" dominant-baseline="central">зание</text>
+    <rect x="520" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="585" y="165" text-anchor="middle" dominant-baseline="central">Предска-</text>
+    <text class="th" x="585" y="181" text-anchor="middle" dominant-baseline="central">зание</text>
   </g>
-  <line x1="634" y1="166" x2="674" y2="166" class="arr" marker-end="url(#arrow)"/>
+  <line x1="650" y1="171" x2="684" y2="171" class="arr" marker-end="url(#arrow)"/>
   <g class="node c-coral">
-    <rect x="678" y="140" width="118" height="52" rx="10" stroke-width="0.5"/>
-    <text class="th" x="737" y="160" text-anchor="middle" dominant-baseline="central">Сэмпли-</text>
-    <text class="th" x="737" y="176" text-anchor="middle" dominant-baseline="central">рование</text>
+    <rect x="654" y="145" width="130" height="52" rx="10" stroke-width="0.5"/>
+    <text class="th" x="719" y="165" text-anchor="middle" dominant-baseline="central">Сэмпли-</text>
+    <text class="th" x="719" y="181" text-anchor="middle" dominant-baseline="central">рование</text>
   </g>
 
-  <path id="pipelineLoop" class="loop-dash" d="M796 166 L820 166 L820 250 L89 250 L89 196" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
-  <text class="ts" x="454" y="270" text-anchor="middle">новый токен — и цикл повторяется заново</text>
+  <path id="pipelineLoop" class="loop-dash" d="M784 171 L792 171 L792 262 L81 262 L81 201" fill="none" stroke="#7f77dd" stroke-width="1.5" marker-end="url(#arrow-loop)"/>
+  <text class="ts" x="438" y="282" text-anchor="middle">новый токен — и цикл повторяется заново</text>
 </g>
 
 <!-- the machine shell, visible until it breaks -->
 <g id="shellLeft" class="shell-half shell-left">
   <g clip-path="url(#shellLeftClip)">
-    <rect x="40" y="70" width="340" height="180" rx="18" fill="#161f30" stroke="#3a4a66" stroke-width="1.5"/>
-    <rect x="60" y="92" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="60" y="112" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="60" y="132" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="60" y="152" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="60" y="172" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="60" y="192" width="10" height="10" rx="2" fill="#2a3750"/>
-    <circle cx="340" cy="100" r="5" fill="#5b8def" opacity="0.7"/>
+    <rect x="20" y="60" width="380" height="200" rx="18" fill="#161f30" stroke="#3a4a66" stroke-width="1.5"/>
+    <rect x="42" y="84" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="106" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="128" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="150" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="172" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="194" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="42" y="216" width="10" height="10" rx="2" fill="#2a3750"/>
+    <circle cx="378" cy="94" r="5" fill="#5b8def" opacity="0.7"/>
   </g>
 </g>
 <g id="shellRight" class="shell-half shell-right">
   <g clip-path="url(#shellRightClip)">
-    <rect x="40" y="70" width="340" height="180" rx="18" fill="#161f30" stroke="#3a4a66" stroke-width="1.5"/>
-    <rect x="700" y="92" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="700" y="112" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="700" y="132" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="700" y="152" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="700" y="172" width="10" height="10" rx="2" fill="#2a3750"/>
-    <rect x="700" y="192" width="10" height="10" rx="2" fill="#2a3750"/>
-    <circle cx="420" cy="100" r="5" fill="#1baf7a" opacity="0.7"/>
+    <rect x="20" y="60" width="380" height="200" rx="18" fill="#161f30" stroke="#3a4a66" stroke-width="1.5"/>
+    <rect x="748" y="84" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="106" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="128" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="150" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="172" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="194" width="10" height="10" rx="2" fill="#2a3750"/>
+    <rect x="748" y="216" width="10" height="10" rx="2" fill="#2a3750"/>
+    <circle cx="442" cy="94" r="5" fill="#1baf7a" opacity="0.7"/>
   </g>
 </g>
 <g id="shellLabel" class="shell-half">
-  <text x="380" y="168" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="56" font-weight="700" fill="#eef2f9" letter-spacing="2">LLM</text>
+  <text x="400" y="170" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="64" font-weight="700" fill="#eef2f9" letter-spacing="2">LLM</text>
 </g>
 </svg>
   </div>
