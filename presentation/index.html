@@ -167,6 +167,12 @@
     color: #b9c6dc;
     margin: 0;
   }
+  .mcp-tools-note {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .mcp-tools-note.visible { opacity: 1; transform: translateY(0); }
   .split-right iframe {
     width: 100%;
     height: 100%;
@@ -370,7 +376,7 @@
         <div class="mcp-def">
           <p class="mcp-def-text">Протокол для стандартизации взаимодействия ИИ-ассистентов с внешними системами.</p>
         </div>
-        <p class="body">Каждый MCP-сервер предоставляет <span class="highlight">MCP-инструменты</span> — вызываемые действия с чётким описанием.</p>
+        <p class="body mcp-tools-note">Каждый MCP-сервер предоставляет <span class="highlight">MCP-инструменты</span> — вызываемые действия с чётким описанием.</p>
       </div>
       <div class="split-right">
         <iframe id="mcp-iframe" src="../mcp/?embed=1" title="Архитектура MCP: пошаговая диаграмма" loading="lazy"></iframe>
@@ -451,22 +457,42 @@ const dotEls = slides.map((_, i) => {
 });
 
 const mcpSlideEl = document.getElementById('mcp-slide');
+const mcpToolsNoteEl = document.querySelector('.mcp-tools-note');
+let mcpNotePoll = null;
+
+function mcpSyncNote() {
+  let inner;
+  try { inner = document.getElementById('mcp-iframe').contentWindow.mcpDiagram; } catch (e) { return; }
+  if (!inner) return;
+  mcpToolsNoteEl.classList.toggle('visible', mcpSlideEl.classList.contains('expanded') && inner.atEnd());
+}
+
+function startMcpNotePoll() {
+  if (mcpNotePoll) return;
+  mcpNotePoll = setInterval(mcpSyncNote, 250);
+}
+function stopMcpNotePoll() {
+  if (mcpNotePoll) { clearInterval(mcpNotePoll); mcpNotePoll = null; }
+}
 
 function makeMcpStepper() {
   const inner = document.getElementById('mcp-iframe').contentWindow.mcpDiagram;
   const expanded = () => mcpSlideEl.classList.contains('expanded');
+  startMcpNotePoll();
   return {
     atStart: () => !expanded(),
     atEnd: () => expanded() && inner.atEnd(),
     next: () => {
-      if (!expanded()) { mcpSlideEl.classList.add('expanded'); return; }
+      if (!expanded()) { mcpSlideEl.classList.add('expanded'); mcpSyncNote(); return; }
       inner.next();
+      mcpSyncNote();
     },
     prev: () => {
-      if (expanded() && inner.atStart()) { mcpSlideEl.classList.remove('expanded'); return; }
+      if (expanded() && inner.atStart()) { mcpSlideEl.classList.remove('expanded'); mcpSyncNote(); return; }
       inner.prev();
+      mcpSyncNote();
     },
-    reset: () => { mcpSlideEl.classList.remove('expanded'); inner.reset(); }
+    reset: () => { mcpSlideEl.classList.remove('expanded'); inner.reset(); mcpSyncNote(); }
   };
 }
 
