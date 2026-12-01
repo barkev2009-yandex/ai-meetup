@@ -76,8 +76,8 @@
   .col.agents h3 { color: #8fb4f7; }
   .col.skills h3 { color: #5dcaa5; }
 
-  .step { opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.45s ease; }
-  .step.visible { opacity: 1; max-height: none; overflow: visible; }
+  .step { opacity: 0; visibility: hidden; transition: opacity 0.45s ease; }
+  .step.visible { opacity: 1; visibility: visible; }
 
   .def {
     position: relative;
@@ -92,14 +92,14 @@
   .col.skills .def::before { background: linear-gradient(180deg, #5dcaa5, #9fe1cb); }
   .def p { font-size: 14px; line-height: 1.5; color: #b9c6dc; margin: 0; }
 
-  .col ul { font-size: 13px; color: #b9c6dc; margin: 0 0 0.6rem; padding-left: 1.1rem; line-height: 1.6; }
+  .col ul { font-size: 13px; color: #b9c6dc; margin: 0 0 0.9rem; padding-left: 1.1rem; line-height: 1.6; }
   .col ul:last-of-type { margin-bottom: 0; }
 
-  .scale-block { margin-top: 0.9rem; }
+  .scale-block { margin-top: 1.6rem; }
   .shared-slider {
     max-width: 460px;
-    margin: 1.1rem auto 0;
-    padding-top: 0.9rem;
+    margin: 1.8rem auto 0;
+    padding-top: 1.4rem;
     border-top: 0.5px solid rgba(146,180,230,0.18);
   }
   .slider-row { display: flex; align-items: center; gap: 10px; margin: 0; }
