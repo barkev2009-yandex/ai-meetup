@@ -138,9 +138,11 @@
     transition: width 0.6s cubic-bezier(.22,.9,.3,1), opacity 0.5s ease 0.15s;
   }
   #mcp-slide.expanded .split-left,
-  #cva-slide.expanded .split-left { margin-left: 0; }
+  #cva-slide.expanded .split-left,
+  #avs-slide.expanded .split-left { margin-left: 0; }
   #mcp-slide.expanded .split-right,
-  #cva-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
+  #cva-slide.expanded .split-right,
+  #avs-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
 
   .mcp-def {
     position: relative;
@@ -453,10 +455,20 @@
     </div>
   </section>
 
-  <section class="slide" data-index="12">
-    <p class="eyebrow">Практика</p>
-    <h1>AGENTS.md</h1>
-    <p class="body">Пишется один раз и задаёт более узкий контекст для модели, повышая корректность ответов. Переиспользуется — нет надобности каждый раз писать «я веб-разработчик, работаю в проприетарной платформе».</p>
+  <section class="slide slide-wide" data-index="12" id="avs-slide">
+    <div class="split-row">
+      <div class="split-left">
+        <p class="eyebrow">Практика</p>
+        <h1>AGENTS.md <span class="h1-sub">vs</span> Skills</h1>
+        <div class="mcp-def">
+          <p class="mcp-def-text">AGENTS.md пишется один раз и всегда лежит в контексте. Skill — это инструкция, которая подгружается только когда задача ей реально соответствует.</p>
+        </div>
+        <p class="body mcp-tools-note">При малом числе тем выигрывает AGENTS.md. С ростом числа тем — выигрывают <span class="highlight">skills</span>: платишь только за то, что нужно сейчас.</p>
+      </div>
+      <div class="split-right">
+        <iframe id="avs-iframe" src="../agents-vs-skills/?embed=1" title="AGENTS.md против Skills: сравнение стоимости контекста"></iframe>
+      </div>
+    </div>
   </section>
 
   <section class="slide slide-wide" data-index="13" id="cva-slide">
@@ -579,6 +591,7 @@ function makeExpandStepper(slideId, iframeId, windowKey) {
 const SLIDE_STEPPERS = {
   3: makeLlmStepper,
   8: makeMcpStepper,
+  12: makeExpandStepper('avs-slide', 'avs-iframe', 'agentsVsSkillsDiagram'),
   13: makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram')
 };
 
