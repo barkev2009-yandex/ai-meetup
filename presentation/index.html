@@ -219,6 +219,18 @@
 
   .ctx-zones-slide { padding-left: 4vw; padding-right: 4vw; }
   .ctx-zones-note { max-width: 820px; margin: 0 0 2.6rem; }
+  .ctx-zones-footnote {
+    max-width: 820px;
+    margin: 1rem 0 0;
+    font-size: 13px;
+    color: #8392ac;
+  }
+  .ctx-zones-bridge {
+    max-width: 820px;
+    margin: 1.3rem 0 0;
+    font-size: 14px;
+    color: #9db0cc;
+  }
 
   .ctx-scale {
     width: min(900px, 92vw);
@@ -532,23 +544,24 @@
   <section class="slide ctx-zones-slide" data-index="11" id="ctx-zones-slide">
     <p class="eyebrow">Контекст</p>
     <h1>Где начинается деградация модели</h1>
-    <p class="body ctx-zones-note">Условно: новую сессию стоит начинать в районе <span class="highlight">50 000–100 000 токенов</span> — около 1-2 часов активного диалога или работы с 2-3 крупными документами.</p>
+    <p class="body ctx-zones-note">Условно: новую сессию стоит начинать в районе <span class="highlight">50 000–100 000 токенов</span> — около 1-2 часов активного диалога или работы с 2-3 крупными документами. В агентном режиме контекст съедается быстрее — один большой файл, лог или дифф может занять 20-30K токенов за один вызов инструмента.</p>
 
     <div class="ctx-scale">
       <div class="ctx-scale-bar">
-        <div class="ctx-zone ctx-zone-green"></div>
-        <div class="ctx-zone ctx-zone-amber"></div>
-        <div class="ctx-zone ctx-zone-coral"></div>
-        <div class="ctx-zone ctx-zone-red"></div>
-        <div class="ctx-marker" style="left:16%"><span>старт новой сессии</span></div>
+        <div class="ctx-zone ctx-zone-green" style="flex: 2"></div>
+        <div class="ctx-zone ctx-zone-amber" style="flex: 3"></div>
+        <div class="ctx-zone ctx-zone-coral" style="flex: 3"></div>
+        <div class="ctx-zone ctx-zone-red" style="flex: 1"></div>
+        <div class="ctx-marker" style="left:18%"><span>старт новой сессии</span></div>
       </div>
       <div class="ctx-scale-labels">
-        <span>до ~50-80K</span>
-        <span>80K-300K</span>
-        <span>300K-700K</span>
-        <span>700K-1M</span>
+        <span style="flex: 2">до ~50-80K</span>
+        <span style="flex: 3">80K-300K</span>
+        <span style="flex: 3">300K-700K</span>
+        <span style="flex: 1">700K-1M</span>
       </div>
     </div>
+    <p class="body ctx-zones-footnote">Границы — ориентир по наблюдениям, не измеренная константа: сильно зависят от модели, размера её окна и типа задачи. Зона «700K-1M» существует только у моделей с расширенным окном — у большинства рабочих моделей потолок ниже.</p>
 
     <div class="ctx-cards">
       <div class="ctx-card ctx-card-green">
@@ -568,6 +581,8 @@
         <p class="ctx-card-desc">Работает, но recall ощутимо проседает</p>
       </div>
     </div>
+
+    <p class="body ctx-zones-bridge">Дальше — что с этим делать на практике.</p>
   </section>
 
   <section class="slide" data-index="12">
