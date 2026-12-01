@@ -218,20 +218,13 @@
   .llm-thesis-em { font-weight: 700; color: #ff9466; }
 
   .ctx-zones-slide { padding-left: 4vw; padding-right: 4vw; }
-  .ctx-zones-note { max-width: 820px; margin: 0 0 2.6rem; }
+  .ctx-zones-note { max-width: 820px; margin: 0 0 1.8rem; }
   .ctx-zones-footnote {
     max-width: 820px;
     margin: 1rem 0 0;
     font-size: 13px;
     color: #8392ac;
   }
-  .ctx-zones-bridge {
-    max-width: 820px;
-    margin: 1.3rem 0 0;
-    font-size: 14px;
-    color: #9db0cc;
-  }
-
   .ctx-scale {
     width: min(900px, 92vw);
     margin: 0 0 1.8rem;
@@ -544,7 +537,7 @@
   <section class="slide ctx-zones-slide" data-index="11" id="ctx-zones-slide">
     <p class="eyebrow">Контекст</p>
     <h1>Где начинается деградация модели</h1>
-    <p class="body ctx-zones-note">Условно: новую сессию стоит начинать в районе <span class="highlight">50 000–100 000 токенов</span> — около 1-2 часов активного диалога или работы с 2-3 крупными документами. В агентном режиме контекст съедается быстрее — один большой файл, лог или дифф может занять 20-30K токенов за один вызов инструмента.</p>
+    <p class="body ctx-zones-note">Условно: новую сессию стоит начинать в районе <span class="highlight">50 000–100 000 токенов</span>.</p>
 
     <div class="ctx-scale">
       <div class="ctx-scale-bar">
@@ -561,7 +554,6 @@
         <span style="flex: 1">700K-1M</span>
       </div>
     </div>
-    <p class="body ctx-zones-footnote">Границы — ориентир по наблюдениям, не измеренная константа: сильно зависят от модели, размера её окна и типа задачи. Зона «700K-1M» существует только у моделей с расширенным окном — у большинства рабочих моделей потолок ниже.</p>
 
     <div class="ctx-cards">
       <div class="ctx-card ctx-card-green">
@@ -581,8 +573,7 @@
         <p class="ctx-card-desc">Работает, но recall ощутимо проседает</p>
       </div>
     </div>
-
-    <p class="body ctx-zones-bridge">Дальше — что с этим делать на практике.</p>
+    <p class="body ctx-zones-footnote">Ориентир по наблюдениям, не измеренная константа — зависит от модели и задачи. «700K-1M» бывает только у моделей с расширенным окном. В агентном режиме счёт идёт быстрее: один файл или дифф — уже 20-30K токенов.</p>
   </section>
 
   <section class="slide" data-index="12">
