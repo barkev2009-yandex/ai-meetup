@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>AGENTS.md vs Skills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #0d1420;
+    color: #e4e9f2;
+    margin: 0;
+    padding: 1.5rem 2.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  body.embed { background: transparent; padding: 0; }
+  .wrap { max-width: 860px; width: 100%; }
+  body.embed .wrap { max-width: none; }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #9db0cc;
+    text-decoration: none;
+    margin-bottom: 1rem;
+  }
+  .back-link:hover { color: #8fb4f7; }
+  body.embed .back-link { display: none; }
+
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5b8def;
+    font-weight: 500;
+    margin: 0 0 0.4rem;
+    text-align: center;
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 1.1rem;
+    color: #eef2f9;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+  body.embed h1, body.embed .eyebrow { display: none; }
+
+  .panel {
+    position: relative;
+    background: rgba(255,255,255,0.02);
+    border: 0.5px solid rgba(146,180,230,0.2);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem;
+  }
+  body.embed .panel { background: none; border: none; padding: 0; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+  .col { display: flex; flex-direction: column; }
+  .col h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 0.6rem;
+    color: #f3f6fc;
+  }
+  .col.agents h3 { color: #8fb4f7; }
+  .col.skills h3 { color: #5dcaa5; }
+
+  .step { opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.45s ease; }
+  .step.visible { opacity: 1; max-height: none; overflow: visible; }
+
+  .def {
+    position: relative;
+    padding: 0.85rem 1.05rem 0.85rem 1.25rem;
+    margin: 0 0 0.75rem;
+    border-radius: 4px 14px 14px 4px;
+  }
+  .def::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 4px; }
+  .col.agents .def { background: linear-gradient(135deg, rgba(91,141,239,0.1), rgba(91,141,239,0.02)); }
+  .col.agents .def::before { background: linear-gradient(180deg, #5b8def, #8fb4f7); }
+  .col.skills .def { background: linear-gradient(135deg, rgba(93,202,165,0.1), rgba(93,202,165,0.02)); }
+  .col.skills .def::before { background: linear-gradient(180deg, #5dcaa5, #9fe1cb); }
+  .def p { font-size: 14px; line-height: 1.5; color: #b9c6dc; margin: 0; }
+
+  .col ul { font-size: 13px; color: #b9c6dc; margin: 0 0 0.6rem; padding-left: 1.1rem; line-height: 1.6; }
+  .col ul:last-of-type { margin-bottom: 0; }
+
+  .scale-block { margin-top: 0.9rem; }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin: 0 0 0.9rem; }
+  .slider-row span.lbl { font-size: 12px; color: #76839c; white-space: nowrap; }
+  .slider-row input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(146,180,230,0.25);
+    outline: none;
+  }
+  .slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #8fb4f7;
+    cursor: pointer;
+  }
+  .slider-row input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #8fb4f7;
+    border: none;
+    cursor: pointer;
+  }
+  .slider-row .n-val { font-size: 14px; font-weight: 500; color: #eef2f9; min-width: 24px; text-align: right; }
+
+  .scale-row { margin-bottom: 14px; }
+  .scale-row:last-child { margin-bottom: 0; }
+  .scale-head { display: flex; justify-content: space-between; font-size: 11px; color: #76839c; margin-bottom: 4px; }
+  .scale-head .val { font-family: 'Space Grotesk', sans-serif; font-weight: 500; color: #eef2f9; }
+  .bar-track { height: 28px; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,0.06); }
+  .bar-fill { height: 100%; width: 0%; border-radius: 8px; transition: width 0.4s cubic-bezier(.22,.9,.3,1); }
+  .bar-fill.agents { background: linear-gradient(90deg, #5b8def, #8fb4f7); }
+  .bar-fill.skills { background: linear-gradient(90deg, #5dcaa5, #9fe1cb); }
+
+  .footnote { font-size: 11px; color: #5f6b80; text-align: center; margin: 1.1rem 0 0; line-height: 1.45; }
+  body.embed .footnote { margin-top: 0.9rem; }
+
+  .nav-row { display: flex; align-items: center; justify-content: center; gap: 1.2rem; margin-top: 1rem; }
+  body.embed .nav-row { display: none; }
+  .nav-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 0.5px solid rgba(146,180,230,0.35);
+    background: transparent;
+    color: #e4e9f2;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(91,141,239,0.14); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn svg { width: 18px; height: 18px; }
+  .step-dots { display: flex; gap: 6px; }
+  .step-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(146,180,230,0.25); transition: background 0.3s ease; }
+  .step-dot.active { background: #5b8def; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <a class="back-link" href="../">← Все демо</a>
+  <p class="eyebrow">Практика</p>
+  <h1>AGENTS.md <span style="opacity:.55">vs</span> Skills</h1>
+
+  <div class="panel">
+    <div class="cols">
+
+      <div class="col agents">
+        <h3>AGENTS.md</h3>
+        <div class="step def" data-step="1">
+          <p>Пишется один раз и задаёт более узкий контекст для модели — не нужно каждый раз объяснять «я веб-разработчик, работаю в проприетарной платформе».</p>
+        </div>
+        <ul class="step" data-step="2">
+          <li>Загружается целиком на <b style="color:#e4e9f2">каждый</b> запрос</li>
+        </ul>
+        <ul class="step" data-step="3">
+          <li>Если тем много — растёт вместе с их числом</li>
+        </ul>
+        <div class="step scale-block" data-step="4">
+          <div class="scale-row">
+            <div class="scale-head">
+              <span>если включить все темы в один файл</span>
+              <span class="val" id="am-val">0 ток.</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill agents" id="am-bar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col skills">
+        <h3>Skills</h3>
+        <div class="step def" data-step="1">
+          <p>Упакованные инструкции под конкретный тип задач. Модель видит только имя и однострочное описание, пока сама не решит, что задача релевантна.</p>
+        </div>
+        <ul class="step" data-step="2">
+          <li>Полный SKILL.md грузится только если совпал с задачей</li>
+        </ul>
+        <ul class="step" data-step="3">
+          <li>В остальное время в контексте — только список описаний</li>
+        </ul>
+        <div class="step scale-block" data-step="4">
+          <div class="scale-row">
+            <div class="scale-head">
+              <span>список + 1 подгруженный под задачу</span>
+              <span class="val" id="sk-val">0 ток.</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill skills" id="sk-bar"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="step" data-step="4">
+      <div class="slider-row">
+        <span class="lbl">тем знаний в проекте:</span>
+        <input type="range" id="nskills" min="1" max="36" value="1" oninput="updateScales()">
+        <span class="n-val" id="n-val">1</span>
+      </div>
+      <p class="footnote">Оценено на реальных данных (36 skill-примеров Anthropic, avg ~2570 ток./полный, ~94 ток./описание; символы / 4). При малом числе тем выигрывает AGENTS.md — с ростом числа тем выигрывают skills.</p>
+    </div>
+
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="step-dots" id="stepDots"></div>
+    <button class="nav-btn" id="nextBtn" aria-label="Вперёд">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.body.classList.add('embed');
+}
+
+const STEPS = ['0', '1', '2', '3', '4'];
+const stepEls = document.querySelectorAll('[data-step]');
+const stepDotsEl = document.getElementById('stepDots');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+for (let i = 1; i < STEPS.length; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'step-dot';
+  stepDotsEl.appendChild(dot);
+}
+const dotEls = stepDotsEl.querySelectorAll('.step-dot');
+
+function stepIndex(step) { return STEPS.indexOf(step); }
+
+function applyVisible(step) {
+  const idx = stepIndex(step);
+  stepEls.forEach(el => {
+    const s = stepIndex(el.dataset.step);
+    el.classList.toggle('visible', s <= idx);
+  });
+  dotEls.forEach((d, i) => d.classList.toggle('active', i < idx));
+  prevBtn.disabled = idx <= 0;
+  nextBtn.disabled = idx >= STEPS.length - 1;
+}
+
+function stepFromHash() {
+  const m = location.hash.match(/^#avs-step-(.+)$/);
+  if (!m) return STEPS[0];
+  return STEPS.includes(m[1]) ? m[1] : STEPS[0];
+}
+
+let current = stepFromHash();
+
+function setHash(step) { history.replaceState(null, '', `#avs-step-${step}`); }
+
+function render() {
+  applyVisible(current);
+  setHash(current);
+  if (current === '4') updateScales();
+}
+
+function goTo(step) { current = step; render(); }
+function next() {
+  const idx = stepIndex(current);
+  if (idx < STEPS.length - 1) goTo(STEPS[idx + 1]);
+}
+function prev() {
+  const idx = stepIndex(current);
+  if (idx > 0) goTo(STEPS[idx - 1]);
+}
+function reset() { document.getElementById('nskills').value = 1; goTo(STEPS[0]); }
+function atStart() { return stepIndex(current) <= 0; }
+function atEnd() { return stepIndex(current) >= STEPS.length - 1; }
+
+nextBtn.addEventListener('click', next);
+prevBtn.addEventListener('click', prev);
+
+const AVG_FULL = 2574, AVG_DESC = 94, PPTX_SKILL = 2000, MAX = 95000;
+const fmt = n => '~' + Math.round(n).toLocaleString('ru-RU') + ' ток.';
+
+function updateScales() {
+  const n = parseInt(document.getElementById('nskills').value, 10);
+  document.getElementById('n-val').textContent = n;
+  const agentsTotal = AVG_FULL * n * 0.6;
+  const skillsTotal = AVG_DESC * n + PPTX_SKILL;
+  document.getElementById('am-bar').style.width = Math.min(100, agentsTotal / MAX * 100) + '%';
+  document.getElementById('am-val').textContent = fmt(agentsTotal);
+  document.getElementById('sk-bar').style.width = Math.min(100, skillsTotal / MAX * 100) + '%';
+  document.getElementById('sk-val').textContent = fmt(skillsTotal);
+}
+
+window.agentsVsSkillsDiagram = { next, prev, reset, atStart, atEnd };
+
+render();
+</script>
+</body>
+</html>
