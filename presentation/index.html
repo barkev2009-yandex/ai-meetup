@@ -725,23 +725,28 @@ function makeAvsStepper() {
   };
 }
 
+// Keyed by slide element id, not by position — so reordering slides in the
+// markup can never desync a stepper from the wrong slide (see git history
+// for the bug this caused when they were keyed by numeric index instead).
 const SLIDE_STEPPERS = {
-  3: makeLlmStepper,
-  8: makeMcpStepper,
-  13: makeAvsStepper,
-  14: makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram')
+  'llm-slide': makeLlmStepper,
+  'mcp-slide': makeMcpStepper,
+  'avs-slide': makeAvsStepper,
+  'cva-slide': makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram')
 };
 
 function getStepper(index) {
-  const factory = SLIDE_STEPPERS[index];
+  const slideId = slides[index] && slides[index].id;
+  const factory = slideId && SLIDE_STEPPERS[slideId];
   if (!factory) return null;
   try { return factory(); } catch (e) { return null; }
 }
 
 function resetEmbeddedSteppers(exceptIndex) {
-  Object.keys(SLIDE_STEPPERS).forEach(key => {
-    const idx = parseInt(key, 10);
-    if (idx === exceptIndex) return;
+  const exceptId = slides[exceptIndex] && slides[exceptIndex].id;
+  slides.forEach((slide, idx) => {
+    if (!slide.id || slide.id === exceptId) return;
+    if (!SLIDE_STEPPERS[slide.id]) return;
     const stepper = getStepper(idx);
     if (stepper) stepper.reset();
   });
