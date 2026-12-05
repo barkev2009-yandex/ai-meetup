@@ -407,6 +407,7 @@
     opacity: 0;
     transition: opacity 1.4s ease;
   }
+  .neuro-svg circle.c-claude { fill: #d97757; }
   .neuro-svg line {
     stroke: #5b8def;
     stroke-width: 0.6;
@@ -416,11 +417,6 @@
   .thanks-slide.active .neuro-svg circle,
   .thanks-slide.active .neuro-svg line {
     opacity: 0.45;
-  }
-  .neuro-svg circle { animation: drift 7s ease-in-out infinite; }
-  @keyframes drift {
-    0%, 100% { transform: translate(0, 0); }
-    50% { transform: translate(var(--dx, 6px), var(--dy, -5px)); }
   }
   .thanks-content {
     position: relative;
@@ -438,6 +434,9 @@
   .thanks-badge {
     opacity: 0;
     transition: opacity 0.6s ease 0.55s;
+    background: rgba(217,119,87,0.14);
+    border-color: rgba(217,119,87,0.4);
+    color: #e8a085;
   }
   .thanks-slide.active .thanks-badge {
     opacity: 1;
@@ -451,7 +450,6 @@
     50% { opacity: 1; transform: scale(1.15); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .neuro-svg circle { animation: none; }
     .thanks-badge .spark { animation: none; }
   }
 </style>
@@ -678,48 +676,48 @@
   <section class="slide thanks-slide" id="thanks-slide" data-index="16">
     <div class="thanks-bg">
       <svg class="neuro-svg" viewBox="0 0 760 420" preserveAspectRatio="none" aria-hidden="true">
-        <line x1="117" y1="57" x2="155" y2="56"/>
-        <line x1="117" y1="57" x2="22" y2="249"/>
-        <line x1="359" y1="20" x2="155" y2="56"/>
-        <line x1="359" y1="20" x2="117" y2="57"/>
-        <line x1="698" y1="88" x2="620" y2="36"/>
-        <line x1="698" y1="88" x2="663" y2="234"/>
-        <line x1="92" y1="350" x2="109" y2="349"/>
-        <line x1="92" y1="350" x2="22" y2="249"/>
-        <line x1="680" y1="329" x2="663" y2="234"/>
-        <line x1="680" y1="329" x2="575" y2="334"/>
-        <line x1="22" y1="249" x2="109" y2="349"/>
-        <line x1="22" y1="249" x2="155" y2="56"/>
-        <line x1="663" y1="234" x2="575" y2="334"/>
-        <line x1="663" y1="234" x2="527" y2="339"/>
-        <line x1="274" y1="376" x2="372" y2="337"/>
-        <line x1="274" y1="376" x2="109" y2="349"/>
-        <line x1="109" y1="349" x2="372" y2="337"/>
-        <line x1="109" y1="349" x2="117" y2="57"/>
-        <line x1="620" y1="36" x2="663" y2="234"/>
-        <line x1="620" y1="36" x2="359" y2="20"/>
-        <line x1="372" y1="337" x2="527" y2="339"/>
-        <line x1="372" y1="337" x2="575" y2="334"/>
-        <line x1="575" y1="334" x2="527" y2="339"/>
-        <line x1="575" y1="334" x2="698" y2="88"/>
-        <line x1="155" y1="56" x2="109" y2="349"/>
-        <line x1="155" y1="56" x2="92" y2="350"/>
-        <line x1="527" y1="339" x2="680" y2="329"/>
-        <line x1="527" y1="339" x2="274" y2="376"/>
-        <circle cx="117" cy="57" r="2.5" style="--dx:8px;--dy:-4px; animation-delay:2.2s;"/>
-        <circle cx="359" cy="20" r="2.5" style="--dx:6px;--dy:7px; animation-delay:0.06s;"/>
-        <circle cx="698" cy="88" r="2.5" style="--dx:-6px;--dy:7px; animation-delay:2.7s;"/>
-        <circle cx="92" cy="350" r="3.5" style="--dx:-8px;--dy:-4px; animation-delay:0.95s;"/>
-        <circle cx="680" cy="329" r="3" style="--dx:-8px;--dy:5px; animation-delay:1.73s;"/>
-        <circle cx="22" cy="249" r="2.5" style="--dx:-8px;--dy:-4px; animation-delay:1.2s;"/>
-        <circle cx="663" cy="234" r="3.5" style="--dx:8px;--dy:-7px; animation-delay:1.22s;"/>
-        <circle cx="274" cy="376" r="2.5" style="--dx:8px;--dy:4px; animation-delay:2.58s;"/>
-        <circle cx="109" cy="349" r="3" style="--dx:-8px;--dy:-7px; animation-delay:0.4s;"/>
-        <circle cx="620" cy="36" r="3.5" style="--dx:8px;--dy:4px; animation-delay:1.28s;"/>
-        <circle cx="372" cy="337" r="2.5" style="--dx:-5px;--dy:5px; animation-delay:0.08s;"/>
-        <circle cx="575" cy="334" r="2.5" style="--dx:8px;--dy:4px; animation-delay:0.97s;"/>
-        <circle cx="155" cy="56" r="3.5" style="--dx:-8px;--dy:7px; animation-delay:0.12s;"/>
-        <circle cx="527" cy="339" r="3" style="--dx:-8px;--dy:7px; animation-delay:2.12s;"/>
+        <line data-from="n0" data-to="n12"/>
+        <line data-from="n0" data-to="n5"/>
+        <line data-from="n1" data-to="n12"/>
+        <line data-from="n1" data-to="n0"/>
+        <line data-from="n2" data-to="n9"/>
+        <line data-from="n2" data-to="n6"/>
+        <line data-from="n3" data-to="n8"/>
+        <line data-from="n3" data-to="n5"/>
+        <line data-from="n4" data-to="n6"/>
+        <line data-from="n4" data-to="n11"/>
+        <line data-from="n5" data-to="n8"/>
+        <line data-from="n5" data-to="n12"/>
+        <line data-from="n6" data-to="n11"/>
+        <line data-from="n6" data-to="n13"/>
+        <line data-from="n7" data-to="n10"/>
+        <line data-from="n7" data-to="n8"/>
+        <line data-from="n8" data-to="n10"/>
+        <line data-from="n8" data-to="n0"/>
+        <line data-from="n9" data-to="n6"/>
+        <line data-from="n9" data-to="n1"/>
+        <line data-from="n10" data-to="n13"/>
+        <line data-from="n10" data-to="n11"/>
+        <line data-from="n11" data-to="n13"/>
+        <line data-from="n11" data-to="n2"/>
+        <line data-from="n12" data-to="n8"/>
+        <line data-from="n12" data-to="n3"/>
+        <line data-from="n13" data-to="n4"/>
+        <line data-from="n13" data-to="n7"/>
+        <circle id="n0" class="node" cx="117" cy="57" r="2.5"/>
+        <circle id="n1" class="node c-claude" cx="359" cy="20" r="2.5"/>
+        <circle id="n2" class="node" cx="698" cy="88" r="2.5"/>
+        <circle id="n3" class="node" cx="92" cy="350" r="3.5"/>
+        <circle id="n4" class="node c-claude" cx="680" cy="329" r="3"/>
+        <circle id="n5" class="node c-claude" cx="22" cy="249" r="2.5"/>
+        <circle id="n6" class="node" cx="663" cy="234" r="3.5"/>
+        <circle id="n7" class="node" cx="274" cy="376" r="2.5"/>
+        <circle id="n8" class="node c-claude" cx="109" cy="349" r="3"/>
+        <circle id="n9" class="node" cx="620" cy="36" r="3.5"/>
+        <circle id="n10" class="node" cx="372" cy="337" r="2.5"/>
+        <circle id="n11" class="node" cx="575" cy="334" r="2.5"/>
+        <circle id="n12" class="node c-claude" cx="155" cy="56" r="3.5"/>
+        <circle id="n13" class="node" cx="527" cy="339" r="3"/>
       </svg>
     </div>
     <div class="thanks-content">
@@ -942,6 +940,52 @@ function toggleFullscreen() {
     document.exitFullscreen().catch(() => {});
   }
 }
+
+(function initNeuroNetwork() {
+  const svg = document.querySelector('.neuro-svg');
+  if (!svg) return;
+  const nodeEls = Array.from(svg.querySelectorAll('circle.node'));
+  const lineEls = Array.from(svg.querySelectorAll('line[data-from]'));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const nodes = nodeEls.map((el) => ({
+    el,
+    baseX: parseFloat(el.getAttribute('cx')),
+    baseY: parseFloat(el.getAttribute('cy')),
+    ampX: 5 + Math.random() * 4,
+    ampY: 5 + Math.random() * 4,
+    speed: 0.09 + Math.random() * 0.07,
+    phase: Math.random() * Math.PI * 2,
+    x: 0, y: 0
+  }));
+  const byId = {};
+  nodes.forEach((n) => { byId[n.el.id] = n; });
+  const edges = lineEls.map((el) => ({
+    el,
+    from: byId[el.getAttribute('data-from')],
+    to: byId[el.getAttribute('data-to')]
+  })).filter((e) => e.from && e.to);
+
+  if (reduceMotion) return;
+
+  function tick(t) {
+    const time = t * 0.001;
+    nodes.forEach((n) => {
+      n.x = n.baseX + Math.sin(time * n.speed + n.phase) * n.ampX;
+      n.y = n.baseY + Math.cos(time * n.speed * 0.8 + n.phase) * n.ampY;
+      n.el.setAttribute('cx', n.x.toFixed(2));
+      n.el.setAttribute('cy', n.y.toFixed(2));
+    });
+    edges.forEach((e) => {
+      e.el.setAttribute('x1', e.from.x.toFixed(2));
+      e.el.setAttribute('y1', e.from.y.toFixed(2));
+      e.el.setAttribute('x2', e.to.x.toFixed(2));
+      e.el.setAttribute('y2', e.to.y.toFixed(2));
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
 
 render();
 </script>
