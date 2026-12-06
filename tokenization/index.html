@@ -17,7 +17,8 @@
     padding: 1.5rem 2rem;
     display: flex;
     justify-content: center;
-    height: 100vh;
+    height: 100%;
+    max-height: 100vh;
     overflow: hidden;
   }
   body.embed { background: transparent; padding: 1rem 1.5rem; }
@@ -52,11 +53,11 @@
     padding: 0.85rem 1.1rem;
     color: #eef2f9;
     resize: none;
-    min-height: 64px;
+    min-height: 92px;
     line-height: 1.4;
   }
   textarea#input:focus { outline: none; border-color: #5b8def; box-shadow: 0 0 0 3px rgba(91,141,239,0.15); }
-  body.embed textarea#input { font-size: 15px; min-height: 52px; padding: 0.65rem 0.9rem; }
+  body.embed textarea#input { font-size: 15px; min-height: 80px; padding: 0.65rem 0.9rem; }
 
   .stats-row {
     display: flex;
@@ -76,14 +77,15 @@
   .stat-label { font-size: 12px; color: #9db0cc; }
 
   .tokens-panel {
+    flex: 1;
     min-height: 0;
     min-width: 0;
     display: flex;
     flex-direction: column;
   }
   .tokens-wrap {
+    flex: 1;
     min-height: 64px;
-    max-height: min(220px, 32vh);
     min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
@@ -92,7 +94,6 @@
     background: rgba(255,255,255,0.02);
     padding: 0.9rem 1rem;
   }
-  body.embed .tokens-wrap { max-height: min(160px, 30vh); }
   .token {
     display: inline;
     font-family: 'Space Grotesk', sans-serif;
@@ -133,6 +134,36 @@
     flex-shrink: 0;
   }
   body.embed .ids-wrap { max-height: 56px; }
+
+  /* styled scrollbars: thin, muted, matches the dark panel instead of the stark default.
+     Both the modern standard property and the older WebKit pseudo-elements are set,
+     with -webkit-appearance reset on the pseudo-elements themselves so no platform
+     widget (the OS's own up/down-arrow scrollbar) can show through either. */
+  .tokens-wrap, .ids-wrap { scrollbar-width: thin; scrollbar-color: rgba(146,180,230,0.35) transparent; }
+  .tokens-wrap::-webkit-scrollbar, .ids-wrap::-webkit-scrollbar {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 6px;
+  }
+  .tokens-wrap::-webkit-scrollbar-track, .ids-wrap::-webkit-scrollbar-track {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+  .tokens-wrap::-webkit-scrollbar-thumb, .ids-wrap::-webkit-scrollbar-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(146,180,230,0.3);
+    border-radius: 999px;
+  }
+  .tokens-wrap::-webkit-scrollbar-thumb:hover, .ids-wrap::-webkit-scrollbar-thumb:hover {
+    background: rgba(146,180,230,0.5);
+  }
+  .tokens-wrap::-webkit-scrollbar-button, .ids-wrap::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
   .id-chip {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 12px;
@@ -177,7 +208,7 @@
   </div>
 </div>
 
-<script src="tokenizer.bundle.js"></script>
+<script src="tokenizer.js"></script>
 <script>
 const palette = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#73d279', '#6250d6', '#e34948', '#4fb8c4', '#c7913a'];
 
