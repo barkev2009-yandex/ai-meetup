@@ -286,14 +286,13 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
 // Forward slide-navigation keys to the parent presentation (see its own
 // keydown handler): keydown inside this iframe is a separate browsing
 // context and never bubbles out to the parent document on its own.
-// Arrow keys are only forwarded when focus isn't in the textarea — there
-// they must keep moving the text cursor instead of changing slides.
+// None of these keys are forwarded while focus is in the textarea — there
+// they must keep their native behavior instead (typing a space, moving the
+// text cursor with the arrows, scrolling the field with Page Up/Down).
 document.addEventListener('keydown', (e) => {
   const NAV_KEYS = ['ArrowRight', 'ArrowLeft', ' ', 'PageDown', 'PageUp'];
   if (!NAV_KEYS.includes(e.key)) return;
-  const focusedInInput = document.activeElement === input;
-  const isArrow = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
-  if (focusedInInput && isArrow) return;
+  if (document.activeElement === input) return;
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({ __slideNav: e.key }, '*');
   }

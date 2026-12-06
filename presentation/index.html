@@ -144,21 +144,21 @@
   .avs-frame { height: min(560px, 74vh); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal) */
-  #tok-slide .split-row { align-items: flex-start; max-width: 1100px; width: 100%; margin: 0 auto; }
+  #tok-slide .split-row { align-items: flex-start; max-width: min(1400px, 94vw); width: 100%; margin: 0 auto; }
   #tok-slide .split-left {
     margin-left: 0;
-    width: min(460px, 50%);
+    width: min(600px, 48%);
     min-width: 0;
     display: flex;
     flex-direction: column;
   }
   #tok-slide .split-right {
-    width: min(460px, 50%);
+    width: min(600px, 48%);
     min-width: 0;
     opacity: 1;
     height: auto;
     align-self: flex-start;
-    margin-left: 3vw;
+    margin-left: 4vw;
   }
   #tok-slide .tok-frame { width: 100%; height: min(540px, 74vh); }
   #tok-slide .tok-section-title {

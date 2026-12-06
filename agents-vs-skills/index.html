@@ -323,9 +323,7 @@ document.addEventListener('keydown', (e) => {
   const NAV_KEYS = ['ArrowRight', 'ArrowLeft', ' ', 'PageDown', 'PageUp'];
   if (!NAV_KEYS.includes(e.key)) return;
   const nskillsEl = document.getElementById('nskills');
-  const isRangeFocused = document.activeElement === nskillsEl;
-  const isArrow = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
-  if (isRangeFocused && isArrow) return;
+  if (document.activeElement === nskillsEl) return;
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({ __slideNav: e.key }, '*');
   }

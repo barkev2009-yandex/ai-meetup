@@ -347,9 +347,7 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
 document.addEventListener('keydown', (e) => {
   const NAV_KEYS = ['ArrowRight', 'ArrowLeft', ' ', 'PageDown', 'PageUp'];
   if (!NAV_KEYS.includes(e.key)) return;
-  const isRangeFocused = document.activeElement === temp;
-  const isArrow = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
-  if (isRangeFocused && isArrow) return;
+  if (document.activeElement === temp) return;
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({ __slideNav: e.key }, '*');
   }
