@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Токенизатор: как GPT-6 / Codex видит текст</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #0d1420;
+    color: #e4e9f2;
+    margin: 0;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  body.embed { background: transparent; padding: 1rem 1.5rem; }
+
+  .page { max-width: 1040px; width: 100%; height: 100%; display: flex; flex-direction: column; min-height: 0; }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #9db0cc;
+    text-decoration: none;
+    margin-bottom: 0.75rem;
+  }
+  .back-link:hover { color: #8fb4f7; }
+  body.embed .back-link { display: none; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin: 0 0 0.75rem; color: #eef2f9; letter-spacing: -0.01em; }
+  body.embed h1 { font-size: 18px; margin-bottom: 0.6rem; }
+
+  .encoding-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .enc-label { font-size: 13px; color: #9db0cc; }
+  .enc-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 0.5px solid rgba(146,180,230,0.3);
+    background: transparent;
+    color: #e4e9f2;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .enc-btn:hover { background: rgba(91,141,239,0.12); }
+  .enc-btn.active { background: #5b8def; color: #0d1420; border-color: #5b8def; }
+  .enc-note {
+    font-size: 12px;
+    color: #76839c;
+    margin-left: 4px;
+  }
+
+  textarea#input {
+    width: 100%;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 500;
+    background: rgba(91,141,239,0.1);
+    border: 1.5px solid rgba(146,180,230,0.4);
+    border-radius: 14px;
+    padding: 0.85rem 1.1rem;
+    color: #eef2f9;
+    resize: none;
+    min-height: 64px;
+    line-height: 1.4;
+  }
+  textarea#input:focus { outline: none; border-color: #5b8def; box-shadow: 0 0 0 3px rgba(91,141,239,0.15); }
+  body.embed textarea#input { font-size: 15px; min-height: 52px; padding: 0.65rem 0.9rem; }
+
+  .stats-row {
+    display: flex;
+    gap: 1.6rem;
+    margin: 0.9rem 0 0.9rem;
+    flex-wrap: wrap;
+  }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #8fb4f7;
+    line-height: 1;
+  }
+  body.embed .stat-value { font-size: 21px; }
+  .stat-label { font-size: 12px; color: #9db0cc; }
+
+  .tokens-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    border-radius: 14px;
+    border: 0.5px solid rgba(146,180,230,0.25);
+    background: rgba(255,255,255,0.02);
+    padding: 0.9rem 1rem;
+  }
+  .token {
+    display: inline;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 2px 1px;
+    border-radius: 4px;
+    white-space: pre-wrap;
+    cursor: default;
+    transition: filter 0.12s ease;
+  }
+  .token:hover { filter: brightness(1.25); }
+  .placeholder { color: #5e6c86; font-size: 14px; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back-link" href="../">← Все демо</a>
+  <h1>Как модель видит ваш текст: токенизация</h1>
+
+  <div class="encoding-row">
+    <span class="enc-label">Энкодинг:</span>
+    <button class="enc-btn active" data-enc="o200k_base">o200k_base <span style="opacity:.7">— GPT‑4o / GPT‑5 / GPT‑6 / Codex</span></button>
+    <button class="enc-btn" data-enc="cl100k_base">cl100k_base <span style="opacity:.7">— GPT‑4 / GPT‑3.5</span></button>
+  </div>
+
+  <textarea id="input" rows="2" placeholder="Введите любое предложение…">Съешь ещё этих мягких французских булок, да выпей чаю.</textarea>
+
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-value" id="statTokens">—</span>
+      <span class="stat-label">токенов</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="statChars">—</span>
+      <span class="stat-label">символов</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="statRatio">—</span>
+      <span class="stat-label">символов / токен</span>
+    </div>
+  </div>
+
+  <div class="tokens-wrap" id="tokensWrap">
+    <span class="placeholder">Начните вводить текст выше…</span>
+  </div>
+</div>
+
+<script src="tokenizer.bundle.js"></script>
+<script src="tokenizer.cl100k.bundle.js"></script>
+<script>
+const palette = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#73d279', '#6250d6', '#e34948', '#4fb8c4', '#c7913a'];
+
+const input = document.getElementById('input');
+const tokensWrap = document.getElementById('tokensWrap');
+const statTokens = document.getElementById('statTokens');
+const statChars = document.getElementById('statChars');
+const statRatio = document.getElementById('statRatio');
+const encBtns = document.querySelectorAll('.enc-btn');
+
+let currentEnc = 'o200k_base';
+
+function getTokenizer() {
+  return currentEnc === 'o200k_base' ? window.__tokenizer_o200k : window.__tokenizer_cl100k;
+}
+
+function render() {
+  const text = input.value;
+  statChars.textContent = text.length;
+
+  if (!text) {
+    tokensWrap.innerHTML = '<span class="placeholder">Начните вводить текст выше…</span>';
+    statTokens.textContent = '—';
+    statRatio.textContent = '—';
+    return;
+  }
+
+  const tok = getTokenizer();
+  let ids;
+  try {
+    ids = tok.encode(text);
+  } catch (e) {
+    tokensWrap.innerHTML = '<span class="placeholder">Ошибка токенизации: ' + e.message + '</span>';
+    return;
+  }
+
+  statTokens.textContent = ids.length;
+  statRatio.textContent = ids.length ? (text.length / ids.length).toFixed(2) : '—';
+
+  tokensWrap.innerHTML = '';
+  ids.forEach((id, i) => {
+    const piece = tok.decode([id]);
+    const span = document.createElement('span');
+    span.className = 'token';
+    span.textContent = piece;
+    span.title = `id ${id}`;
+    const bg = palette[i % palette.length];
+    span.style.background = bg + '33';
+    span.style.color = bg;
+    span.style.boxShadow = `inset 0 0 0 1px ${bg}55`;
+    tokensWrap.appendChild(span);
+  });
+}
+
+encBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    encBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentEnc = btn.dataset.enc;
+    render();
+  });
+});
+
+input.addEventListener('input', render);
+
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.body.classList.add('embed');
+}
+
+// wait for both tokenizer bundles to attach to window
+function waitAndRender() {
+  if (window.__tokenizer_o200k && window.__tokenizer_cl100k) {
+    render();
+  } else {
+    setTimeout(waitAndRender, 30);
+  }
+}
+waitAndRender();
+</script>
+</body>
+</html>
