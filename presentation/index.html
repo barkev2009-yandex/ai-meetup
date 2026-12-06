@@ -395,6 +395,23 @@
     flex-direction: column;
     align-items: center;
   }
+  /* Печать идёт поверх невидимого «призрака» с финальным текстом того же
+     размера — так блок сразу занимает свою итоговую ширину/высоту и
+     переносы строк не пересчитываются по ходу печати. Без этого
+     text-align:center на неполной строке каждый раз даёт новую ширину
+     строки, и уже напечатанные слова заметно скачут из стороны в сторону
+     и по вертикали при каждом новом символе — на эффекте печатной машинки
+     это особенно утомляет глаза. */
+  .shannon-quote, .shannon-author {
+    position: relative;
+  }
+  .shannon-quote-ghost, .shannon-author-ghost {
+    visibility: hidden;
+  }
+  .shannon-quote-typed, .shannon-author-typed {
+    position: absolute;
+    inset: 0;
+  }
   .shannon-quote {
     font-family: 'Space Mono', 'Courier New', monospace;
     font-weight: 400;
@@ -405,12 +422,6 @@
     white-space: pre-wrap;
     text-align: center;
     min-height: 1em;
-  }
-  .shannon-quote .shannon-ellipsis {
-    display: inline-block;
-    color: #5b8def;
-    font-weight: 700;
-    margin: 0 0.15em;
   }
   .shannon-cursor {
     display: inline-block;
@@ -436,7 +447,7 @@
     text-align: right;
     word-break: break-word;
   }
-  .shannon-author::before { content: '— '; color: #5b8def; }
+  .shannon-author-ghost::before, .shannon-author-typed::before { content: '— '; color: #5b8def; }
   @media (prefers-reduced-motion: reduce) {
     .shannon-cursor { animation: none; opacity: 1; }
   }
@@ -611,8 +622,14 @@
 
   <section class="slide shannon-slide" data-index="2" id="shannon-slide">
     <div class="shannon-quote-wrap">
-      <p class="shannon-quote" id="shannon-quote-text"></p>
-      <p class="shannon-author" id="shannon-author-text"></p>
+      <p class="shannon-quote">
+        <span class="shannon-quote-ghost" id="shannon-quote-ghost"></span>
+        <span class="shannon-quote-typed" id="shannon-quote-text"></span>
+      </p>
+      <p class="shannon-author">
+        <span class="shannon-author-ghost" id="shannon-author-ghost"></span>
+        <span class="shannon-author-typed" id="shannon-author-text"></span>
+      </p>
     </div>
   </section>
 
@@ -979,6 +996,16 @@ const SHANNON_AUTHOR = 'Клод Шеннон, «Prediction and Entropy of Print
 const SHANNON_CHAR_MS = 28; // скорость печати: мс на символ — не слишком медленно
 let shannonPhase = 0; // 0: пусто, 1: печатается/напечатана цитата, 2: печатается/напечатано имя автора
 let shannonTyping = null; // id активного таймера печати, если печать идёт прямо сейчас
+
+// Ghost-слои заполняются полным текстом один раз при загрузке: они невидимы
+// (visibility:hidden), но задают итоговую ширину/высоту блока заранее, так
+// что печатаемый текст поверх них не меняет раскладку строк посимвольно.
+(function initShannonGhosts() {
+  const quoteGhost = document.getElementById('shannon-quote-ghost');
+  const authorGhost = document.getElementById('shannon-author-ghost');
+  if (quoteGhost) quoteGhost.textContent = SHANNON_QUOTE;
+  if (authorGhost) authorGhost.textContent = SHANNON_AUTHOR;
+})();
 
 function makeShannonStepper() {
   const quoteEl = document.getElementById('shannon-quote-text');
