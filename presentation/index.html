@@ -24,6 +24,14 @@
     perspective: 1800px;
   }
 
+  /* Слайды, временно убранные из показа (см. комментарий у самих
+     <section class="slide-hidden">): не участвуют в querySelectorAll('.slide')
+     и поэтому не входят в навигацию/точки/счётчик, но без этого правила
+     заняли бы обычное место в потоке документа вместо отсутствия на
+     странице — явный display:none страхует от этого. */
+  .slide-hidden {
+    display: none;
+  }
   .slide {
     position: absolute;
     inset: 0;
@@ -628,7 +636,12 @@
     <p class="body">Настолько было лень думать над заголовком ¯\_(ツ)_/¯</p>
   </section>
 
-  <section class="slide" data-index="1">
+  <!-- Временно скрыт из показа (не участвует в навигации/точках/счётчике):
+       querySelectorAll('.slide') ищет только класс .slide, у этой секции
+       он снят в .slide-hidden. Разметка и data-index оставлены как есть —
+       чтобы вернуть слайд в показ, верните className в "slide ..." и
+       уберите этот комментарий. -->
+  <section class="slide-hidden" data-index="1">
     <p class="eyebrow">Цели митапа</p>
     <h1>Зачем мы здесь</h1>
     <div class="body">
@@ -639,7 +652,8 @@
     </div>
   </section>
 
-  <section class="slide shannon-slide" data-index="2" id="shannon-slide">
+  <!-- Временно скрыт из показа, см. комментарий выше. -->
+  <section class="slide-hidden shannon-slide" data-index="2" id="shannon-slide">
     <div class="shannon-quote-wrap">
       <p class="shannon-quote">
         <span class="shannon-quote-ghost" id="shannon-quote-ghost"></span>
