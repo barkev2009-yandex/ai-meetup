@@ -463,6 +463,10 @@
     word-break: break-word;
   }
   .shannon-author-ghost::before, .shannon-author-typed::before { content: '— '; color: #5b8def; }
+  .shannon-claude-name {
+    color: #D97757; /* фирменный терракотовый цвет Anthropic/Claude */
+    font-weight: 700;
+  }
   @media (prefers-reduced-motion: reduce) {
     .shannon-cursor { animation: none; opacity: 1; }
   }
@@ -1001,7 +1005,15 @@ function makeExpandStepper(slideId, iframeId, windowKey) {
 }
 
 const SHANNON_QUOTE = 'Новый метод оценки энтропии опирается на тот факт, что любой носитель языка неявно обладает огромным знанием его статистики… Как правило, для хорошего предсказания не требуется знать более N предшествующих букв текста, причём N довольно невелико… Расширение данного эксперимента даёт информацию о предсказуемости английского языка.';
-const SHANNON_AUTHOR = 'Клод Шеннон, «Prediction and Entropy of Printed English», 1951';
+const SHANNON_AUTHOR = 'Claude Shannon, «Prediction and Entropy of Printed English», 1951';
+// «Claude» в подписи автора подсвечивается фирменным терракотовым цветом
+// Anthropic/Claude (#D97757) — это тёзка, а не сам ИИ, но раз имя
+// совпадает, обыгрываем это визуально.
+const SHANNON_NAME_COLOR = '#D97757';
+function shannonAuthorHtml(text) {
+  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return escaped.replace('Claude', '<span class="shannon-claude-name">Claude</span>');
+}
 
 // Состояние живёт на уровне модуля, а не внутри фабрики: getStepper()
 // вызывает makeShannonStepper() заново при каждом нажатии стрелки (как и
@@ -1025,7 +1037,7 @@ function shannonFillGhosts() {
   const quoteGhost = document.getElementById('shannon-quote-ghost');
   const authorGhost = document.getElementById('shannon-author-ghost');
   if (quoteGhost) quoteGhost.textContent = SHANNON_QUOTE;
-  if (authorGhost) authorGhost.textContent = SHANNON_AUTHOR;
+  if (authorGhost) authorGhost.innerHTML = shannonAuthorHtml(SHANNON_AUTHOR);
 }
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => {
@@ -1048,7 +1060,7 @@ function makeShannonStepper() {
     if (shannonTyping) { clearInterval(shannonTyping); shannonTyping = null; }
   }
 
-  function typeInto(el, text) {
+  function typeInto(el, text, useHtmlHighlight) {
     stopTyping();
     el.textContent = '';
     const cursor = document.createElement('span');
@@ -1058,7 +1070,16 @@ function makeShannonStepper() {
     let i = 0;
     shannonTyping = setInterval(() => {
       i++;
-      el.textContent = text.slice(0, i);
+      const partial = text.slice(0, i);
+      // Подсвечиваем «Claude» через innerHTML только когда это слово уже
+      // напечатано целиком — иначе цвет мигал бы посимвольно («C», «Cl»,
+      // «Cla»...) ещё до того, как слово закончено, что выглядело бы как
+      // случайное дрожание цвета, а не как осмысленная подсветка.
+      if (useHtmlHighlight) {
+        el.innerHTML = shannonAuthorHtml(partial);
+      } else {
+        el.textContent = partial;
+      }
       el.appendChild(cursor);
       if (i >= text.length) {
         stopTyping();
@@ -1075,17 +1096,17 @@ function makeShannonStepper() {
       if (shannonTyping) {
         stopTyping();
         if (shannonPhase === 1) quoteEl.textContent = SHANNON_QUOTE;
-        if (shannonPhase === 2) authorEl.textContent = SHANNON_AUTHOR;
+        if (shannonPhase === 2) authorEl.innerHTML = shannonAuthorHtml(SHANNON_AUTHOR);
         return;
       }
       if (shannonPhase === 0) {
         shannonPhase = 1;
-        typeInto(quoteEl, SHANNON_QUOTE);
+        typeInto(quoteEl, SHANNON_QUOTE, false);
         return;
       }
       if (shannonPhase === 1) {
         shannonPhase = 2;
-        typeInto(authorEl, SHANNON_AUTHOR);
+        typeInto(authorEl, SHANNON_AUTHOR, true);
         return;
       }
     },
