@@ -144,24 +144,40 @@
   .avs-frame { height: min(560px, 74vh); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal) */
-  #tok-slide .split-row { align-items: stretch; max-width: 1240px; }
+  #tok-slide .split-row { align-items: stretch; max-width: 1100px; width: 100%; margin: 0 auto; }
   #tok-slide .split-left {
     margin-left: 0;
-    width: min(400px, 92%);
+    width: min(460px, 50%);
+    min-width: 0;
     display: flex;
     flex-direction: column;
   }
   #tok-slide .split-right {
-    width: calc(100% - 400px - 3vw);
+    width: min(460px, 50%);
+    min-width: 0;
     opacity: 1;
     height: auto;
     align-self: stretch;
+    margin-left: 3vw;
   }
-  #tok-slide .tok-frame { height: min(560px, 76vh); }
-  #tok-slide .body ul { margin: 0.3rem 0; }
-  #tok-slide .body li { margin-bottom: 0.4rem; font-size: 0.92em; }
+  #tok-slide .tok-frame { width: 100%; height: min(560px, 76vh); }
+  #tok-slide .tok-section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #76839c;
+    margin: 0.7rem 0 0.4rem;
+  }
+  #tok-slide .tok-section-title:first-of-type { margin-top: 0.1rem; }
+  #tok-slide .body ul { margin: 0.2rem 0; }
+  #tok-slide .body li { margin-bottom: 0.3rem; font-size: 0.85em; line-height: 1.4; }
+  #tok-slide .mcp-def { padding: 0.8rem 1.1rem 0.8rem 1.3rem; margin: 0.2rem 0 0; }
+  #tok-slide .mcp-def-text { font-size: 0.9em; }
+  #tok-slide .tok-thesis { font-size: clamp(12px, 1.1vw, 14px); padding: 0.6rem 0.9rem; }
   .tok-thesis {
-    margin-top: auto;
+    margin-top: 0.2rem;
     padding: 0.7rem 1.1rem;
     font-family: 'Space Grotesk', sans-serif;
     font-size: clamp(13px, 1.3vw, 16px);
@@ -538,14 +554,20 @@
       <div class="split-left">
         <p class="eyebrow">Детали</p>
         <h1>Токенизация</h1>
+        <div class="mcp-def">
+          <p class="mcp-def-text">Токен — минимальная единица текста, с которой работает LLM. Нечто среднее между словом и символом.</p>
+        </div>
+
+        <p class="tok-section-title">Почему именно токены?</p>
         <div class="body">
-          <p>Токен — нечто среднее между словом и символом.</p>
           <ul>
-            <li>Символы — больше вычислений и потеря точности предсказания</li>
-            <li>Слова — взрыв словаря на словоформах (особенно в русском) и поломки на нестандартностях (эмодзи, опечатки, имена собственные)</li>
-            <li>Токенизатор и векторизатор обучены заранее, <span class="highlight">вне сессии пользователя</span></li>
+            <li>Символы — больше вычислений, ниже точность предсказания</li>
+            <li>Слова — взрыв словаря на словоформах (особенно в русском), поломки на нестандартностях</li>
+            <li>Токенизатор и векторизатор обучены <span class="highlight">вне сессии пользователя</span></li>
           </ul>
         </div>
+
+        <p class="tok-section-title">Выводы</p>
         <div class="tok-thesis">Выходные токены <span class="tok-thesis-em">дороже</span> входных, а сложные файлы (PDF, сканы, таблицы) съедают токенов непропорционально много.</div>
       </div>
       <div class="split-right">
