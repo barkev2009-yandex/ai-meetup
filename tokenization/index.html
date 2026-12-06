@@ -139,27 +139,27 @@
      Both the modern standard property and the older WebKit pseudo-elements are set,
      with -webkit-appearance reset on the pseudo-elements themselves so no platform
      widget (the OS's own up/down-arrow scrollbar) can show through either. */
-  .tokens-wrap, .ids-wrap { scrollbar-width: thin; scrollbar-color: rgba(146,180,230,0.35) transparent; }
-  .tokens-wrap::-webkit-scrollbar, .ids-wrap::-webkit-scrollbar {
+  .tokens-wrap, .ids-wrap, textarea#input { scrollbar-width: thin; scrollbar-color: rgba(146,180,230,0.35) transparent; }
+  .tokens-wrap::-webkit-scrollbar, .ids-wrap::-webkit-scrollbar, textarea#input::-webkit-scrollbar {
     -webkit-appearance: none;
     appearance: none;
     width: 6px;
   }
-  .tokens-wrap::-webkit-scrollbar-track, .ids-wrap::-webkit-scrollbar-track {
+  .tokens-wrap::-webkit-scrollbar-track, .ids-wrap::-webkit-scrollbar-track, textarea#input::-webkit-scrollbar-track {
     -webkit-appearance: none;
     appearance: none;
     background: transparent;
   }
-  .tokens-wrap::-webkit-scrollbar-thumb, .ids-wrap::-webkit-scrollbar-thumb {
+  .tokens-wrap::-webkit-scrollbar-thumb, .ids-wrap::-webkit-scrollbar-thumb, textarea#input::-webkit-scrollbar-thumb {
     -webkit-appearance: none;
     appearance: none;
     background: rgba(146,180,230,0.3);
     border-radius: 999px;
   }
-  .tokens-wrap::-webkit-scrollbar-thumb:hover, .ids-wrap::-webkit-scrollbar-thumb:hover {
+  .tokens-wrap::-webkit-scrollbar-thumb:hover, .ids-wrap::-webkit-scrollbar-thumb:hover, textarea#input::-webkit-scrollbar-thumb:hover {
     background: rgba(146,180,230,0.5);
   }
-  .tokens-wrap::-webkit-scrollbar-button, .ids-wrap::-webkit-scrollbar-button {
+  .tokens-wrap::-webkit-scrollbar-button, .ids-wrap::-webkit-scrollbar-button, textarea#input::-webkit-scrollbar-button {
     display: none;
     width: 0;
     height: 0;
