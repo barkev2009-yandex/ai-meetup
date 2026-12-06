@@ -390,18 +390,23 @@
     align-items: center;
   }
   .shannon-quote-wrap {
-    max-width: min(980px, 88vw);
+    max-width: min(900px, 86vw);
+    max-height: 82vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
   }
   /* Печать идёт поверх невидимого «призрака» с финальным текстом того же
      размера — так блок сразу занимает свою итоговую ширину/высоту и
      переносы строк не пересчитываются по ходу печати. Без этого
-     text-align:center на неполной строке каждый раз даёт новую ширину
-     строки, и уже напечатанные слова заметно скачут из стороны в сторону
+     text-align:justify на неполной строке каждый раз даёт новую раскладку
+     пробелов, и уже напечатанные слова заметно скачут из стороны в сторону
      и по вертикали при каждом новом символе — на эффекте печатной машинки
-     это особенно утомляет глаза. */
+     это особенно утомляет глаза. Печать также не стартует, пока не
+     подтверждена загрузка шрифтов (см. document.fonts.ready в скрипте):
+     иначе первые секунды рендерятся на fallback-шрифте, а после подгрузки
+     Space Mono/Space Grotesk меняется ширина символов — и уже
+     напечатанный текст переразбивается на другие строки прямо на глазах. */
   .shannon-quote, .shannon-author {
     position: relative;
   }
@@ -415,12 +420,13 @@
   .shannon-quote {
     font-family: 'Space Mono', 'Courier New', monospace;
     font-weight: 400;
-    font-size: clamp(17px, 2.6vw, 36px);
+    font-size: clamp(15px, 2.2vw, 30px);
     line-height: 1.5;
     color: #eef2f9;
     letter-spacing: 0.01em;
     white-space: pre-wrap;
-    text-align: center;
+    text-align: justify;
+    text-align-last: left;
     min-height: 1em;
   }
   .shannon-cursor {
@@ -437,12 +443,12 @@
   .shannon-author {
     font-family: 'Space Grotesk', sans-serif;
     font-weight: 600;
-    font-size: clamp(14px, 1.6vw, 20px);
+    font-size: clamp(13px, 1.4vw, 18px);
     color: #8fb4f7;
     letter-spacing: 0.02em;
     align-self: flex-end;
     max-width: 100%;
-    margin-top: 2.2rem;
+    margin-top: 1.6rem;
     min-height: 1.3em;
     text-align: right;
     word-break: break-word;
@@ -1000,12 +1006,30 @@ let shannonTyping = null; // id активного таймера печати, 
 // Ghost-слои заполняются полным текстом один раз при загрузке: они невидимы
 // (visibility:hidden), но задают итоговую ширину/высоту блока заранее, так
 // что печатаемый текст поверх них не меняет раскладку строк посимвольно.
-(function initShannonGhosts() {
+// Делаем это только после document.fonts.ready: пока Space Mono/Space
+// Grotesk не подгрузились, браузер меряет текст временным fallback-шрифтом,
+// и как только настоящий шрифт подгружается, ширина символов меняется —
+// а вместе с ней и раскладка уже напечатанных строк, что и даёт эффект
+// дрожания текста прямо на глазах у зрителя.
+let shannonFontsReady = false;
+function shannonFillGhosts() {
   const quoteGhost = document.getElementById('shannon-quote-ghost');
   const authorGhost = document.getElementById('shannon-author-ghost');
   if (quoteGhost) quoteGhost.textContent = SHANNON_QUOTE;
   if (authorGhost) authorGhost.textContent = SHANNON_AUTHOR;
-})();
+}
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    shannonFontsReady = true;
+    shannonFillGhosts();
+  });
+  // Защита от зависшего document.fonts.ready в редких браузерах: не ждём
+  // печать вечно, через 2.5s разрешаем её в любом случае.
+  setTimeout(() => { shannonFontsReady = true; shannonFillGhosts(); }, 2500);
+} else {
+  shannonFontsReady = true;
+  shannonFillGhosts();
+}
 
 function makeShannonStepper() {
   const quoteEl = document.getElementById('shannon-quote-text');
@@ -1038,6 +1062,7 @@ function makeShannonStepper() {
     atStart: () => shannonPhase <= 0 && !shannonTyping,
     atEnd: () => shannonPhase >= 2 && !shannonTyping,
     next: () => {
+      if (!shannonFontsReady) return; // ждём загрузку шрифтов, см. выше
       if (shannonTyping) {
         stopTyping();
         if (shannonPhase === 1) quoteEl.textContent = SHANNON_QUOTE;
