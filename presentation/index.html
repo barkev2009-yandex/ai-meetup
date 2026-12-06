@@ -143,7 +143,11 @@
   #cva-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
   .avs-frame { height: min(560px, 74vh); }
 
-  /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal) */
+  /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal).
+     justify-content:center (overriding .slide-wide's flex-start) plus
+     the top padding bump keeps the slide vertically centered in the space
+     below the fixed #back-link button instead of starting right under it. */
+  #tok-slide { justify-content: center; padding-top: 4.5rem; }
   #tok-slide .split-row { align-items: flex-start; max-width: min(1400px, 94vw); width: 100%; margin: 0 auto; }
   #tok-slide .split-left {
     margin-left: 0;
