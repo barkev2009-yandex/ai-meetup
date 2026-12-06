@@ -178,6 +178,12 @@
     margin-left: 4vw;
   }
   #tok-slide .tok-frame { width: 100%; height: min(540px, 74vh); }
+  #tok-slide .tok-frame-note {
+    font-size: 12px;
+    color: #76839c;
+    margin: 0.5rem 0.2rem 0;
+    line-height: 1.4;
+  }
   #tok-slide .tok-section-title {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 12px;
@@ -706,6 +712,7 @@
         <div class="embed-frame tok-frame">
           <iframe src="../tokenization/?embed=1" title="Интерактивный токенизатор: ввод текста, подсчёт токенов и их id"></iframe>
         </div>
+        <p class="tok-frame-note">Настоящий токенизатор (o200k_base), используемый моделями OpenAI — не приближение.</p>
       </div>
     </div>
   </section>
