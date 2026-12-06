@@ -447,10 +447,19 @@
     color: #8fb4f7;
     letter-spacing: 0.02em;
     align-self: flex-end;
+    /* Блок сжат по содержимому (его финальную ширину задаёт ghost) и
+       прижат к правому краю через align-self — а не растянут на всю
+       ширину с text-align:right. При растянутом блоке правый край текста
+       стоит на месте, но левый край уезжает влево с каждым новым
+       напечатанным словом — ровно это и дёргало текст. Печатаем текст
+       всегда от его собственного левого края (text-align: left), и этот
+       левый край больше никуда не двигается, потому что сама ширина
+       блока уже финальная с самого начала печати. */
+    width: max-content;
     max-width: 100%;
     margin-top: 1.6rem;
     min-height: 1.3em;
-    text-align: right;
+    text-align: left;
     word-break: break-word;
   }
   .shannon-author-ghost::before, .shannon-author-typed::before { content: '— '; color: #5b8def; }
