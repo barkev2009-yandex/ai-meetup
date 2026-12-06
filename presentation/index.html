@@ -1010,9 +1010,26 @@ const SHANNON_AUTHOR = 'Claude Shannon, «Prediction and Entropy of Printed Engl
 // Anthropic/Claude (#D97757) — это тёзка, а не сам ИИ, но раз имя
 // совпадает, обыгрываем это визуально.
 const SHANNON_NAME_COLOR = '#D97757';
-function shannonAuthorHtml(text) {
-  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return escaped.replace('Claude', '<span class="shannon-claude-name">Claude</span>');
+const SHANNON_NAME_START = SHANNON_AUTHOR.indexOf('Claude');
+const SHANNON_NAME_END = SHANNON_NAME_START + 'Claude'.length;
+function shannonEscapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+// Строит HTML для префикса длиной `len` символов строки SHANNON_AUTHOR,
+// оборачивая в span терракотового цвета ровно ту часть префикса, что
+// попадает в диапазон позиций слова «Claude» — даже когда напечатана
+// только часть слова (например «Cla»). Так подсветка стоит с первой же
+// напечатанной буквы, а не появляется скачком после того, как слово уже
+// целиком набрано обычным цветом.
+function shannonAuthorHtml(len) {
+  const before = SHANNON_AUTHOR.slice(0, Math.min(len, SHANNON_NAME_START));
+  const nameEnd = Math.max(SHANNON_NAME_START, Math.min(len, SHANNON_NAME_END));
+  const namePart = SHANNON_AUTHOR.slice(SHANNON_NAME_START, nameEnd);
+  const after = SHANNON_AUTHOR.slice(SHANNON_NAME_END, len);
+  let html = shannonEscapeHtml(before);
+  if (namePart) html += '<span class="shannon-claude-name">' + shannonEscapeHtml(namePart) + '</span>';
+  html += shannonEscapeHtml(after);
+  return html;
 }
 
 // Состояние живёт на уровне модуля, а не внутри фабрики: getStepper()
@@ -1037,7 +1054,7 @@ function shannonFillGhosts() {
   const quoteGhost = document.getElementById('shannon-quote-ghost');
   const authorGhost = document.getElementById('shannon-author-ghost');
   if (quoteGhost) quoteGhost.textContent = SHANNON_QUOTE;
-  if (authorGhost) authorGhost.innerHTML = shannonAuthorHtml(SHANNON_AUTHOR);
+  if (authorGhost) authorGhost.innerHTML = shannonAuthorHtml(SHANNON_AUTHOR.length);
 }
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => {
@@ -1071,12 +1088,12 @@ function makeShannonStepper() {
     shannonTyping = setInterval(() => {
       i++;
       const partial = text.slice(0, i);
-      // Подсвечиваем «Claude» через innerHTML только когда это слово уже
-      // напечатано целиком — иначе цвет мигал бы посимвольно («C», «Cl»,
-      // «Cla»...) ещё до того, как слово закончено, что выглядело бы как
-      // случайное дрожание цвета, а не как осмысленная подсветка.
+      // Печатаем с подсветкой «Claude» сразу посимвольно (не дожидаясь,
+      // пока слово будет напечатано целиком) — иначе первые его буквы
+      // мелькали бы обычным цветом и резко перекрашивались терракотовым
+      // только после завершения слова.
       if (useHtmlHighlight) {
-        el.innerHTML = shannonAuthorHtml(partial);
+        el.innerHTML = shannonAuthorHtml(i);
       } else {
         el.textContent = partial;
       }
@@ -1096,7 +1113,7 @@ function makeShannonStepper() {
       if (shannonTyping) {
         stopTyping();
         if (shannonPhase === 1) quoteEl.textContent = SHANNON_QUOTE;
-        if (shannonPhase === 2) authorEl.innerHTML = shannonAuthorHtml(SHANNON_AUTHOR);
+        if (shannonPhase === 2) authorEl.innerHTML = shannonAuthorHtml(SHANNON_AUTHOR.length);
         return;
       }
       if (shannonPhase === 0) {
