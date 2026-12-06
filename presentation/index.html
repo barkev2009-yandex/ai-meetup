@@ -144,7 +144,7 @@
   .avs-frame { height: min(560px, 74vh); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal) */
-  #tok-slide .split-row { align-items: stretch; max-width: 1100px; width: 100%; margin: 0 auto; }
+  #tok-slide .split-row { align-items: flex-start; max-width: 1100px; width: 100%; margin: 0 auto; }
   #tok-slide .split-left {
     margin-left: 0;
     width: min(460px, 50%);
@@ -157,10 +157,10 @@
     min-width: 0;
     opacity: 1;
     height: auto;
-    align-self: stretch;
+    align-self: flex-start;
     margin-left: 3vw;
   }
-  #tok-slide .tok-frame { width: 100%; height: min(560px, 76vh); }
+  #tok-slide .tok-frame { width: 100%; height: min(420px, 58vh); }
   #tok-slide .tok-section-title {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 12px;
@@ -175,7 +175,25 @@
   #tok-slide .body li { margin-bottom: 0.3rem; font-size: 0.85em; line-height: 1.4; }
   #tok-slide .mcp-def { padding: 0.8rem 1.1rem 0.8rem 1.3rem; margin: 0.2rem 0 0; }
   #tok-slide .mcp-def-text { font-size: 0.9em; }
-  #tok-slide .tok-thesis { font-size: clamp(12px, 1.1vw, 14px); padding: 0.6rem 0.9rem; }
+  #tok-slide .tok-thesis { font-size: clamp(12px, 1.1vw, 14px); padding: 0.55rem 0.9rem; margin-bottom: 0.4rem; }
+
+  /* reveal steps: hidden until their step is reached */
+  #tok-slide .tok-reveal {
+    opacity: 0;
+    transform: translateY(6px);
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  #tok-slide .tok-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: none;
+    overflow: visible;
+  }
+  #tok-slide .tok-section-title.tok-reveal { margin: 0; }
+  #tok-slide .tok-section-title.tok-reveal.visible { margin: 0.7rem 0 0.4rem; }
+  #tok-slide .tok-section-title.tok-reveal:first-of-type.visible { margin-top: 0.1rem; }
   .tok-thesis {
     margin-top: 0.2rem;
     padding: 0.7rem 1.1rem;
@@ -561,14 +579,15 @@
         <p class="tok-section-title">Почему именно токены?</p>
         <div class="body">
           <ul>
-            <li>Символы — больше вычислений, ниже точность предсказания</li>
-            <li>Слова — взрыв словаря на словоформах (особенно в русском), поломки на нестандартностях</li>
-            <li>Токенизатор и векторизатор обучены <span class="highlight">вне сессии пользователя</span></li>
+            <li class="tok-reveal" data-tok-step="1">Символы — больше вычислений, ниже точность предсказания</li>
+            <li class="tok-reveal" data-tok-step="2">Слова — взрыв словаря на словоформах (особенно в русском), поломки на нестандартностях</li>
+            <li class="tok-reveal" data-tok-step="3">Токенизатор и векторизатор обучены <span class="highlight">вне сессии пользователя</span></li>
           </ul>
         </div>
 
-        <p class="tok-section-title">Выводы</p>
-        <div class="tok-thesis">Выходные токены <span class="tok-thesis-em">дороже</span> входных, а сложные файлы (PDF, сканы, таблицы) съедают токенов непропорционально много.</div>
+        <p class="tok-section-title tok-reveal" data-tok-step="4">Выводы</p>
+        <div class="tok-thesis tok-reveal" data-tok-step="4">Выходные токены <span class="tok-thesis-em">дороже</span> входных.</div>
+        <div class="tok-thesis tok-reveal" data-tok-step="5">Сложные файлы (PDF, сканы, таблицы) съедают токенов непропорционально много.</div>
       </div>
       <div class="split-right">
         <div class="embed-frame tok-frame">
@@ -886,6 +905,26 @@ function makeExpandStepper(slideId, iframeId, windowKey) {
   };
 }
 
+const tokRevealEls = Array.from(document.querySelectorAll('#tok-slide .tok-reveal'));
+const TOK_TOTAL_STEPS = Math.max(0, ...tokRevealEls.map(el => parseInt(el.dataset.tokStep, 10)));
+let tokStep = 0;
+
+function applyTokStep() {
+  tokRevealEls.forEach(el => {
+    el.classList.toggle('visible', parseInt(el.dataset.tokStep, 10) <= tokStep);
+  });
+}
+
+function makeTokStepper() {
+  return {
+    atStart: () => tokStep <= 0,
+    atEnd: () => tokStep >= TOK_TOTAL_STEPS,
+    next: () => { if (tokStep < TOK_TOTAL_STEPS) { tokStep++; applyTokStep(); } },
+    prev: () => { if (tokStep > 0) { tokStep--; applyTokStep(); } },
+    reset: () => { tokStep = 0; applyTokStep(); }
+  };
+}
+
 function makeAvsStepper() {
   const inner = document.getElementById('avs-iframe').contentWindow.agentsVsSkillsDiagram;
   return {
@@ -902,6 +941,7 @@ function makeAvsStepper() {
 // for the bug this caused when they were keyed by numeric index instead).
 const SLIDE_STEPPERS = {
   'llm-slide': makeLlmStepper,
+  'tok-slide': makeTokStepper,
   'mcp-slide': makeMcpStepper,
   'avs-slide': makeAvsStepper,
   'cva-slide': makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram')
@@ -972,10 +1012,23 @@ window.addEventListener('hashchange', () => {
   render();
 });
 
+function handleNavKey(key) {
+  if (key === 'ArrowRight' || key === ' ' || key === 'PageDown') { go(1); return true; }
+  if (key === 'ArrowLeft' || key === 'PageUp') { go(-1); return true; }
+  if (key === 'f' || key === 'F') { toggleFullscreen(); return true; }
+  return false;
+}
+
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { go(1); e.preventDefault(); }
-  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { go(-1); e.preventDefault(); }
-  if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  if (handleNavKey(e.key)) e.preventDefault();
+});
+
+// Embedded demo iframes forward keydown here (see each demo's own script):
+// focus inside an iframe is a separate browsing context, so arrow keys typed
+// there never reach this document's own keydown listener above.
+window.addEventListener('message', (e) => {
+  if (!e.data || e.data.__slideNav === undefined) return;
+  handleNavKey(e.data.__slideNav);
 });
 
 let touchStartX = 0;
@@ -1048,6 +1101,7 @@ function toggleFullscreen() {
   requestAnimationFrame(tick);
 })();
 
+applyTokStep();
 render();
 </script>
 </body>

@@ -250,6 +250,16 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
 
 window.mcpDiagram = { next, prev, reset, atStart, atEnd };
 
+// Forward slide-navigation keys to the parent presentation: keydown inside
+// this iframe never bubbles out on its own (separate browsing context).
+document.addEventListener('keydown', (e) => {
+  const NAV_KEYS = ['ArrowRight', 'ArrowLeft', ' ', 'PageDown', 'PageUp'];
+  if (!NAV_KEYS.includes(e.key)) return;
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ __slideNav: e.key }, '*');
+  }
+});
+
 render();
 if (AUTO_SEQUENCE[current]) scheduleAutoAdvance();
 </script>

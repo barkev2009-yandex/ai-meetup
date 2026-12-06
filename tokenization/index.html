@@ -76,15 +76,14 @@
   .stat-label { font-size: 12px; color: #9db0cc; }
 
   .tokens-panel {
-    flex: 1;
     min-height: 0;
     min-width: 0;
     display: flex;
     flex-direction: column;
   }
   .tokens-wrap {
-    flex: 1;
-    min-height: 0;
+    min-height: 64px;
+    max-height: min(220px, 32vh);
     min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
@@ -93,6 +92,7 @@
     background: rgba(255,255,255,0.02);
     padding: 0.9rem 1rem;
   }
+  body.embed .tokens-wrap { max-height: min(160px, 30vh); }
   .token {
     display: inline;
     font-family: 'Space Grotesk', sans-serif;
@@ -251,6 +251,22 @@ input.addEventListener('input', render);
 if (new URLSearchParams(location.search).get('embed') === '1') {
   document.body.classList.add('embed');
 }
+
+// Forward slide-navigation keys to the parent presentation (see its own
+// keydown handler): keydown inside this iframe is a separate browsing
+// context and never bubbles out to the parent document on its own.
+// Arrow keys are only forwarded when focus isn't in the textarea — there
+// they must keep moving the text cursor instead of changing slides.
+document.addEventListener('keydown', (e) => {
+  const NAV_KEYS = ['ArrowRight', 'ArrowLeft', ' ', 'PageDown', 'PageUp'];
+  if (!NAV_KEYS.includes(e.key)) return;
+  const focusedInInput = document.activeElement === input;
+  const isArrow = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
+  if (focusedInInput && isArrow) return;
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ __slideNav: e.key }, '*');
+  }
+});
 
 // wait for the tokenizer bundle to attach to window
 function waitAndRender() {

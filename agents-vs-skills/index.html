@@ -315,6 +315,22 @@ function updateScales() {
 
 window.agentsVsSkillsDiagram = { next, prev, reset, atStart, atEnd };
 
+// Forward slide-navigation keys to the parent presentation: keydown inside
+// this iframe never bubbles out on its own (separate browsing context).
+// Arrow keys are skipped while the "nskills" slider has focus, so it keeps
+// responding to them as a range input instead of changing slides.
+document.addEventListener('keydown', (e) => {
+  const NAV_KEYS = ['ArrowRight', 'ArrowLeft', ' ', 'PageDown', 'PageUp'];
+  if (!NAV_KEYS.includes(e.key)) return;
+  const nskillsEl = document.getElementById('nskills');
+  const isRangeFocused = document.activeElement === nskillsEl;
+  const isArrow = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
+  if (isRangeFocused && isArrow) return;
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ __slideNav: e.key }, '*');
+  }
+});
+
 render();
 </script>
 </body>
