@@ -5,7 +5,7 @@
 <title>Аддитивный редактор — презентация</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -385,6 +385,62 @@
     .ctx-cards { grid-template-columns: repeat(2, 1fr); }
   }
 
+  .shannon-slide {
+    justify-content: center;
+    align-items: center;
+  }
+  .shannon-quote-wrap {
+    max-width: min(980px, 88vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .shannon-quote {
+    font-family: 'Space Mono', 'Courier New', monospace;
+    font-weight: 400;
+    font-size: clamp(17px, 2.6vw, 36px);
+    line-height: 1.5;
+    color: #eef2f9;
+    letter-spacing: 0.01em;
+    white-space: pre-wrap;
+    text-align: center;
+    min-height: 1em;
+  }
+  .shannon-quote .shannon-ellipsis {
+    display: inline-block;
+    color: #5b8def;
+    font-weight: 700;
+    margin: 0 0.15em;
+  }
+  .shannon-cursor {
+    display: inline-block;
+    width: 0.5ch;
+    background: #8fb4f7;
+    margin-left: 2px;
+    animation: shannon-blink 0.9s steps(1) infinite;
+  }
+  @keyframes shannon-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .shannon-author {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: clamp(14px, 1.6vw, 20px);
+    color: #8fb4f7;
+    letter-spacing: 0.02em;
+    align-self: flex-end;
+    max-width: 100%;
+    margin-top: 2.2rem;
+    min-height: 1.3em;
+    text-align: right;
+    word-break: break-word;
+  }
+  .shannon-author::before { content: '— '; color: #5b8def; }
+  @media (prefers-reduced-motion: reduce) {
+    .shannon-cursor { animation: none; opacity: 1; }
+  }
+
   /* chrome */
   #progress {
     display: flex;
@@ -553,14 +609,11 @@
     </div>
   </section>
 
-  <section class="slide" data-index="2">
-    <p class="eyebrow">История</p>
-    <h1>Идея LLM</h1>
-    <p class="body">
-      В середине XX века была издана статья, показывающая, что в естественном языке можно довольно точно предсказать каждую следующую букву, основываясь на контексте предыдущего текста. Так появилась идея о том, что естественный язык, кажущийся непредсказуемым, имеет структуру, которую можно просчитать методами статистики.
-      <br><br>
-      Автор статьи — <span class="highlight">Claude Shannon</span>.
-    </p>
+  <section class="slide shannon-slide" data-index="2" id="shannon-slide">
+    <div class="shannon-quote-wrap">
+      <p class="shannon-quote" id="shannon-quote-text"></p>
+      <p class="shannon-author" id="shannon-author-text"></p>
+    </div>
   </section>
 
   <section class="slide slide-wide llm-slide" data-index="3" id="llm-slide">
@@ -915,6 +968,95 @@ function makeExpandStepper(slideId, iframeId, windowKey) {
   };
 }
 
+const SHANNON_QUOTE = 'Новый метод оценки энтропии опирается на тот факт, что любой носитель языка неявно обладает огромным знанием его статистики… Как правило, для хорошего предсказания не требуется знать более N предшествующих букв текста, причём N довольно невелико… Расширение данного эксперимента даёт информацию о предсказуемости английского языка.';
+const SHANNON_AUTHOR = 'Клод Шеннон, «Prediction and Entropy of Printed English», 1951';
+
+// Состояние живёт на уровне модуля, а не внутри фабрики: getStepper()
+// вызывает makeShannonStepper() заново при каждом нажатии стрелки (как и
+// другие степперы), поэтому phase/typing обязаны пережить этот вызов —
+// иначе каждое следующее нажатие видит стартовое состояние и печатает
+// цитату заново вместо перехода к имени автора.
+const SHANNON_CHAR_MS = 28; // скорость печати: мс на символ — не слишком медленно
+let shannonPhase = 0; // 0: пусто, 1: печатается/напечатана цитата, 2: печатается/напечатано имя автора
+let shannonTyping = null; // id активного таймера печати, если печать идёт прямо сейчас
+
+function makeShannonStepper() {
+  const quoteEl = document.getElementById('shannon-quote-text');
+  const authorEl = document.getElementById('shannon-author-text');
+
+  function stopTyping() {
+    if (shannonTyping) { clearInterval(shannonTyping); shannonTyping = null; }
+  }
+
+  function typeInto(el, text) {
+    stopTyping();
+    el.textContent = '';
+    const cursor = document.createElement('span');
+    cursor.className = 'shannon-cursor';
+    cursor.textContent = ' ';
+    el.appendChild(cursor);
+    let i = 0;
+    shannonTyping = setInterval(() => {
+      i++;
+      el.textContent = text.slice(0, i);
+      el.appendChild(cursor);
+      if (i >= text.length) {
+        stopTyping();
+        cursor.remove();
+      }
+    }, SHANNON_CHAR_MS);
+  }
+
+  return {
+    atStart: () => shannonPhase <= 0 && !shannonTyping,
+    atEnd: () => shannonPhase >= 2 && !shannonTyping,
+    next: () => {
+      if (shannonTyping) {
+        stopTyping();
+        if (shannonPhase === 1) quoteEl.textContent = SHANNON_QUOTE;
+        if (shannonPhase === 2) authorEl.textContent = SHANNON_AUTHOR;
+        return;
+      }
+      if (shannonPhase === 0) {
+        shannonPhase = 1;
+        typeInto(quoteEl, SHANNON_QUOTE);
+        return;
+      }
+      if (shannonPhase === 1) {
+        shannonPhase = 2;
+        typeInto(authorEl, SHANNON_AUTHOR);
+        return;
+      }
+    },
+    prev: () => {
+      if (shannonTyping) {
+        stopTyping();
+        if (shannonPhase === 1) quoteEl.textContent = '';
+        if (shannonPhase === 2) authorEl.textContent = '';
+        shannonPhase = shannonPhase - 1;
+        return;
+      }
+      if (shannonPhase === 2) {
+        authorEl.textContent = '';
+        shannonPhase = 1;
+        return;
+      }
+      if (shannonPhase === 1) {
+        quoteEl.textContent = '';
+        shannonPhase = 0;
+        return;
+      }
+    },
+    reset: () => {
+      stopTyping();
+      shannonPhase = 0;
+      quoteEl.textContent = '';
+      authorEl.textContent = '';
+    }
+  };
+}
+
+
 const tokRevealEls = Array.from(document.querySelectorAll('#tok-slide .tok-reveal'));
 const TOK_TOTAL_STEPS = Math.max(0, ...tokRevealEls.map(el => parseInt(el.dataset.tokStep, 10)));
 let tokStep = 0;
@@ -950,6 +1092,7 @@ function makeAvsStepper() {
 // markup can never desync a stepper from the wrong slide (see git history
 // for the bug this caused when they were keyed by numeric index instead).
 const SLIDE_STEPPERS = {
+  'shannon-slide': makeShannonStepper,
   'llm-slide': makeLlmStepper,
   'tok-slide': makeTokStepper,
   'mcp-slide': makeMcpStepper,
