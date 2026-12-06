@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Токенизатор: как GPT-6 / Codex видит текст</title>
+<title>Токенизатор</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -39,13 +39,6 @@
   h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin: 0 0 0.75rem; color: #eef2f9; letter-spacing: -0.01em; }
   body.embed h1 { font-size: 18px; margin-bottom: 0.6rem; }
 
-  .enc-caption {
-    font-size: 13px;
-    color: #76839c;
-    margin: 0 0 1rem;
-  }
-  .enc-caption b { color: #8fb4f7; font-weight: 600; }
-
   textarea#input {
     width: 100%;
     font-family: 'Space Grotesk', sans-serif;
@@ -80,6 +73,12 @@
   body.embed .stat-value { font-size: 21px; }
   .stat-label { font-size: 12px; color: #9db0cc; }
 
+  .tokens-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
   .tokens-wrap {
     flex: 1;
     min-height: 0;
@@ -102,14 +101,44 @@
   }
   .token:hover { filter: brightness(1.25); }
   .placeholder { color: #5e6c86; font-size: 14px; font-style: italic; }
+
+  .ids-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0.7rem 0 0.5rem;
+    font-size: 12px;
+    color: #76839c;
+  }
+  .ids-divider::before, .ids-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(146,180,230,0.18);
+  }
+  .ids-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 72px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  body.embed .ids-wrap { max-height: 56px; }
+  .id-chip {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    line-height: 1.5;
+  }
 </style>
 </head>
 <body>
 <div class="page">
   <a class="back-link" href="../">← Все демо</a>
-  <h1>Как модель видит ваш текст: токенизация</h1>
-
-  <p class="enc-caption">Энкодинг <b>o200k_base</b> — тот же, что у GPT‑4o, GPT‑5.x, GPT‑6 и Codex</p>
+  <h1>Токенизатор</h1>
 
   <textarea id="input" rows="2" placeholder="Введите любое предложение…">Съешь ещё этих мягких французских булок, да выпей чаю.</textarea>
 
@@ -128,8 +157,13 @@
     </div>
   </div>
 
-  <div class="tokens-wrap" id="tokensWrap">
-    <span class="placeholder">Начните вводить текст выше…</span>
+  <div class="tokens-panel">
+    <div class="tokens-wrap" id="tokensWrap">
+      <span class="placeholder">Начните вводить текст выше…</span>
+    </div>
+
+    <div class="ids-divider" id="idsDivider" style="display:none">что реально получает модель — id токенов</div>
+    <div class="ids-wrap" id="idsWrap"></div>
   </div>
 </div>
 
@@ -142,6 +176,8 @@ const tokensWrap = document.getElementById('tokensWrap');
 const statTokens = document.getElementById('statTokens');
 const statChars = document.getElementById('statChars');
 const statRatio = document.getElementById('statRatio');
+const idsDivider = document.getElementById('idsDivider');
+const idsWrap = document.getElementById('idsWrap');
 
 function getTokenizer() {
   return window.__tokenizer_o200k;
@@ -155,6 +191,8 @@ function render() {
     tokensWrap.innerHTML = '<span class="placeholder">Начните вводить текст выше…</span>';
     statTokens.textContent = '—';
     statRatio.textContent = '—';
+    idsDivider.style.display = 'none';
+    idsWrap.innerHTML = '';
     return;
   }
 
@@ -164,6 +202,8 @@ function render() {
     ids = tok.encode(text);
   } catch (e) {
     tokensWrap.innerHTML = '<span class="placeholder">Ошибка токенизации: ' + e.message + '</span>';
+    idsDivider.style.display = 'none';
+    idsWrap.innerHTML = '';
     return;
   }
 
@@ -171,17 +211,28 @@ function render() {
   statRatio.textContent = ids.length ? (text.length / ids.length).toFixed(2) : '—';
 
   tokensWrap.innerHTML = '';
+  idsWrap.innerHTML = '';
+  idsDivider.style.display = 'flex';
   ids.forEach((id, i) => {
     const piece = tok.decode([id]);
+    const bg = palette[i % palette.length];
+
     const span = document.createElement('span');
     span.className = 'token';
     span.textContent = piece;
     span.title = `id ${id}`;
-    const bg = palette[i % palette.length];
     span.style.background = bg + '33';
     span.style.color = bg;
     span.style.boxShadow = `inset 0 0 0 1px ${bg}55`;
     tokensWrap.appendChild(span);
+
+    const chip = document.createElement('span');
+    chip.className = 'id-chip';
+    chip.textContent = id;
+    chip.title = piece;
+    chip.style.background = bg + '33';
+    chip.style.color = bg;
+    idsWrap.appendChild(chip);
   });
 }
 

@@ -143,6 +143,37 @@
   #cva-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
   .avs-frame { height: min(560px, 74vh); }
 
+  /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal) */
+  #tok-slide .split-row { align-items: stretch; max-width: 1240px; }
+  #tok-slide .split-left {
+    margin-left: 0;
+    width: min(400px, 92%);
+    display: flex;
+    flex-direction: column;
+  }
+  #tok-slide .split-right {
+    width: calc(100% - 400px - 3vw);
+    opacity: 1;
+    height: auto;
+    align-self: stretch;
+  }
+  #tok-slide .tok-frame { height: min(560px, 76vh); }
+  #tok-slide .body ul { margin: 0.3rem 0; }
+  #tok-slide .body li { margin-bottom: 0.4rem; font-size: 0.92em; }
+  .tok-thesis {
+    margin-top: auto;
+    padding: 0.7rem 1.1rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(13px, 1.3vw, 16px);
+    font-weight: 500;
+    line-height: 1.4;
+    color: #eef2f9;
+    background: linear-gradient(135deg, rgba(216,90,48,0.12), rgba(216,90,48,0.02));
+    border: 0.5px solid rgba(216,90,48,0.4);
+    border-radius: 12px;
+  }
+  .tok-thesis-em { font-weight: 700; color: #ff9466; }
+
   .mcp-def {
     position: relative;
     padding: 1.1rem 1.4rem 1.1rem 1.6rem;
@@ -502,37 +533,37 @@
     <p class="llm-thesis">LLM никогда <span class="llm-thesis-em">не знают</span>, что говорить — они <span class="llm-thesis-em">предсказывают</span>, какой токен пойдёт следующим.</p>
   </section>
 
-  <section class="slide" data-index="4">
-    <p class="eyebrow">Детали</p>
-    <h1>Токенизация</h1>
-    <div class="body">
-      <p>Токен — нечто среднее между словом и символом.</p>
-      <ul>
-        <li>Символы потребовали бы больше вычислений и потерю в точности предсказания</li>
-        <li>Слова раздули бы словари и ломались бы на нестандартностях (эмодзи, опечатки, имена собственные)</li>
-        <li>Тренировка токенизатора происходит вне работы пользователя</li>
-        <li>В векторизатор попадают даже не токены, а их айдишники</li>
-        <li>Выходные токены дороже входных — на генерацию требуется больше вычислений, чем на обработку входа</li>
-      </ul>
+  <section class="slide slide-wide" data-index="4" id="tok-slide">
+    <div class="split-row">
+      <div class="split-left">
+        <p class="eyebrow">Детали</p>
+        <h1>Токенизация</h1>
+        <div class="body">
+          <p>Токен — нечто среднее между словом и символом.</p>
+          <ul>
+            <li>Символы — больше вычислений и потеря точности предсказания</li>
+            <li>Слова — взрыв словаря на словоформах (особенно в русском) и поломки на нестандартностях (эмодзи, опечатки, имена собственные)</li>
+            <li>Токенизатор и векторизатор обучены заранее, <span class="highlight">вне сессии пользователя</span></li>
+          </ul>
+        </div>
+        <div class="tok-thesis">Выходные токены <span class="tok-thesis-em">дороже</span> входных, а сложные файлы (PDF, сканы, таблицы) съедают токенов непропорционально много.</div>
+      </div>
+      <div class="split-right">
+        <div class="embed-frame tok-frame">
+          <iframe src="../tokenization/?embed=1" title="Интерактивный токенизатор: ввод текста, подсчёт токенов и их id"></iframe>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="slide slide-wide" data-index="5">
-    <p class="eyebrow" style="text-align:center">Демо</p>
-    <h1 style="text-align:center;margin:0 auto 0.5rem">Как GPT‑6 / Codex видит ваш текст</h1>
-    <div class="embed-frame">
-      <iframe src="../tokenization/?embed=1" title="Интерактивный токенизатор: ввод текста и подсчёт токенов"></iframe>
-    </div>
-  </section>
-
-  <section class="slide slide-wide" data-index="6">
     <p class="eyebrow" style="margin-bottom: 0.4rem;">Демо: выход LLM, великий и ужасный</p>
     <div class="embed-frame">
       <iframe src="../sampling/?embed=1" title="Интерактивная демонстрация температуры и сэмплирования токенов"></iframe>
     </div>
   </section>
 
-  <section class="slide" data-index="7">
+  <section class="slide" data-index="6">
     <p class="eyebrow">Провалы</p>
     <h1>Почему модель может «уверенно» нести бред?</h1>
     <div class="body">
@@ -546,7 +577,7 @@
     </div>
   </section>
 
-  <section class="slide" data-index="8">
+  <section class="slide" data-index="7">
     <p class="eyebrow">Решения</p>
     <h1>Как бороться?</h1>
     <div class="body">
@@ -559,7 +590,7 @@
     </div>
   </section>
 
-  <section class="slide slide-wide" data-index="9" id="mcp-slide">
+  <section class="slide slide-wide" data-index="8" id="mcp-slide">
     <div class="split-row">
       <div class="split-left">
         <p class="eyebrow">Инфраструктура</p>
@@ -575,7 +606,7 @@
     </div>
   </section>
 
-  <section class="slide" data-index="10">
+  <section class="slide" data-index="9">
     <p class="eyebrow">Практика</p>
     <h1>Промпт-инжиниринг</h1>
     <div class="body">
@@ -590,7 +621,7 @@
     </div>
   </section>
 
-  <section class="slide" data-index="11">
+  <section class="slide" data-index="10">
     <p class="eyebrow">Контекст</p>
     <h1>«Память» модели</h1>
     <div class="body">
@@ -600,7 +631,7 @@
     </div>
   </section>
 
-  <section class="slide ctx-zones-slide" data-index="12" id="ctx-zones-slide">
+  <section class="slide ctx-zones-slide" data-index="11" id="ctx-zones-slide">
     <p class="eyebrow">Контекст</p>
     <h1>Где начинается деградация модели</h1>
     <p class="body ctx-zones-note">Условно: новую сессию стоит начинать в районе <span class="highlight">50 000–100 000 токенов</span>.</p>
@@ -642,7 +673,7 @@
     <p class="body ctx-zones-footnote">Ориентир по наблюдениям, не измеренная константа — зависит от модели и задачи. «700K-1M» бывает только у моделей с расширенным окном. В агентном режиме счёт идёт быстрее: один файл или дифф — уже 20-30K токенов.</p>
   </section>
 
-  <section class="slide" data-index="13">
+  <section class="slide" data-index="12">
     <p class="eyebrow">Решения</p>
     <h1>Как бороться?</h1>
     <div class="body">
@@ -655,7 +686,7 @@
     </div>
   </section>
 
-  <section class="slide slide-wide avs-slide" data-index="14" id="avs-slide">
+  <section class="slide slide-wide avs-slide" data-index="13" id="avs-slide">
     <p class="eyebrow" style="text-align:center">Практика</p>
     <h1 style="text-align:center;margin:0 auto 1rem">AGENTS.md <span class="h1-sub">vs</span> Skills</h1>
     <div class="embed-frame avs-frame">
@@ -663,7 +694,7 @@
     </div>
   </section>
 
-  <section class="slide slide-wide" data-index="15" id="cva-slide">
+  <section class="slide slide-wide" data-index="14" id="cva-slide">
     <div class="split-row">
       <div class="split-left">
         <p class="eyebrow">Понятия</p>
@@ -676,12 +707,12 @@
     </div>
   </section>
 
-  <section class="slide" data-index="16">
+  <section class="slide" data-index="15">
     <p class="eyebrow">Реклама</p>
     <h1>Welcome to Unicraft!</h1>
   </section>
 
-  <section class="slide thanks-slide" id="thanks-slide" data-index="17">
+  <section class="slide thanks-slide" id="thanks-slide" data-index="16">
     <div class="thanks-bg">
       <svg class="neuro-svg" viewBox="0 0 760 420" preserveAspectRatio="none" aria-hidden="true">
         <line data-from="n0" data-to="n12"/>
@@ -738,7 +769,7 @@
 
 <div id="nav">
   <button onclick="go(-1)" aria-label="Предыдущий слайд">‹</button>
-  <span id="slide-counter">1 / 18</span>
+  <span id="slide-counter">1 / 17</span>
   <button onclick="go(1)" aria-label="Следующий слайд">›</button>
   <div id="progress"></div>
 </div>
