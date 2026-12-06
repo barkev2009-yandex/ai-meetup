@@ -144,11 +144,16 @@
   .avs-frame { height: min(560px, 74vh); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal).
-     justify-content:center (overriding .slide-wide's flex-start) plus
-     the top padding bump keeps the slide vertically centered in the space
-     below the fixed #back-link button instead of starting right under it. */
-  #tok-slide { justify-content: center; padding-top: 4.5rem; }
-  #tok-slide .split-row { align-items: flex-start; max-width: min(1400px, 94vw); width: 100%; margin: 0 auto; }
+     justify-content:center overrides .slide-wide's flex-start so the slide
+     centers in the available height instead of sitting flush at the top.
+     #back-link (top:20px, fixed) and #nav (bottom:20px, fixed) are overlays:
+     they don't take up layout space, so centering on the full 100vh looks
+     slightly high relative to the strip they actually leave clear. The
+     negative margin-bottom on .split-row nudges the centered block down by
+     roughly #nav's visual footprint to compensate, and the positive
+     margin-top keeps it clear of #back-link at the same time. */
+  #tok-slide { justify-content: center; }
+  #tok-slide .split-row { align-items: flex-start; max-width: min(1400px, 94vw); width: 100%; margin: 22px auto -40px; }
   #tok-slide .split-left {
     margin-left: 0;
     width: min(600px, 48%);
@@ -182,20 +187,21 @@
   #tok-slide .tok-thesis { font-size: clamp(12px, 1.1vw, 14px); padding: 0.55rem 0.9rem; margin-bottom: 0.4rem; }
 
   /* reveal steps: hidden until their step is reached */
+  /* Each hidden step keeps its layout space (visibility, not display/max-height:0),
+     so the slide's total height — and so its vertical centering — stays constant
+     from step 0 instead of growing and re-centering as bullets reveal. */
   #tok-slide .tok-reveal {
     opacity: 0;
     transform: translateY(6px);
-    max-height: 0;
-    overflow: hidden;
-    transition: opacity 0.4s ease, transform 0.4s ease;
+    visibility: hidden;
+    transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0.4s;
   }
   #tok-slide .tok-reveal.visible {
     opacity: 1;
     transform: translateY(0);
-    max-height: none;
-    overflow: visible;
+    visibility: visible;
+    transition: opacity 0.4s ease, transform 0.4s ease;
   }
-  #tok-slide .tok-section-title.tok-reveal { margin: 0; }
   #tok-slide .tok-section-title.tok-reveal.visible { margin: 0.7rem 0 0.4rem; }
   #tok-slide .tok-section-title.tok-reveal:first-of-type.visible { margin-top: 0.1rem; }
   .tok-thesis {
