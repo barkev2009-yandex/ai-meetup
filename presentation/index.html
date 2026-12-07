@@ -1344,13 +1344,18 @@ function makeAvsStepper() {
 }
 
 function makeAdditiveEditorStepper() {
-  const inner = document.getElementById('additive-editor-iframe').contentWindow.additiveEditorDiagram;
+  // Диаграмма внутри additive-editor/?embed=1 выставляет window.additiveEditorDiagram
+  // в своём <script>, который выполняется после загрузки iframe — то есть
+  // позже, чем этот фабричный вызов. Читаем contentWindow заново при каждом
+  // обращении (а не один раз здесь), иначе первый клик/стрелка после смены
+  // слайда попадает на inner === undefined и падает с TypeError.
+  const getInner = () => document.getElementById('additive-editor-iframe').contentWindow.additiveEditorDiagram;
   return {
-    atStart: () => inner.atStart(),
-    atEnd: () => inner.atEnd(),
-    next: () => inner.next(),
-    prev: () => inner.prev(),
-    reset: () => inner.reset()
+    atStart: () => { const i = getInner(); return !i || i.atStart(); },
+    atEnd: () => { const i = getInner(); return !i || i.atEnd(); },
+    next: () => { const i = getInner(); if (i) i.next(); },
+    prev: () => { const i = getInner(); if (i) i.prev(); },
+    reset: () => { const i = getInner(); if (i) i.reset(); }
   };
 }
 
