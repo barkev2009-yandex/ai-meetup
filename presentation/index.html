@@ -248,11 +248,12 @@
     border-radius: 4px;
   }
 
-  /* cope-slide: по стрелке — сначала один за другим буллеты общего
-     списка слева (накопительный степпер, как у tok-slide: .cope-reveal/
-     data-cope-step/applyCopeStep), последним шагом — блок "что доступно
-     юзеру" справа целиком (просто ещё один step на самом .cope-right).
-     На заходе (step 0) виден только заголовок h1. */
+  /* cope-slide: на заходе (step 0) виден только заголовок h1. По стрелке —
+     два шага, каждый раскрывает целый блок разом (не по одному пункту):
+     шаг 1 — весь общий список слева (.cope-left), шаг 2 — блок "что
+     доступно юзеру" справа (.cope-right). Тот же .cope-reveal/
+     data-cope-step/applyCopeStep степпер, что у tok-slide, но степы
+     здесь всего два и каждый навешен на блок-контейнер, а не на li. */
   #cope-slide { justify-content: center; }
   #cope-slide .split-row {
     align-items: center;
@@ -263,7 +264,8 @@
   }
   #cope-slide .cope-left { flex: none; width: min(520px, 50%); min-width: 0; text-align: left; }
   #cope-slide .cope-right { flex: none; width: min(420px, 42%); min-width: 0; text-align: left; align-self: center; }
-  #cope-slide .body li { font-size: 0.92em; }
+  #cope-slide .body li { font-size: 0.84em; line-height: 1.35; margin-bottom: 0.38rem; }
+  #cope-slide .split-row { margin-bottom: 56px; }
   #cope-slide .cope-right .mcp-def { margin: 0 0 0.9rem; padding: 0.95rem 1.3rem 0.95rem 1.5rem; }
   #cope-slide .cope-right .mcp-def-text { font-size: 1.15em; line-height: 1.45; font-weight: 500; }
   #cope-slide .cope-right-title {
@@ -287,9 +289,12 @@
     visibility: visible;
     transition: opacity 0.4s ease, transform 0.4s ease;
   }
-  /* .cope-right — не строчный элемент (li), а целый блок: двигаем его
-     чуть сильнее по X, а не по Y, чтобы было видно, что он "выезжает"
-     как отдельная секция, а не просто довешивается к списку слева. */
+  /* .cope-left и .cope-right — целые блоки (не отдельные li), поэтому
+     каждый выезжает по X к центру слайда, а не просто наплывает по Y —
+     так виднее, что это два отдельных шага, а не плавное проявление
+     одного и того же контента. */
+  #cope-slide .cope-left.cope-reveal { transform: translateX(-10px); }
+  #cope-slide .cope-left.cope-reveal.visible { transform: translateX(0); }
   #cope-slide .cope-right.cope-reveal { transform: translateX(10px); }
   #cope-slide .cope-right.cope-reveal.visible { transform: translateX(0); }
   .h1-sub {
@@ -787,23 +792,23 @@
     <p class="eyebrow">Решения</p>
     <h1>Как бороться?</h1>
     <div class="split-row">
-      <div class="cope-left body">
+      <div class="cope-left body cope-reveal" data-cope-step="1">
         <ul>
-          <li class="cope-reveal" data-cope-step="1">Дообучение (fine-tuning)</li>
-          <li class="cope-reveal" data-cope-step="2">LoRA / PEFT</li>
-          <li class="cope-reveal" data-cope-step="3">RAG — поиск по базе знаний</li>
-          <li class="cope-reveal" data-cope-step="4">Мульти-сэмплирование / self-consistency</li>
-          <li class="cope-reveal" data-cope-step="5">Chain-of-Thought — явное рассуждение перед ответом</li>
-          <li class="cope-reveal" data-cope-step="6">Function calling с проверяемым результатом (калькулятор, код, SQL)</li>
-          <li class="cope-reveal" data-cope-step="7">Guardrails / structured output по схеме</li>
-          <li class="cope-reveal" data-cope-step="8">Ансамбль моделей / LLM-as-judge</li>
-          <li class="cope-reveal" data-cope-step="9">RLHF-дообучение на честность</li>
-          <li class="cope-reveal" data-cope-step="10">Понижение температуры / top-p для фактических задач</li>
-          <li class="cope-reveal" data-cope-step="11">Citation grounding — требование ссылаться на источник</li>
-          <li class="cope-reveal" data-cope-step="12">Оценка уверенности модели (uncertainty estimation)</li>
+          <li>Дообучение (fine-tuning)</li>
+          <li>LoRA / PEFT</li>
+          <li>RAG — поиск по базе знаний</li>
+          <li>Мульти-сэмплирование / self-consistency</li>
+          <li>Chain-of-Thought — явное рассуждение перед ответом</li>
+          <li>Speculative decoding / verifier-модель</li>
+          <li>Guardrails / structured output по схеме</li>
+          <li>Ансамбль моделей / LLM-as-judge</li>
+          <li>RLHF-дообучение на честность</li>
+          <li>Понижение температуры / top-p для фактических задач</li>
+          <li>Citation grounding — требование ссылаться на источник</li>
+          <li>Оценка уверенности модели (uncertainty estimation)</li>
         </ul>
       </div>
-      <div class="cope-right cope-reveal" data-cope-step="13">
+      <div class="cope-right cope-reveal" data-cope-step="2">
         <p class="cope-right-title">А что может обычный пользователь?</p>
         <div class="mcp-def">
           <p class="mcp-def-text">Выбор модели и уровня effort под задачу</p>
@@ -1264,9 +1269,10 @@ function makeTokStepper() {
   };
 }
 
-// cope-slide: накопительный степпер, как у tok-slide. Шаги 1-12 — буллеты
-// левого списка по одному; последний шаг (на самом .cope-right, а не на
-// его детях) раскрывает весь правый блок разом одним движением.
+// cope-slide: накопительный степпер, как у tok-slide, но всего два шага,
+// каждый навешен на блок-контейнер целиком (.cope-left / .cope-right),
+// а не на отдельные li внутри — поэтому каждая стрелка раскрывает
+// целую колонку разом, а не пункт за пунктом.
 const copeRevealEls = Array.from(document.querySelectorAll('#cope-slide .cope-reveal'));
 const COPE_TOTAL_STEPS = Math.max(0, ...copeRevealEls.map(el => parseInt(el.dataset.copeStep, 10)));
 let copeStep = 0;
