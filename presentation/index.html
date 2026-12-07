@@ -150,6 +150,7 @@
   #mcp-slide.expanded .split-right,
   #cva-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
   .avs-frame { height: min(560px, 74vh); }
+  .additive-editor-frame { height: min(640px, 80vh); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal).
      justify-content:center overrides .slide-wide's flex-start so the slide
@@ -160,13 +161,6 @@
      negative margin-bottom on .split-row nudges the centered block down by
      roughly #nav's visual footprint to compensate, and the positive
      margin-top keeps it clear of #back-link at the same time. */
-  /* additive-editor-slide: статичная диаграмма без степпера — split-right
-     развёрнут сразу, без ожидания класса .expanded (которым управляют
-     только степперы из SLIDE_STEPPERS). */
-  #additive-editor-slide .split-left { margin-left: 0; }
-  #additive-editor-slide .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
-  #additive-editor-slide .split-right iframe { height: min(560px, 74vh); }
-
   #tok-slide { justify-content: center; }
   #tok-slide .split-row { align-items: flex-start; justify-content: center; max-width: min(1400px, 94vw); width: 100%; margin: 22px auto -40px; }
   #tok-slide .split-left {
@@ -868,18 +862,9 @@
     </div>
   </section>
 
-  <section class="slide slide-wide" data-index="10" id="additive-editor-slide">
-    <div class="split-row">
-      <div class="split-left">
-        <p class="eyebrow">Практика</p>
-        <h1>Аддитивный редактор</h1>
-        <div class="mcp-def">
-          <p class="mcp-def-text">Связка нескольких компонентов, работающих вместе: ИИ-ассистент, Platform MCP, ApplicationEditor, vcm-cli и memory bank.</p>
-        </div>
-      </div>
-      <div class="split-right">
-        <iframe id="additive-editor-iframe" src="../additive-editor/?embed=1" title="Из чего состоит аддитивный редактор: схема компонентов"></iframe>
-      </div>
+  <section class="slide slide-wide additive-editor-slide" data-index="10" id="additive-editor-slide">
+    <div class="embed-frame additive-editor-frame">
+      <iframe id="additive-editor-iframe" src="../additive-editor/?embed=1" title="Из чего состоит аддитивный редактор: пошаговая диаграмма"></iframe>
     </div>
   </section>
 
@@ -1358,6 +1343,17 @@ function makeAvsStepper() {
   };
 }
 
+function makeAdditiveEditorStepper() {
+  const inner = document.getElementById('additive-editor-iframe').contentWindow.additiveEditorDiagram;
+  return {
+    atStart: () => inner.atStart(),
+    atEnd: () => inner.atEnd(),
+    next: () => inner.next(),
+    prev: () => inner.prev(),
+    reset: () => inner.reset()
+  };
+}
+
 // Keyed by slide element id, not by position — so reordering slides in the
 // markup can never desync a stepper from the wrong slide (see git history
 // for the bug this caused when they were keyed by numeric index instead).
@@ -1368,6 +1364,7 @@ const SLIDE_STEPPERS = {
   'cope-slide': makeCopeStepper,
   'mcp-slide': makeMcpStepper,
   'avs-slide': makeAvsStepper,
+  'additive-editor-slide': makeAdditiveEditorStepper,
   'cva-slide': makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram')
 };
 
