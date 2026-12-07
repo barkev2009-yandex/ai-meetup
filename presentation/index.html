@@ -249,11 +249,17 @@
   }
 
   /* cope-slide: на заходе (step 0) виден только заголовок h1. По стрелке —
-     два шага, каждый раскрывает целый блок разом (не по одному пункту):
-     шаг 1 — весь общий список слева (.cope-left), шаг 2 — блок "что
-     доступно юзеру" справа (.cope-right). Тот же .cope-reveal/
-     data-cope-step/applyCopeStep степпер, что у tok-slide, но степы
-     здесь всего два и каждый навешен на блок-контейнер, а не на li. */
+     два шага: шаг 1 показывает блок .cope-left, шаг 2 — блок .cope-right
+     (тот же .cope-reveal/data-cope-step/applyCopeStep степпер, что у
+     tok-slide, но степы здесь всего два и каждый навешен на
+     блок-контейнер). Сам блок при появлении не анимируется (сразу
+     visible/opacity:1) — вместо этого его дочерние пункты (li слева,
+     .mcp-def справа) проигрывают stagger-анимацию «один за другим»
+     автоматически, без дополнительных нажатий стрелки: JS добавляет
+     класс .cope-stagger-play на родителя в момент, когда тот становится
+     текущим шагом (см. applyCopeStep), а @keyframes ниже с нарастающим
+     animation-delay на детях (--cope-i, расставлен инлайново) и даёт
+     эффект печати списка. */
   #cope-slide { justify-content: center; }
   #cope-slide .split-row {
     align-items: center;
@@ -277,26 +283,31 @@
     color: #76839c;
     margin: 0 0 0.9rem;
   }
-  #cope-slide .cope-reveal {
+  /* Блок-контейнер: скрыт/показан мгновенно (без своей transition) —
+     вся анимация живёт на его детях ниже. visibility всё равно нужен,
+     чтобы спрятанный блок не ловил фокус/клики и не занимал кликабельную
+     область, пока не наступил его шаг. */
+  #cope-slide .cope-reveal { opacity: 0; visibility: hidden; }
+  #cope-slide .cope-reveal.visible { opacity: 1; visibility: visible; }
+  /* Пункты внутри — стартуют невидимыми и чуть смещёнными; .cope-stagger-play
+     запускает им @keyframes copeItemIn с индивидуальной задержкой. До
+     запуска (и после того как родитель снова спрятан) они остаются в этом
+     же «нулевом» состоянии, поэтому повторный заход на шаг всегда
+     проигрывает анимацию заново, а не показывает уже «доигранные» пункты. */
+  #cope-slide .cope-left li,
+  #cope-slide .cope-right .mcp-def {
     opacity: 0;
-    transform: translateY(6px);
-    visibility: hidden;
-    transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0.4s;
+    transform: translateY(8px);
   }
-  #cope-slide .cope-reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
-    visibility: visible;
-    transition: opacity 0.4s ease, transform 0.4s ease;
+  #cope-slide .cope-stagger-play li,
+  #cope-slide .cope-stagger-play .mcp-def {
+    animation: copeItemIn 0.5s ease forwards;
+    animation-delay: calc(var(--cope-i, 0) * var(--cope-stagger-gap, 0.12s));
   }
-  /* .cope-left и .cope-right — целые блоки (не отдельные li), поэтому
-     каждый выезжает по X к центру слайда, а не просто наплывает по Y —
-     так виднее, что это два отдельных шага, а не плавное проявление
-     одного и того же контента. */
-  #cope-slide .cope-left.cope-reveal { transform: translateX(-10px); }
-  #cope-slide .cope-left.cope-reveal.visible { transform: translateX(0); }
-  #cope-slide .cope-right.cope-reveal { transform: translateX(10px); }
-  #cope-slide .cope-right.cope-reveal.visible { transform: translateX(0); }
+  @keyframes copeItemIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   .h1-sub {
     font-size: 0.5em;
     font-weight: 400;
@@ -794,29 +805,29 @@
     <div class="split-row">
       <div class="cope-left body cope-reveal" data-cope-step="1">
         <ul>
-          <li>Дообучение (fine-tuning)</li>
-          <li>LoRA / PEFT</li>
-          <li>RAG — поиск по базе знаний</li>
-          <li>Мульти-сэмплирование / self-consistency</li>
-          <li>Chain-of-Thought — явное рассуждение перед ответом</li>
-          <li>Speculative decoding / verifier-модель</li>
-          <li>Guardrails / structured output по схеме</li>
-          <li>Ансамбль моделей / LLM-as-judge</li>
-          <li>RLHF-дообучение на честность</li>
-          <li>Понижение температуры / top-p для фактических задач</li>
-          <li>Citation grounding — требование ссылаться на источник</li>
-          <li>Оценка уверенности модели (uncertainty estimation)</li>
+          <li style="--cope-i: 0">Дообучение (fine-tuning)</li>
+          <li style="--cope-i: 1">LoRA / PEFT</li>
+          <li style="--cope-i: 2">RAG — поиск по базе знаний</li>
+          <li style="--cope-i: 3">Мульти-сэмплирование / self-consistency</li>
+          <li style="--cope-i: 4">Chain-of-Thought — явное рассуждение перед ответом</li>
+          <li style="--cope-i: 5">Speculative decoding / verifier-модель</li>
+          <li style="--cope-i: 6">Guardrails / structured output по схеме</li>
+          <li style="--cope-i: 7">Ансамбль моделей / LLM-as-judge</li>
+          <li style="--cope-i: 8">RLHF-дообучение на честность</li>
+          <li style="--cope-i: 9">Понижение температуры / top-p для фактических задач</li>
+          <li style="--cope-i: 10">Citation grounding — требование ссылаться на источник</li>
+          <li style="--cope-i: 11">Оценка уверенности модели (uncertainty estimation)</li>
         </ul>
       </div>
-      <div class="cope-right cope-reveal" data-cope-step="2">
+      <div class="cope-right cope-reveal" data-cope-step="2" style="--cope-stagger-gap: 0.16s">
         <p class="cope-right-title">А что может обычный пользователь?</p>
-        <div class="mcp-def">
+        <div class="mcp-def" style="--cope-i: 0">
           <p class="mcp-def-text">Выбор модели и уровня effort под задачу</p>
         </div>
-        <div class="mcp-def">
+        <div class="mcp-def" style="--cope-i: 1">
           <p class="mcp-def-text">Дополнительные инструменты — MCP, Skills, AGENTS.md</p>
         </div>
-        <div class="mcp-def">
+        <div class="mcp-def" style="--cope-i: 2">
           <p class="mcp-def-text">Грамотный промптинг</p>
         </div>
       </div>
@@ -1271,15 +1282,33 @@ function makeTokStepper() {
 
 // cope-slide: накопительный степпер, как у tok-slide, но всего два шага,
 // каждый навешен на блок-контейнер целиком (.cope-left / .cope-right),
-// а не на отдельные li внутри — поэтому каждая стрелка раскрывает
-// целую колонку разом, а не пункт за пунктом.
+// а не на отдельные li внутри — поэтому каждая стрелка раскрывает целую
+// колонку разом. Внутри уже раскрытого блока его пункты сами по себе
+// автоматически проигрывают stagger-анимацию «один за другим»
+// (.cope-stagger-play, см. CSS) — без дополнительных нажатий стрелки.
 const copeRevealEls = Array.from(document.querySelectorAll('#cope-slide .cope-reveal'));
 const COPE_TOTAL_STEPS = Math.max(0, ...copeRevealEls.map(el => parseInt(el.dataset.copeStep, 10)));
 let copeStep = 0;
 
 function applyCopeStep() {
   copeRevealEls.forEach(el => {
-    el.classList.toggle('visible', parseInt(el.dataset.copeStep, 10) <= copeStep);
+    const stepOfEl = parseInt(el.dataset.copeStep, 10);
+    const shouldShow = stepOfEl <= copeStep;
+    el.classList.toggle('visible', shouldShow);
+    if (!shouldShow) {
+      // Блок прячется (ушли назад) — снимаем проигрыватель, чтобы при
+      // следующем показе анимация пунктов запустилась с нуля, а не
+      // осталась в уже «доигранном» состоянии.
+      el.classList.remove('cope-stagger-play');
+    } else if (!el.classList.contains('cope-stagger-play')) {
+      // Блок только что стал видимым на этом шаге — запускаем stagger.
+      // void el.offsetWidth форсирует reflow между add/remove, иначе при
+      // повторном проигрывании (ушли назад и снова вперёд) браузер может
+      // посчитать класс «тем же самым» и не перезапустить @keyframes.
+      el.classList.remove('cope-stagger-play');
+      void el.offsetWidth;
+      el.classList.add('cope-stagger-play');
+    }
   });
 }
 
