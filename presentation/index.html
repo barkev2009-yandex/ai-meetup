@@ -146,11 +146,13 @@
     transition: width 0.6s cubic-bezier(.22,.9,.3,1), opacity 0.5s ease 0.15s;
   }
   #mcp-slide.expanded .split-left,
-  #cva-slide.expanded .split-left { margin-left: 0; }
+  #cva-slide.expanded .split-left,
+  #additive-editor-slide.expanded .split-left { margin-left: 0; }
   #mcp-slide.expanded .split-right,
-  #cva-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
+  #cva-slide.expanded .split-right,
+  #additive-editor-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
   .avs-frame { height: min(560px, 74vh); }
-  .additive-editor-frame { height: min(640px, 80vh); }
+  #additive-editor-slide .split-right iframe { height: min(640px, 76vh); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal).
      justify-content:center overrides .slide-wide's flex-start so the slide
@@ -862,9 +864,18 @@
     </div>
   </section>
 
-  <section class="slide slide-wide additive-editor-slide" data-index="10" id="additive-editor-slide">
-    <div class="embed-frame additive-editor-frame">
-      <iframe id="additive-editor-iframe" src="../additive-editor/?embed=1" title="Из чего состоит аддитивный редактор: пошаговая диаграмма"></iframe>
+  <section class="slide slide-wide" data-index="10" id="additive-editor-slide">
+    <div class="split-row">
+      <div class="split-left">
+        <p class="eyebrow">Практика</p>
+        <h1>Аддитивный редактор</h1>
+        <div class="mcp-def">
+          <p class="mcp-def-text">ИИ-решение для работы с Platform; связка нескольких компонентов, работающих вместе.</p>
+        </div>
+      </div>
+      <div class="split-right">
+        <iframe id="additive-editor-iframe" src="../additive-editor/?embed=1" title="Из чего состоит аддитивный редактор: пошаговая диаграмма"></iframe>
+      </div>
     </div>
   </section>
 
@@ -1343,22 +1354,6 @@ function makeAvsStepper() {
   };
 }
 
-function makeAdditiveEditorStepper() {
-  // Диаграмма внутри additive-editor/?embed=1 выставляет window.additiveEditorDiagram
-  // в своём <script>, который выполняется после загрузки iframe — то есть
-  // позже, чем этот фабричный вызов. Читаем contentWindow заново при каждом
-  // обращении (а не один раз здесь), иначе первый клик/стрелка после смены
-  // слайда попадает на inner === undefined и падает с TypeError.
-  const getInner = () => document.getElementById('additive-editor-iframe').contentWindow.additiveEditorDiagram;
-  return {
-    atStart: () => { const i = getInner(); return !i || i.atStart(); },
-    atEnd: () => { const i = getInner(); return !i || i.atEnd(); },
-    next: () => { const i = getInner(); if (i) i.next(); },
-    prev: () => { const i = getInner(); if (i) i.prev(); },
-    reset: () => { const i = getInner(); if (i) i.reset(); }
-  };
-}
-
 // Keyed by slide element id, not by position — so reordering slides in the
 // markup can never desync a stepper from the wrong slide (see git history
 // for the bug this caused when they were keyed by numeric index instead).
@@ -1369,8 +1364,8 @@ const SLIDE_STEPPERS = {
   'cope-slide': makeCopeStepper,
   'mcp-slide': makeMcpStepper,
   'avs-slide': makeAvsStepper,
-  'additive-editor-slide': makeAdditiveEditorStepper,
-  'cva-slide': makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram')
+  'cva-slide': makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram'),
+  'additive-editor-slide': makeExpandStepper('additive-editor-slide', 'additive-editor-iframe', 'additiveEditorDiagram')
 };
 
 function getStepper(index) {
