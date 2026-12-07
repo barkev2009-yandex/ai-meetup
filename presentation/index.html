@@ -247,6 +247,47 @@
     background: linear-gradient(180deg, #5b8def, #8fb4f7);
     border-radius: 4px;
   }
+
+  /* cope-slide: общий (длинный) список техник слева показан сразу;
+     справа, отдельным шагом по стрелке, — блок "что доступно юзеру
+     промышленного чатбота". Тот же reveal-паттерн, что у tok-slide
+     (.cope-reveal/.visible), но здесь всего один шаг (0 → 1), а не
+     накопительный счётчик — поэтому JS-стороне достаточно простого
+     булевого стейта (см. makeCopeStepper). */
+  #cope-slide { justify-content: center; }
+  #cope-slide .split-row {
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4vw;
+    max-width: min(1300px, 94vw);
+    width: 100%;
+  }
+  #cope-slide .cope-left { flex: none; width: min(520px, 50%); min-width: 0; text-align: left; }
+  #cope-slide .cope-right { flex: none; width: min(420px, 42%); min-width: 0; text-align: left; }
+  #cope-slide .body li { font-size: 0.92em; }
+  #cope-slide .cope-right .mcp-def { margin: 0 0 0.9rem; padding: 0.85rem 1.2rem 0.85rem 1.4rem; }
+  #cope-slide .cope-right .mcp-def-text { font-size: 0.88em; line-height: 1.45; }
+  #cope-slide .cope-right-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #76839c;
+    margin: 0 0 0.7rem;
+  }
+  #cope-slide .cope-reveal {
+    opacity: 0;
+    transform: translateY(6px);
+    visibility: hidden;
+    transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0.4s;
+  }
+  #cope-slide .cope-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
   .h1-sub {
     font-size: 0.5em;
     font-weight: 400;
@@ -738,16 +779,38 @@
     </div>
   </section>
 
-  <section class="slide" data-index="7">
+  <section class="slide slide-wide" data-index="7" id="cope-slide">
     <p class="eyebrow">Решения</p>
     <h1>Как бороться?</h1>
-    <div class="body">
-      <ul>
-        <li>Дообучение</li>
-        <li>Дополнительные инструменты</li>
-        <li>Мульти-сэмплирование</li>
-        <li>Грамотный промптинг</li>
-      </ul>
+    <div class="split-row">
+      <div class="cope-left body">
+        <ul>
+          <li>Дообучение (fine-tuning)</li>
+          <li>LoRA / PEFT</li>
+          <li>RAG — поиск по базе знаний</li>
+          <li>Мульти-сэмплирование / self-consistency</li>
+          <li>Chain-of-Thought — явное рассуждение перед ответом</li>
+          <li>Function calling с проверяемым результатом (калькулятор, код, SQL)</li>
+          <li>Guardrails / structured output по схеме</li>
+          <li>Ансамбль моделей / LLM-as-judge</li>
+          <li>RLHF-дообучение на честность</li>
+          <li>Понижение температуры / top-p для фактических задач</li>
+          <li>Citation grounding — требование ссылаться на источник</li>
+          <li>Оценка уверенности модели (uncertainty estimation)</li>
+        </ul>
+      </div>
+      <div class="cope-right">
+        <p class="cope-right-title cope-reveal" data-cope-step="1">А что может обычный пользователь?</p>
+        <div class="mcp-def cope-reveal" data-cope-step="1">
+          <p class="mcp-def-text">Дополнительные инструменты — MCP, Skills, AGENTS.md</p>
+        </div>
+        <div class="mcp-def cope-reveal" data-cope-step="1">
+          <p class="mcp-def-text">Грамотный промптинг</p>
+        </div>
+        <div class="mcp-def cope-reveal" data-cope-step="1">
+          <p class="mcp-def-text">Выбор модели и уровня effort под задачу</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1197,6 +1260,26 @@ function makeTokStepper() {
   };
 }
 
+// cope-slide: единственный reveal-шаг (0 → 1), в отличие от накопительного
+// tokStep у tok-slide — здесь нечего накапливать, весь правый блок
+// появляется и исчезает разом, поэтому стейт — просто boolean.
+const copeRevealEls = Array.from(document.querySelectorAll('#cope-slide .cope-reveal'));
+let copeShown = false;
+
+function applyCopeStep() {
+  copeRevealEls.forEach(el => el.classList.toggle('visible', copeShown));
+}
+
+function makeCopeStepper() {
+  return {
+    atStart: () => !copeShown,
+    atEnd: () => copeShown,
+    next: () => { if (!copeShown) { copeShown = true; applyCopeStep(); } },
+    prev: () => { if (copeShown) { copeShown = false; applyCopeStep(); } },
+    reset: () => { copeShown = false; applyCopeStep(); }
+  };
+}
+
 function makeAvsStepper() {
   const inner = document.getElementById('avs-iframe').contentWindow.agentsVsSkillsDiagram;
   return {
@@ -1215,6 +1298,7 @@ const SLIDE_STEPPERS = {
   'shannon-slide': makeShannonStepper,
   'llm-slide': makeLlmStepper,
   'tok-slide': makeTokStepper,
+  'cope-slide': makeCopeStepper,
   'mcp-slide': makeMcpStepper,
   'avs-slide': makeAvsStepper,
   'cva-slide': makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram')
