@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Промпт-инжиниринг: из чего состоит хороший промпт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #0d1420;
+    color: #e4e9f2;
+    margin: 0;
+    padding: 1.4rem 2rem;
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  body.embed { background: transparent; padding: 0.6rem 0.9rem; }
+
+  .page { max-width: 1180px; width: 100%; height: 100%; display: flex; flex-direction: column; min-height: 0; }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #9db0cc;
+    text-decoration: none;
+    margin-bottom: 0.6rem;
+    flex: none;
+  }
+  .back-link:hover { color: #8fb4f7; }
+  body.embed .back-link { display: none; }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 21px;
+    font-weight: 600;
+    margin: 0 0 0.55rem;
+    color: #eef2f9;
+    letter-spacing: -0.01em;
+    flex: none;
+  }
+  body.embed h1 { font-size: 17px; margin-bottom: 0.45rem; }
+
+  /* ---- Тезис ---- */
+  .thesis {
+    position: relative;
+    padding: 0.65rem 1rem 0.65rem 1.2rem;
+    margin: 0 0 0.75rem;
+    font-size: clamp(13px, 1.25vw, 15.5px);
+    line-height: 1.45;
+    color: #eef2f9;
+    background: linear-gradient(135deg, rgba(91,141,239,0.14), rgba(91,141,239,0.02));
+    border: 0.5px solid rgba(146,180,230,0.35);
+    border-radius: 12px;
+    flex: none;
+  }
+  .thesis::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0.5rem; bottom: 0.5rem;
+    width: 3px;
+    border-radius: 2px;
+    background: #5b8def;
+  }
+  .thesis b { color: #8fb4f7; font-weight: 600; }
+  .thesis .thesis-src {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 11.5px;
+    color: #76839c;
+  }
+  .thesis .thesis-src a { color: #76839c; }
+
+  /* ---- Layout: чекбоксы слева, textarea справа ---- */
+  .board {
+    display: flex;
+    gap: 1.6rem;
+    flex: 1;
+    min-height: 0;
+  }
+  .checks {
+    flex: none;
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  body.embed .checks { width: 300px; }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--c-border, rgba(146,180,230,0.22));
+    background: var(--c-bg, rgba(255,255,255,0.02));
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+  .check-item:hover { transform: translateX(2px); }
+  .check-item.on {
+    background: var(--c-bg-on, rgba(255,255,255,0.05));
+    border-color: var(--c-border-on, rgba(146,180,230,0.5));
+  }
+
+  .check-box {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 6px;
+    border: 2px solid var(--c, #5b8def);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+  }
+  .check-item.on .check-box { background: var(--c, #5b8def); }
+  .check-box svg {
+    width: 13px; height: 13px;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .check-item.on .check-box svg { opacity: 1; transform: scale(1); }
+
+  .check-text { flex: 1; min-width: 0; }
+  .check-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--c, #8fb4f7);
+    line-height: 1.3;
+  }
+  .check-desc {
+    font-size: 12px;
+    color: #9aa8c2;
+    line-height: 1.4;
+    margin-top: 0.15rem;
+  }
+
+  /* ---- Правая колонка: textarea ---- */
+  .prompt-pane {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .prompt-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #76839c;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .prompt-label .dot-bad {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #e0607a;
+    display: inline-block;
+    transition: background 0.3s ease;
+  }
+  .prompt-label .dot-bad.good { background: #46c98a; }
+  .prompt-label .status-text { transition: color 0.3s ease; }
+
+  .prompt-box {
+    flex: 1;
+    min-height: 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    background: #0a0f1a;
+    border: 1.5px solid rgba(146,180,230,0.25);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    color: #d7e0f0;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+    transition: border-color 0.3s ease;
+  }
+  .prompt-box.has-edits { border-color: rgba(146,180,230,0.45); }
+
+  .ins {
+    border-radius: 5px;
+    padding: 0.05em 0.3em;
+    margin: 0 0.05em;
+    display: inline;
+    animation: pop 0.35s ease;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(-2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hint {
+    margin-top: 0.5rem;
+    font-size: 11.5px;
+    color: #5f6d87;
+    flex: none;
+  }
+
+  /* scrollbar */
+  .checks::-webkit-scrollbar, .prompt-box::-webkit-scrollbar { width: 6px; }
+  .checks::-webkit-scrollbar-thumb, .prompt-box::-webkit-scrollbar-thumb {
+    background: rgba(146,180,230,0.25); border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back-link" href="../">← Все демо</a>
+  <h1>Промпт-инжиниринг: собираем хороший промпт по шагам</h1>
+
+  <div class="thesis">
+    Точной «формулы в процентах» не существует, но зависимость подтверждена:
+    по данным <b>Anthropic Economic Index</b> (январь 2026), <b>«изощрённость» промпта пользователя
+    почти идеально коррелирует с успешностью результата</b> — то есть то, как сформулирована задача,
+    часто значит больше, чем выбор самой модели.
+    <span class="thesis-src">Источник: Anthropic Economic Index — Economic Primitives, январь 2026</span>
+  </div>
+
+  <div class="board">
+    <div class="checks" id="checks"></div>
+    <div class="prompt-pane">
+      <div class="prompt-label">
+        <span class="dot-bad" id="statusDot"></span>
+        <span class="status-text" id="statusText">Плохой промпт</span>
+      </div>
+      <div class="prompt-box" id="promptBox"></div>
+      <div class="hint">Отмечайте пункты слева — промпт будет дополняться соответствующей правкой того же цвета.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Каждый пункт: id, цвет, заголовок, описание, и фрагмент, который
+// встраивается в промпт при включении (с указанием, куда вставлять).
+const STEPS = [
+  {
+    id: 'decompose',
+    color: '#5b8def',
+    title: 'Декомпозиция задачи',
+    desc: 'Разбить одну большую просьбу на понятные шаги',
+    anchor: 'task',
+    insert: 'Сделай это в три шага: 1) разбери структуру текущих данных, 2) подготовь миграцию, 3) проверь на тестовом контуре.'
+  },
+  {
+    id: 'context',
+    color: '#46c98a',
+    title: 'Контекст задачи',
+    desc: 'Явно задать, что это за проект и для чего нужен результат',
+    anchor: 'context',
+    insert: 'Контекст: проект на Java/WildFly с PostgreSQL, продовая база, downtime недопустим.'
+  },
+  {
+    id: 'examples',
+    color: '#f2b84b',
+    title: 'Примеры, если применимо',
+    desc: 'Показать на одном примере, как должно выглядеть',
+    anchor: 'examples',
+    insert: 'Пример ожидаемого формата: ALTER TABLE orders ADD COLUMN region_id INT; -- аналогично для остальных таблиц.'
+  },
+  {
+    id: 'behavior-role',
+    color: '#d85a86',
+    title: 'Поведение и роль',
+    desc: '«Не выдумывай», «задавай уточняющие вопросы», роль исполнителя',
+    anchor: 'behavior',
+    insert: 'Я backend-разработчик на банковской платформе. Не выдумывай детали, которых нет в коде — если неясно, задай вопрос. Пиши кратко, без лишних рассуждений.'
+  },
+  {
+    id: 'markers',
+    color: '#8f6fe0',
+    title: 'Маркеры и теги',
+    desc: 'Списки, теги, структура текста — модели хорошо на них натренированы',
+    anchor: 'markers',
+    insert: null // применяется к уже вставленному тексту (форматирование), см. applyMarkers
+  },
+  {
+    id: 'iterate',
+    color: '#3fb6c9',
+    title: 'Итеративность',
+    desc: 'Просить пересказать суть и уточнять — идеального промпта с первого раза не бывает',
+    anchor: 'iterate',
+    insert: 'Перед началом вкратце перескажи своими словами, что ты собираешься делать, и уточни, если что-то неясно.'
+  }
+];
+
+const BAD_PROMPT = "Почини миграцию базы данных, добавь новое поле везде где нужно.";
+
+const checksEl = document.getElementById('checks');
+const promptBox = document.getElementById('promptBox');
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+
+const state = {};
+STEPS.forEach(s => state[s.id] = false);
+
+function renderChecks() {
+  checksEl.innerHTML = '';
+  STEPS.forEach(step => {
+    const item = document.createElement('div');
+    item.className = 'check-item';
+    item.style.setProperty('--c', step.color);
+    item.style.setProperty('--c-bg-on', hexToRgba(step.color, 0.10));
+    item.style.setProperty('--c-border-on', hexToRgba(step.color, 0.55));
+    item.dataset.id = step.id;
+    item.innerHTML = `
+      <span class="check-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5 9.5 18 20 6" stroke="#0d1420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="check-text">
+        <div class="check-title">${step.title}</div>
+        <div class="check-desc">${step.desc}</div>
+      </span>
+    `;
+    item.addEventListener('click', () => toggle(step.id));
+    checksEl.appendChild(item);
+  });
+}
+
+function hexToRgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function toggle(id) {
+  state[id] = !state[id];
+  renderState();
+}
+
+function renderState() {
+  // Чекбоксы
+  document.querySelectorAll('.check-item').forEach(el => {
+    el.classList.toggle('on', !!state[el.dataset.id]);
+  });
+
+  // Промпт
+  let html = escapeHtml(BAD_PROMPT);
+  const activeNonMarker = STEPS.filter(s => s.id !== 'markers' && state[s.id]);
+
+  activeNonMarker.forEach(step => {
+    html += ` <span class="ins" style="background:${hexToRgba(step.color, 0.18)};color:${step.color};border:1px solid ${hexToRgba(step.color, 0.4)}">${escapeHtml(step.insert)}</span>`;
+  });
+
+  if (state['markers'] && activeNonMarker.length > 0) {
+    // "Маркеры и теги": оборачиваем уже добавленные вставки в псевдо-список с тегами
+    html = applyMarkers(activeNonMarker);
+  } else if (state['markers']) {
+    html += `<br><span class="ins" style="background:${hexToRgba('#8f6fe0',0.18)};color:#8f6fe0;border:1px solid ${hexToRgba('#8f6fe0',0.4)}">&lt;task&gt; ... &lt;/task&gt;</span>`;
+  }
+
+  const anyActive = STEPS.some(s => state[s.id]);
+  promptBox.innerHTML = html;
+  promptBox.classList.toggle('has-edits', anyActive);
+  statusDot.classList.toggle('good', anyActive);
+  statusText.textContent = anyActive ? 'Промпт становится лучше' : 'Плохой промпт';
+  statusText.style.color = anyActive ? '#46c98a' : '#e0607a';
+}
+
+function applyMarkers(activeNonMarker) {
+  const markerColor = '#8f6fe0';
+  let out = `<span class="ins" style="background:${hexToRgba(markerColor,0.18)};color:${markerColor};border:1px solid ${hexToRgba(markerColor,0.4)}">&lt;task&gt;</span><br>`;
+  out += escapeHtml(BAD_PROMPT) + '<br>';
+  activeNonMarker.forEach(step => {
+    out += `<span class="ins" style="background:${hexToRgba(step.color,0.18)};color:${step.color};border:1px solid ${hexToRgba(step.color,0.4)}">• ${escapeHtml(step.insert)}</span><br>`;
+  });
+  out += `<span class="ins" style="background:${hexToRgba(markerColor,0.18)};color:${markerColor};border:1px solid ${hexToRgba(markerColor,0.4)}">&lt;/task&gt;</span>`;
+  return out;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+renderChecks();
+renderState();
+
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.body.classList.add('embed');
+}
+</script>
+</body>
+</html>

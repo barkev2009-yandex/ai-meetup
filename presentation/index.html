@@ -152,6 +152,7 @@
   #cva-slide.expanded .split-right,
   #additive-editor-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
   .avs-frame { height: min(560px, 74vh); }
+  .pe-frame { height: min(700px, 80vh); width: min(1180px, 96vw); }
   #additive-editor-slide .split-right iframe { height: min(640px, 76vh); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal).
@@ -940,18 +941,11 @@
     </div>
   </section>
 
-  <section class="slide" data-index="11">
-    <p class="eyebrow">Практика</p>
-    <h1>Промпт-инжиниринг</h1>
-    <div class="body">
-      <ul>
-        <li>Декомпозиция задачи</li>
-        <li>Артефакты разного рода для более стабильной работы модели</li>
-        <li>Структура промпта: контекст, описание фич, примеры, поведение, роли</li>
-        <li>Для сложных задач — просить модель пересказать суть своими словами</li>
-        <li>Маркеры, теги, структурирование текста</li>
-        <li>Итеративность</li>
-      </ul>
+  <section class="slide slide-wide pe-slide" data-index="11" id="pe-slide">
+    <p class="eyebrow" style="text-align:center">Практика</p>
+    <h1 style="text-align:center;margin:0 auto 1rem">Промпт-инжиниринг</h1>
+    <div class="embed-frame pe-frame">
+      <iframe id="pe-iframe" src="../prompt-engineering/?embed=1" title="Промпт-инжиниринг: собираем хороший промпт по шагам"></iframe>
     </div>
   </section>
 
