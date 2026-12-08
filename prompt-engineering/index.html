@@ -207,7 +207,15 @@
     border-radius: 6px;
     padding: 0.3em 0.55em;
     margin: 0.2em 0;
+  }
+  .ins.entering {
     animation: pop 0.3s ease;
+  }
+  .ins .ins-step {
+    display: block;
+  }
+  .ins .ins-step + .ins-step {
+    margin-top: 0.15em;
   }
   @keyframes pop {
     from { opacity: 0; transform: translateY(-2px); }
@@ -235,8 +243,8 @@
   <a class="back-link" href="../">← Все демо</a>
 
   <div class="thesis">
-    <div class="thesis-quote">Детализация промпта <span class="num">повышает точность</span> ответа модели — особенно на процедурных задачах и у моделей меньшего размера.</div>
-    <div class="thesis-src">DETAIL: Measuring Prompt Specificity,<br><a href="https://arxiv.org/abs/2512.02246" target="_blank" rel="noopener">arXiv, дек. 2025 ↗</a></div>
+    <div class="thesis-quote">«Чем <span class="num">точнее</span> вы объясните, что хотите, тем <span class="num">лучше</span> результат».</div>
+    <div class="thesis-src">Anthropic, Prompt Engineering,<br><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/be-clear-and-direct" target="_blank" rel="noopener">docs.claude.com ↗</a></div>
   </div>
 
   <div class="board">
@@ -247,7 +255,7 @@
         <span class="status-text" id="statusText">Плохой промпт</span>
       </div>
       <div class="prompt-box" id="promptBox"></div>
-      <div class="hint">Отмечайте пункты слева — промпт будет собираться из частей того же цвета.</div>
+      <div class="hint">Отмечайте пункты слева — справа соберётся промпт.</div>
     </div>
   </div>
 </div>
@@ -286,7 +294,10 @@ const STEPS = [
     desc: 'Разбить просьбу на понятные шаги, каждый — с новой строки',
     slot: 'task',
     lines: [
-      'Сделай это по шагам: 1) разбери структуру текущих данных, 2) подготовь миграцию нового поля, 3) проверь её на тестовом контуре.'
+      'Сделай это по шагам:',
+      '1) разбери структуру текущих данных,',
+      '2) подготовь миграцию нового поля,',
+      '3) проверь её на тестовом контуре.'
     ]
   },
   {
@@ -295,7 +306,11 @@ const STEPS = [
     title: 'Пример',
     desc: 'Отдельным блоком после описания задачи',
     slot: 'example',
-    lines: ['Пример формата: ALTER TABLE orders ADD COLUMN region_id INT; — аналогично для остальных таблиц.']
+    lines: [
+      'Пример формата:',
+      'ALTER TABLE orders ADD COLUMN region_id INT;',
+      '— аналогично для остальных таблиц.'
+    ]
   },
   {
     id: 'behavior',
@@ -359,11 +374,28 @@ function toggle(id) {
   renderState();
 }
 
-function blockHtml(step) {
+function buildBlockEl(step) {
   const bg = hexToRgba(step.color, 0.16);
   const border = hexToRgba(step.color, 0.4);
-  return `<span class="ins" style="background:${bg};color:${step.color};border:1px solid ${border}">${escapeHtml(step.lines[0])}</span>`;
+  const el = document.createElement('div');
+  el.className = 'ins entering';
+  el.dataset.blockId = step.id;
+  el.style.background = bg;
+  el.style.color = step.color;
+  el.style.border = `1px solid ${border}`;
+  el.innerHTML = step.lines.map(l => `<span class="ins-step">${escapeHtml(l)}</span>`).join('');
+  // снять класс анимации после её завершения, чтобы повторная вставка
+  // в другое место (при переключении соседних пунктов) не дёргалась
+  el.addEventListener('animationend', () => el.classList.remove('entering'), { once: true });
+  return el;
 }
+
+// Порядок слотов в промпте — фиксированный, не зависит от порядка кликов.
+const SLOT_ORDER = ['context', 'role', 'decompose', 'example', 'behavior', 'iterate'];
+
+const baseLineEl = document.createElement('span');
+baseLineEl.className = 'base-line';
+baseLineEl.textContent = BAD_PROMPT;
 
 function renderState() {
   document.querySelectorAll('.check-item').forEach(el => {
@@ -371,25 +403,41 @@ function renderState() {
   });
 
   const by = id => STEPS.find(s => s.id === id);
-  let html = '';
 
-  // 1. Контекст
-  if (state['context']) html += blockHtml(by('context'));
-  // 2. О себе (не "роль ИИ" — она не влияет на результат)
-  if (state['role']) html += blockHtml(by('role'));
-  // 3. Исходная задача (всегда видна)
-  html += `<span class="base-line">${escapeHtml(BAD_PROMPT)}</span>`;
-  // 3a. Декомпозиция — уже содержит нумерацию внутри текста
-  if (state['decompose']) html += blockHtml(by('decompose'));
-  // 4. Пример — отдельным блоком
-  if (state['example']) html += blockHtml(by('example'));
-  // 5. Поведение — перед самым концом
-  if (state['behavior']) html += blockHtml(by('behavior'));
-  // 6. Итеративность — последняя инструкция перед стартом ответа
-  if (state['iterate']) html += blockHtml(by('iterate'));
+  // Собираем целевой список id в нужном порядке: сначала всё до задачи,
+  // потом сама задача (всегда), потом всё после.
+  const before = ['context', 'role'];
+  const after = ['decompose', 'example', 'behavior', 'iterate'];
+  const target = [
+    ...before.filter(id => state[id]),
+    '__base__',
+    ...after.filter(id => state[id])
+  ];
+
+  const current = Array.from(promptBox.children).map(el => el.dataset.blockId || '__base__');
+
+  // Если порядок разошёлся — выравниваем точечно, не трогая узлы, которые
+  // уже стоят на правильном месте (поэтому не мигают при соседних кликах).
+  if (current.join('|') !== target.join('|')) {
+    // Удаляем узлы, которых не должно быть.
+    Array.from(promptBox.children).forEach(el => {
+      const id = el.dataset.blockId || '__base__';
+      if (!target.includes(id)) el.remove();
+    });
+    // Вставляем недостающие узлы на нужную позицию.
+    target.forEach((id, idx) => {
+      const existing = id === '__base__'
+        ? baseLineEl
+        : promptBox.querySelector(`[data-block-id="${id}"]`);
+      const nodeAtIdx = promptBox.children[idx];
+      const node = existing && existing.parentNode === promptBox ? existing : (id === '__base__' ? baseLineEl : buildBlockEl(by(id)));
+      if (nodeAtIdx !== node) {
+        promptBox.insertBefore(node, nodeAtIdx || null);
+      }
+    });
+  }
 
   const anyActive = STEPS.some(s => state[s.id]);
-  promptBox.innerHTML = html;
   promptBox.classList.toggle('has-edits', anyActive);
   statusDot.classList.toggle('good', anyActive);
   statusText.textContent = anyActive ? 'Промпт становится лучше' : 'Плохой промпт';
