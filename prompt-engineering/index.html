@@ -202,33 +202,12 @@
   }
   .prompt-box.has-edits { border-color: rgba(146,180,230,0.45); }
 
-  .prompt-line {
-    display: block;
-    padding: 0.02em 0;
-  }
   .ins {
     display: block;
     border-radius: 6px;
     padding: 0.3em 0.55em;
     margin: 0.2em 0;
     animation: pop 0.3s ease;
-  }
-  .ins.inline {
-    display: inline;
-    padding: 0.05em 0.3em;
-    margin: 0 0.05em;
-  }
-  .ins-list { margin: 0.2em 0; padding-left: 0; list-style: none; }
-  .ins-list li {
-    position: relative;
-    padding: 0.18em 0.5em 0.18em 1.1em;
-    margin: 0.12em 0;
-    border-radius: 6px;
-  }
-  .ins-list li::before {
-    content: "▸";
-    position: absolute;
-    left: 0.35em;
   }
   @keyframes pop {
     from { opacity: 0; transform: translateY(-2px); }
@@ -256,8 +235,8 @@
   <a class="back-link" href="../">← Все демо</a>
 
   <div class="thesis">
-    <div class="thesis-quote">«Как человек формулирует запрос — так Claude и отвечает»: корреляция между сложностью промпта и сложностью ответа составляет <span class="num">r&nbsp;=&nbsp;0,93</span>.</div>
-    <div class="thesis-src">Anthropic Economic Index,<br><a href="https://www.anthropic.com/research/anthropic-economic-index-january-2026-report" target="_blank" rel="noopener">январь 2026 ↗</a></div>
+    <div class="thesis-quote">Детализация промпта <span class="num">повышает точность</span> ответа модели — особенно на процедурных задачах и у моделей меньшего размера.</div>
+    <div class="thesis-src">DETAIL: Measuring Prompt Specificity,<br><a href="https://arxiv.org/abs/2512.02246" target="_blank" rel="noopener">arXiv, дек. 2025 ↗</a></div>
   </div>
 
   <div class="board">
@@ -276,12 +255,12 @@
 <script>
 /*
  * Промпт собирается из позиционных блоков (не из порядка клика):
- *   role     — роль/роли              (перед задачей, после контекста)
- *   context  — контекст задачи        (перед задачей, первым)
- *   task     — сама задача + декомпозиция + итеративность (ядро)
- *   example  — пример                 (после задачи, с новой строки)
- *   behavior — поведение/ограничения  (в самом конце)
- * "Маркеры" — не блок, а трансформация оформления уже собранного промпта.
+ *   context  — контекст задачи        (первым)
+ *   role     — факты о пользователе   (сразу после контекста)
+ *   task     — сама задача + декомпозиция (ядро, с исходным "плохим" текстом)
+ *   example  — пример                 (отдельным блоком после задачи)
+ *   behavior — поведение/ограничения  (ближе к концу)
+ *   iterate  — просьба пересказать и уточнить (самая последняя)
  */
 const STEPS = [
   {
@@ -295,10 +274,10 @@ const STEPS = [
   {
     id: 'role',
     color: '#d85a86',
-    title: 'Роль',
-    desc: 'Кто ты и кто пользователь — сразу после контекста',
+    title: 'О себе',
+    desc: 'Роль ИИ не влияет на результат — а вот кто пользователь, важно',
     slot: 'role',
-    lines: ['Ты выступаешь как senior backend-разработчик. Я — автор миграции, проверяю её перед ревью.']
+    lines: ['Я backend-разработчик, веду миграции в одиночку, обычно работаю без ревью от коллег.']
   },
   {
     id: 'decompose',
@@ -307,19 +286,8 @@ const STEPS = [
     desc: 'Разбить просьбу на понятные шаги, каждый — с новой строки',
     slot: 'task',
     lines: [
-      'Сделай это по шагам:',
-      '1. разбери структуру текущих данных;',
-      '2. подготовь миграцию нового поля;',
-      '3. проверь её на тестовом контуре.'
+      'Сделай это по шагам: 1) разбери структуру текущих данных, 2) подготовь миграцию нового поля, 3) проверь её на тестовом контуре.'
     ]
-  },
-  {
-    id: 'iterate',
-    color: '#3fb6c9',
-    title: 'Итеративность',
-    desc: 'Сразу после декомпозиции: перескажи и уточни перед стартом',
-    slot: 'task',
-    lines: ['Перед стартом вкратце перескажи своими словами план и уточни, если что-то неясно.']
   },
   {
     id: 'example',
@@ -333,9 +301,17 @@ const STEPS = [
     id: 'behavior',
     color: '#8f6fe0',
     title: 'Поведение',
-    desc: '«Не выдумывай», «уточняй» — последним, перед самым ответом',
+    desc: '«Не выдумывай», «пиши кратко» — последним, перед самым ответом',
     slot: 'behavior',
     lines: ['Не выдумывай детали, которых нет в коде. Пиши кратко, без лишних рассуждений.']
+  },
+  {
+    id: 'iterate',
+    color: '#3fb6c9',
+    title: 'Итеративность',
+    desc: 'Самое последнее: перескажи и уточни перед стартом',
+    slot: 'iterate',
+    lines: ['Перед стартом вкратце перескажи своими словами план и уточни, если что-то неясно.']
   }
 ];
 
@@ -383,16 +359,9 @@ function toggle(id) {
   renderState();
 }
 
-function blockHtml(step, asList) {
+function blockHtml(step) {
   const bg = hexToRgba(step.color, 0.16);
   const border = hexToRgba(step.color, 0.4);
-  if (asList && step.lines.length > 1) {
-    const items = step.lines.map(l => `<li style="background:${bg};color:${step.color};border:1px solid ${border}">${escapeHtml(l)}</li>`).join('');
-    return `<ul class="ins-list">${items}</ul>`;
-  }
-  if (step.lines.length > 1) {
-    return step.lines.map(l => `<span class="ins" style="background:${bg};color:${step.color};border:1px solid ${border}">${escapeHtml(l)}</span>`).join('');
-  }
   return `<span class="ins" style="background:${bg};color:${step.color};border:1px solid ${border}">${escapeHtml(step.lines[0])}</span>`;
 }
 
@@ -402,23 +371,22 @@ function renderState() {
   });
 
   const by = id => STEPS.find(s => s.id === id);
-  const useMarkers = false; // зарезервировано — см. ниже, маркеры теперь встроены в саму декомпозицию
   let html = '';
 
   // 1. Контекст
   if (state['context']) html += blockHtml(by('context'));
-  // 2. Роль
+  // 2. О себе (не "роль ИИ" — она не влияет на результат)
   if (state['role']) html += blockHtml(by('role'));
   // 3. Исходная задача (всегда видна)
   html += `<span class="base-line">${escapeHtml(BAD_PROMPT)}</span>`;
-  // 3a. Декомпозиция — как список, если включена
-  if (state['decompose']) html += blockHtml(by('decompose'), true);
-  // 3b. Итеративность
-  if (state['iterate']) html += blockHtml(by('iterate'));
+  // 3a. Декомпозиция — уже содержит нумерацию внутри текста
+  if (state['decompose']) html += blockHtml(by('decompose'));
   // 4. Пример — отдельным блоком
   if (state['example']) html += blockHtml(by('example'));
-  // 5. Поведение — в самом конце
+  // 5. Поведение — перед самым концом
   if (state['behavior']) html += blockHtml(by('behavior'));
+  // 6. Итеративность — последняя инструкция перед стартом ответа
+  if (state['iterate']) html += blockHtml(by('iterate'));
 
   const anyActive = STEPS.some(s => state[s.id]);
   promptBox.innerHTML = html;
