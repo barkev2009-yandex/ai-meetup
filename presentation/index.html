@@ -1109,6 +1109,9 @@ const dotEls = slides.map((_, i) => {
   d.className = 'progress-dot';
   d.setAttribute('role', 'button');
   d.setAttribute('aria-label', `Слайд ${i + 1}`);
+  const h1 = slides[i].querySelector('h1');
+  const slideTitle = h1 ? h1.textContent.trim().replace(/\s+/g, ' ') : `Слайд ${i + 1}`;
+  d.title = slideTitle;
   d.addEventListener('click', () => { resetEmbeddedSteppers(-1); current = i; render(); });
   progressEl.appendChild(d);
   return d;
