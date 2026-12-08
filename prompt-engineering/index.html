@@ -14,13 +14,13 @@
     background: #0d1420;
     color: #e4e9f2;
     margin: 0;
-    padding: 1.4rem 2rem;
+    padding: 1.2rem 2rem;
     display: flex;
     justify-content: center;
     height: 100vh;
     overflow: hidden;
   }
-  body.embed { background: transparent; padding: 0.6rem 0.9rem; }
+  body.embed { background: transparent; padding: 0.5rem 0.8rem; }
 
   .page { max-width: 1180px; width: 100%; height: 100%; display: flex; flex-direction: column; min-height: 0; }
 
@@ -31,77 +31,82 @@
     font-size: 14px;
     color: #9db0cc;
     text-decoration: none;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.5rem;
     flex: none;
   }
   .back-link:hover { color: #8fb4f7; }
   body.embed .back-link { display: none; }
 
-  h1 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 21px;
-    font-weight: 600;
-    margin: 0 0 0.55rem;
-    color: #eef2f9;
-    letter-spacing: -0.01em;
-    flex: none;
-  }
-  body.embed h1 { font-size: 17px; margin-bottom: 0.45rem; }
-
-  /* ---- Тезис ---- */
+  /* ---- Тезис (компактная цитата-плашка) ---- */
   .thesis {
     position: relative;
-    padding: 0.65rem 1rem 0.65rem 1.2rem;
-    margin: 0 0 0.75rem;
-    font-size: clamp(13px, 1.25vw, 15.5px);
-    line-height: 1.45;
-    color: #eef2f9;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.55rem 1rem 0.55rem 1.1rem;
+    margin: 0 0 0.65rem;
+    flex: none;
     background: linear-gradient(135deg, rgba(91,141,239,0.14), rgba(91,141,239,0.02));
     border: 0.5px solid rgba(146,180,230,0.35);
     border-radius: 12px;
-    flex: none;
   }
   .thesis::before {
     content: "";
     position: absolute;
-    left: 0; top: 0.5rem; bottom: 0.5rem;
+    left: 0; top: 0.45rem; bottom: 0.45rem;
     width: 3px;
     border-radius: 2px;
     background: #5b8def;
   }
-  .thesis b { color: #8fb4f7; font-weight: 600; }
-  .thesis .thesis-src {
-    display: block;
-    margin-top: 0.3rem;
-    font-size: 11.5px;
-    color: #76839c;
+  .thesis-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(14px, 1.5vw, 17px);
+    font-weight: 600;
+    line-height: 1.3;
+    color: #eef2f9;
+    flex: 1;
+    min-width: 0;
   }
-  .thesis .thesis-src a { color: #76839c; }
+  .thesis-quote .num { color: #8fb4f7; }
+  .thesis-src {
+    flex: none;
+    font-size: 11px;
+    color: #76839c;
+    text-align: right;
+    line-height: 1.35;
+    max-width: 190px;
+  }
+  .thesis-src a {
+    color: #8fb4f7;
+    text-decoration: none;
+    border-bottom: 1px dotted rgba(143,180,247,0.5);
+  }
+  .thesis-src a:hover { color: #aecaff; }
 
   /* ---- Layout: чекбоксы слева, textarea справа ---- */
   .board {
     display: flex;
-    gap: 1.6rem;
+    gap: 1.4rem;
     flex: 1;
     min-height: 0;
   }
   .checks {
     flex: none;
-    width: 340px;
+    width: 320px;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.4rem;
     overflow-y: auto;
     padding-right: 4px;
   }
-  body.embed .checks { width: 300px; }
+  body.embed .checks { width: 280px; }
 
   .check-item {
     display: flex;
     align-items: flex-start;
-    gap: 0.6rem;
-    padding: 0.55rem 0.7rem;
-    border-radius: 10px;
+    gap: 0.55rem;
+    padding: 0.42rem 0.65rem;
+    border-radius: 9px;
     border: 1px solid var(--c-border, rgba(146,180,230,0.22));
     background: var(--c-bg, rgba(255,255,255,0.02));
     cursor: pointer;
@@ -116,10 +121,10 @@
 
   .check-box {
     flex: none;
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     margin-top: 1px;
-    border-radius: 6px;
+    border-radius: 5px;
     border: 2px solid var(--c, #5b8def);
     display: flex;
     align-items: center;
@@ -128,7 +133,7 @@
   }
   .check-item.on .check-box { background: var(--c, #5b8def); }
   .check-box svg {
-    width: 13px; height: 13px;
+    width: 12px; height: 12px;
     opacity: 0;
     transform: scale(0.6);
     transition: opacity 0.15s ease, transform 0.15s ease;
@@ -138,15 +143,15 @@
   .check-text { flex: 1; min-width: 0; }
   .check-title {
     font-weight: 600;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--c, #8fb4f7);
-    line-height: 1.3;
+    line-height: 1.25;
   }
   .check-desc {
-    font-size: 12px;
+    font-size: 11px;
     color: #9aa8c2;
-    line-height: 1.4;
-    margin-top: 0.15rem;
+    line-height: 1.3;
+    margin-top: 0.1rem;
   }
 
   /* ---- Правая колонка: textarea ---- */
@@ -158,15 +163,16 @@
   }
   .prompt-label {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #76839c;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.35rem;
     display: flex;
     align-items: center;
     gap: 0.4rem;
+    flex: none;
   }
   .prompt-label .dot-bad {
     width: 7px; height: 7px; border-radius: 50%;
@@ -181,12 +187,12 @@
     flex: 1;
     min-height: 0;
     font-family: 'Space Mono', monospace;
-    font-size: 13px;
-    line-height: 1.65;
+    font-size: 12.5px;
+    line-height: 1.6;
     background: #0a0f1a;
     border: 1.5px solid rgba(146,180,230,0.25);
     border-radius: 14px;
-    padding: 1rem 1.1rem;
+    padding: 0.85rem 1rem;
     color: #d7e0f0;
     overflow-y: auto;
     white-space: pre-wrap;
@@ -196,21 +202,44 @@
   }
   .prompt-box.has-edits { border-color: rgba(146,180,230,0.45); }
 
+  .prompt-line {
+    display: block;
+    padding: 0.02em 0;
+  }
   .ins {
-    border-radius: 5px;
+    display: block;
+    border-radius: 6px;
+    padding: 0.3em 0.55em;
+    margin: 0.2em 0;
+    animation: pop 0.3s ease;
+  }
+  .ins.inline {
+    display: inline;
     padding: 0.05em 0.3em;
     margin: 0 0.05em;
-    display: inline;
-    animation: pop 0.35s ease;
+  }
+  .ins-list { margin: 0.2em 0; padding-left: 0; list-style: none; }
+  .ins-list li {
+    position: relative;
+    padding: 0.18em 0.5em 0.18em 1.1em;
+    margin: 0.12em 0;
+    border-radius: 6px;
+  }
+  .ins-list li::before {
+    content: "▸";
+    position: absolute;
+    left: 0.35em;
   }
   @keyframes pop {
     from { opacity: 0; transform: translateY(-2px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
+  .base-line { display: block; color: #d7e0f0; }
+
   .hint {
-    margin-top: 0.5rem;
-    font-size: 11.5px;
+    margin-top: 0.4rem;
+    font-size: 11px;
     color: #5f6d87;
     flex: none;
   }
@@ -225,14 +254,10 @@
 <body>
 <div class="page">
   <a class="back-link" href="../">← Все демо</a>
-  <h1>Промпт-инжиниринг: собираем хороший промпт по шагам</h1>
 
   <div class="thesis">
-    Точной «формулы в процентах» не существует, но зависимость подтверждена:
-    по данным <b>Anthropic Economic Index</b> (январь 2026), <b>«изощрённость» промпта пользователя
-    почти идеально коррелирует с успешностью результата</b> — то есть то, как сформулирована задача,
-    часто значит больше, чем выбор самой модели.
-    <span class="thesis-src">Источник: Anthropic Economic Index — Economic Primitives, январь 2026</span>
+    <div class="thesis-quote">«Как человек формулирует запрос — так Claude и отвечает»: корреляция между сложностью промпта и сложностью ответа составляет <span class="num">r&nbsp;=&nbsp;0,93</span>.</div>
+    <div class="thesis-src">Anthropic Economic Index,<br><a href="https://www.anthropic.com/research/anthropic-economic-index-january-2026-report" target="_blank" rel="noopener">январь 2026 ↗</a></div>
   </div>
 
   <div class="board">
@@ -243,62 +268,74 @@
         <span class="status-text" id="statusText">Плохой промпт</span>
       </div>
       <div class="prompt-box" id="promptBox"></div>
-      <div class="hint">Отмечайте пункты слева — промпт будет дополняться соответствующей правкой того же цвета.</div>
+      <div class="hint">Отмечайте пункты слева — промпт будет собираться из частей того же цвета.</div>
     </div>
   </div>
 </div>
 
 <script>
-// Каждый пункт: id, цвет, заголовок, описание, и фрагмент, который
-// встраивается в промпт при включении (с указанием, куда вставлять).
+/*
+ * Промпт собирается из позиционных блоков (не из порядка клика):
+ *   role     — роль/роли              (перед задачей, после контекста)
+ *   context  — контекст задачи        (перед задачей, первым)
+ *   task     — сама задача + декомпозиция + итеративность (ядро)
+ *   example  — пример                 (после задачи, с новой строки)
+ *   behavior — поведение/ограничения  (в самом конце)
+ * "Маркеры" — не блок, а трансформация оформления уже собранного промпта.
+ */
 const STEPS = [
-  {
-    id: 'decompose',
-    color: '#5b8def',
-    title: 'Декомпозиция задачи',
-    desc: 'Разбить одну большую просьбу на понятные шаги',
-    anchor: 'task',
-    insert: 'Сделай это в три шага: 1) разбери структуру текущих данных, 2) подготовь миграцию, 3) проверь на тестовом контуре.'
-  },
   {
     id: 'context',
     color: '#46c98a',
     title: 'Контекст задачи',
-    desc: 'Явно задать, что это за проект и для чего нужен результат',
-    anchor: 'context',
-    insert: 'Контекст: проект на Java/WildFly с PostgreSQL, продовая база, downtime недопустим.'
+    desc: 'Что за проект и для чего нужен результат — в начале',
+    slot: 'context',
+    lines: ['Контекст: продовая банковская платформа на Java/WildFly + PostgreSQL. Downtime недопустим.']
   },
   {
-    id: 'examples',
-    color: '#f2b84b',
-    title: 'Примеры, если применимо',
-    desc: 'Показать на одном примере, как должно выглядеть',
-    anchor: 'examples',
-    insert: 'Пример ожидаемого формата: ALTER TABLE orders ADD COLUMN region_id INT; -- аналогично для остальных таблиц.'
-  },
-  {
-    id: 'behavior-role',
+    id: 'role',
     color: '#d85a86',
-    title: 'Поведение и роль',
-    desc: '«Не выдумывай», «задавай уточняющие вопросы», роль исполнителя',
-    anchor: 'behavior',
-    insert: 'Я backend-разработчик на банковской платформе. Не выдумывай детали, которых нет в коде — если неясно, задай вопрос. Пиши кратко, без лишних рассуждений.'
+    title: 'Роль',
+    desc: 'Кто ты и кто пользователь — сразу после контекста',
+    slot: 'role',
+    lines: ['Ты выступаешь как senior backend-разработчик. Я — автор миграции, проверяю её перед ревью.']
   },
   {
-    id: 'markers',
-    color: '#8f6fe0',
-    title: 'Маркеры и теги',
-    desc: 'Списки, теги, структура текста — модели хорошо на них натренированы',
-    anchor: 'markers',
-    insert: null // применяется к уже вставленному тексту (форматирование), см. applyMarkers
+    id: 'decompose',
+    color: '#5b8def',
+    title: 'Декомпозиция задачи',
+    desc: 'Разбить просьбу на понятные шаги, каждый — с новой строки',
+    slot: 'task',
+    lines: [
+      'Сделай это по шагам:',
+      '1. разбери структуру текущих данных;',
+      '2. подготовь миграцию нового поля;',
+      '3. проверь её на тестовом контуре.'
+    ]
   },
   {
     id: 'iterate',
     color: '#3fb6c9',
     title: 'Итеративность',
-    desc: 'Просить пересказать суть и уточнять — идеального промпта с первого раза не бывает',
-    anchor: 'iterate',
-    insert: 'Перед началом вкратце перескажи своими словами, что ты собираешься делать, и уточни, если что-то неясно.'
+    desc: 'Сразу после декомпозиции: перескажи и уточни перед стартом',
+    slot: 'task',
+    lines: ['Перед стартом вкратце перескажи своими словами план и уточни, если что-то неясно.']
+  },
+  {
+    id: 'example',
+    color: '#f2b84b',
+    title: 'Пример',
+    desc: 'Отдельным блоком после описания задачи',
+    slot: 'example',
+    lines: ['Пример формата: ALTER TABLE orders ADD COLUMN region_id INT; — аналогично для остальных таблиц.']
+  },
+  {
+    id: 'behavior',
+    color: '#8f6fe0',
+    title: 'Поведение',
+    desc: '«Не выдумывай», «уточняй» — последним, перед самым ответом',
+    slot: 'behavior',
+    lines: ['Не выдумывай детали, которых нет в коде. Пиши кратко, без лишних рассуждений.']
   }
 ];
 
@@ -346,26 +383,42 @@ function toggle(id) {
   renderState();
 }
 
+function blockHtml(step, asList) {
+  const bg = hexToRgba(step.color, 0.16);
+  const border = hexToRgba(step.color, 0.4);
+  if (asList && step.lines.length > 1) {
+    const items = step.lines.map(l => `<li style="background:${bg};color:${step.color};border:1px solid ${border}">${escapeHtml(l)}</li>`).join('');
+    return `<ul class="ins-list">${items}</ul>`;
+  }
+  if (step.lines.length > 1) {
+    return step.lines.map(l => `<span class="ins" style="background:${bg};color:${step.color};border:1px solid ${border}">${escapeHtml(l)}</span>`).join('');
+  }
+  return `<span class="ins" style="background:${bg};color:${step.color};border:1px solid ${border}">${escapeHtml(step.lines[0])}</span>`;
+}
+
 function renderState() {
-  // Чекбоксы
   document.querySelectorAll('.check-item').forEach(el => {
     el.classList.toggle('on', !!state[el.dataset.id]);
   });
 
-  // Промпт
-  let html = escapeHtml(BAD_PROMPT);
-  const activeNonMarker = STEPS.filter(s => s.id !== 'markers' && state[s.id]);
+  const by = id => STEPS.find(s => s.id === id);
+  const useMarkers = false; // зарезервировано — см. ниже, маркеры теперь встроены в саму декомпозицию
+  let html = '';
 
-  activeNonMarker.forEach(step => {
-    html += ` <span class="ins" style="background:${hexToRgba(step.color, 0.18)};color:${step.color};border:1px solid ${hexToRgba(step.color, 0.4)}">${escapeHtml(step.insert)}</span>`;
-  });
-
-  if (state['markers'] && activeNonMarker.length > 0) {
-    // "Маркеры и теги": оборачиваем уже добавленные вставки в псевдо-список с тегами
-    html = applyMarkers(activeNonMarker);
-  } else if (state['markers']) {
-    html += `<br><span class="ins" style="background:${hexToRgba('#8f6fe0',0.18)};color:#8f6fe0;border:1px solid ${hexToRgba('#8f6fe0',0.4)}">&lt;task&gt; ... &lt;/task&gt;</span>`;
-  }
+  // 1. Контекст
+  if (state['context']) html += blockHtml(by('context'));
+  // 2. Роль
+  if (state['role']) html += blockHtml(by('role'));
+  // 3. Исходная задача (всегда видна)
+  html += `<span class="base-line">${escapeHtml(BAD_PROMPT)}</span>`;
+  // 3a. Декомпозиция — как список, если включена
+  if (state['decompose']) html += blockHtml(by('decompose'), true);
+  // 3b. Итеративность
+  if (state['iterate']) html += blockHtml(by('iterate'));
+  // 4. Пример — отдельным блоком
+  if (state['example']) html += blockHtml(by('example'));
+  // 5. Поведение — в самом конце
+  if (state['behavior']) html += blockHtml(by('behavior'));
 
   const anyActive = STEPS.some(s => state[s.id]);
   promptBox.innerHTML = html;
@@ -373,17 +426,6 @@ function renderState() {
   statusDot.classList.toggle('good', anyActive);
   statusText.textContent = anyActive ? 'Промпт становится лучше' : 'Плохой промпт';
   statusText.style.color = anyActive ? '#46c98a' : '#e0607a';
-}
-
-function applyMarkers(activeNonMarker) {
-  const markerColor = '#8f6fe0';
-  let out = `<span class="ins" style="background:${hexToRgba(markerColor,0.18)};color:${markerColor};border:1px solid ${hexToRgba(markerColor,0.4)}">&lt;task&gt;</span><br>`;
-  out += escapeHtml(BAD_PROMPT) + '<br>';
-  activeNonMarker.forEach(step => {
-    out += `<span class="ins" style="background:${hexToRgba(step.color,0.18)};color:${step.color};border:1px solid ${hexToRgba(step.color,0.4)}">• ${escapeHtml(step.insert)}</span><br>`;
-  });
-  out += `<span class="ins" style="background:${hexToRgba(markerColor,0.18)};color:${markerColor};border:1px solid ${hexToRgba(markerColor,0.4)}">&lt;/task&gt;</span>`;
-  return out;
 }
 
 function escapeHtml(str) {
