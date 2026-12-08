@@ -251,6 +251,53 @@
     border-radius: 4px;
   }
 
+  /* additive-editor-slide: доп. шаг степпера после всех шагов диаграммы —
+     блок с двумя warning-пунктами про "узкие места" подхода (общий
+     SSH-хост и общая Codex-учётка на несколько человек). Один текстовый
+     баббл на оба пункта (не два отдельных .mcp-def), стиль — та же лента
+     .mcp-def, но в коралловой гамме и со своей иконкой-индикатором вместо
+     левой полосы, плюс отдельная warning-иконка перед каждой строкой.
+     Скрыт/показан мгновенно по классу .visible, добавляемому JS-степпером
+     (см. makeAdditiveEditorStepper) — не часть .step-анимации внутри
+     iframe, т.к. живёт в родительском документе, а не в SVG-диаграмме. */
+  .additive-warn {
+    position: relative;
+    padding: 0.95rem 1.3rem 0.95rem 1.6rem;
+    margin: 0 0 1.1rem;
+    background: linear-gradient(135deg, rgba(216,90,48,0.14), rgba(216,90,48,0.03));
+    border-radius: 4px 16px 16px 4px;
+    opacity: 0;
+    transform: translateY(8px);
+    visibility: hidden;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .additive-warn.visible { opacity: 1; transform: translateY(0); visibility: visible; }
+  .additive-warn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #d85a30, #ff9466);
+    border-radius: 4px;
+  }
+  .additive-warn-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: clamp(14px, 1.4vw, 16.5px);
+    line-height: 1.5;
+    color: #f0c9b8;
+  }
+  .additive-warn-item + .additive-warn-item { margin-top: 0.5rem; }
+  .additive-warn-icon {
+    flex: none;
+    width: 1.3em;
+    height: 1.3em;
+    margin-top: 0.08em;
+    color: #ff9466;
+  }
+  .additive-warn-icon svg { display: block; width: 100%; height: 100%; }
+
   /* cope-slide: на заходе (step 0) виден только заголовок h1. По стрелке —
      два шага: шаг 1 показывает блок .cope-left, шаг 2 — блок .cope-right
      (тот же .cope-reveal/data-cope-step/applyCopeStep степпер, что у
@@ -872,6 +919,20 @@
         <div class="mcp-def">
           <p class="mcp-def-text">ИИ-решение для работы с Platform; связка нескольких компонентов, работающих вместе.</p>
         </div>
+        <div class="additive-warn" id="additive-editor-warn">
+          <div class="additive-warn-item">
+            <span class="additive-warn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 2.5 20h19L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.05" fill="currentColor"/></svg>
+            </span>
+            <span>Одна SSH-машина на несколько человек</span>
+          </div>
+          <div class="additive-warn-item">
+            <span class="additive-warn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 2.5 20h19L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.05" fill="currentColor"/></svg>
+            </span>
+            <span>Одна Codex-учётка на несколько человек</span>
+          </div>
+        </div>
       </div>
       <div class="split-right">
         <iframe id="additive-editor-iframe" src="../additive-editor/?embed=1" title="Из чего состоит аддитивный редактор: пошаговая диаграмма"></iframe>
@@ -1129,6 +1190,42 @@ function makeExpandStepper(slideId, iframeId, windowKey) {
   };
 }
 
+// additive-editor-slide: тот же expand-степпер, что у cva-slide, плюс один
+// дополнительный логический шаг в конце — показ warning-блока
+// (.additive-warn) в родительском документе, после того как внутренний
+// iframe-степпер дошёл до своего последнего шага. warningShown живёт на
+// уровне модуля (не внутри фабрики), т.к. getStepper() вызывает фабрику
+// заново при каждом нажатии стрелки — как и у остальных степперов на
+// странице (см. комментарий про shannonPhase выше).
+let additiveWarnShown = false;
+function makeAdditiveEditorStepper(slideId, iframeId, windowKey, warnId) {
+  const slideEl = document.getElementById(slideId);
+  const warnEl = document.getElementById(warnId);
+  const expanded = () => slideEl.classList.contains('expanded');
+  const setWarn = (shown) => {
+    additiveWarnShown = shown;
+    warnEl.classList.toggle('visible', shown);
+  };
+  return function stepperFactory() {
+    const inner = document.getElementById(iframeId).contentWindow[windowKey];
+    return {
+      atStart: () => !expanded(),
+      atEnd: () => expanded() && inner.atEnd() && additiveWarnShown,
+      next: () => {
+        if (!expanded()) { slideEl.classList.add('expanded'); return; }
+        if (!inner.atEnd()) { inner.next(); return; }
+        if (!additiveWarnShown) { setWarn(true); return; }
+      },
+      prev: () => {
+        if (expanded() && additiveWarnShown) { setWarn(false); return; }
+        if (expanded() && inner.atStart()) { slideEl.classList.remove('expanded'); return; }
+        inner.prev();
+      },
+      reset: () => { slideEl.classList.remove('expanded'); setWarn(false); inner.reset(); }
+    };
+  };
+}
+
 const SHANNON_QUOTE = 'Новый метод оценки энтропии опирается на тот факт, что любой носитель языка неявно обладает огромным знанием его статистики… Как правило, для хорошего предсказания не требуется знать более N предшествующих букв текста, причём N довольно невелико… Расширение данного эксперимента даёт информацию о предсказуемости английского языка.';
 const SHANNON_AUTHOR = 'Claude Shannon, «Prediction and Entropy of Printed English», 1951';
 // «Claude» в подписи автора подсвечивается фирменным терракотовым цветом
@@ -1365,7 +1462,7 @@ const SLIDE_STEPPERS = {
   'mcp-slide': makeMcpStepper,
   'avs-slide': makeAvsStepper,
   'cva-slide': makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram'),
-  'additive-editor-slide': makeExpandStepper('additive-editor-slide', 'additive-editor-iframe', 'additiveEditorDiagram')
+  'additive-editor-slide': makeAdditiveEditorStepper('additive-editor-slide', 'additive-editor-iframe', 'additiveEditorDiagram', 'additive-editor-warn')
 };
 
 function getStepper(index) {
