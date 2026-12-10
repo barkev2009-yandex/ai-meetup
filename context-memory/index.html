@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Контекст и «память» модели: состав окна, цена сессии, lost-in-the-middle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #0d1420;
+    color: #e4e9f2;
+    margin: 0;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  body.embed { background: transparent; padding: 1rem 1.5rem; }
+
+  .page { max-width: 1040px; width: 100%; height: 100%; display: flex; flex-direction: column; min-height: 0; }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #9db0cc;
+    text-decoration: none;
+    margin-bottom: 0.75rem;
+  }
+  .back-link:hover { color: #8fb4f7; }
+  body.embed .back-link { display: none; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin: 0 0 0.9rem; color: #eef2f9; letter-spacing: -0.01em; }
+  body.embed h1 { display: none; }
+
+  .main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.1rem; justify-content: center; overflow: hidden; }
+  body.embed .main { gap: 1.3rem; }
+
+  .stat-row { display: flex; gap: 10px; }
+  .stat-card {
+    flex: 1;
+    background: rgba(91,141,239,0.08);
+    border: 0.5px solid rgba(146,180,230,0.25);
+    border-radius: 10px;
+    padding: 0.55rem 0.8rem;
+  }
+  .stat-label { font-size: 11.5px; color: #9db0cc; margin: 0 0 2px; }
+  .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; margin: 0; color: #eef2f9; }
+
+  .section-label { font-size: 12px; color: #9db0cc; margin: 0 0 6px; }
+
+  .ctx-bar {
+    position: relative;
+    height: 34px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.03);
+    border: 0.5px solid rgba(146,180,230,0.25);
+  }
+  .ctx-seg { position: absolute; top: 0; bottom: 0; }
+  .ctx-seg-sys   { left: 0; background: rgba(157,176,204,0.35); }
+  .ctx-seg-hist  { background: #5b8def; opacity: 0.75; }
+  .ctx-seg-tools { background: #e07a4a; opacity: 0.8; }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #9db0cc; margin: 6px 0 0; }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+  .overflow-tag { font-size: 11px; color: #f08787; font-weight: 500; min-height: 14px; margin: 4px 0 0; }
+
+  .btn-row { display: flex; gap: 8px; align-items: center; }
+  .mode-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 7px 13px;
+    border-radius: 9px;
+    border: 0.5px solid rgba(146,180,230,0.3);
+    background: transparent;
+    color: #e4e9f2;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mode-btn:hover { background: rgba(91,141,239,0.12); }
+  .mode-btn.primary { background: #5b8def; color: #0d1420; border-color: #5b8def; font-weight: 500; }
+  .mode-btn.primary:hover { background: #7aa3f3; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; flex: 1; min-height: 0; }
+  .col h2 { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; margin: 0 0 6px; color: #d7e0f0; }
+  .col .hint { font-size: 11.5px; color: #9db0cc; margin: 0 0 6px; }
+
+  .readout { font-size: 13px; color: #d7e0f0; margin-top: 6px; }
+  .readout b { color: #8fb4f7; font-weight: 500; }
+
+  svg text.axis { font-size: 11px; fill: #9db0cc; font-family: 'Inter', sans-serif; }
+
+  @media (max-width: 760px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back-link" href="../">← Все демо</a>
+  <h1>Контекст и «память» модели</h1>
+
+  <div class="main">
+    <div class="stat-row">
+      <div class="stat-card">
+        <p class="stat-label">Сообщений</p>
+        <p class="stat-value" id="msg-count">1</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Суммарно пересчитано токенов</p>
+        <p class="stat-value" id="total-tokens">600</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Заполнение окна</p>
+        <p class="stat-value" id="fill-pct">9%</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="section-label">Состав контекста</p>
+      <div class="ctx-bar">
+        <div class="ctx-seg ctx-seg-sys" id="seg-sys"></div>
+        <div class="ctx-seg ctx-seg-hist" id="seg-hist"></div>
+        <div class="ctx-seg ctx-seg-tools" id="seg-tools"></div>
+      </div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:rgba(157,176,204,0.6)"></span>Системный промпт / AGENTS.md</span>
+        <span><span class="legend-dot" style="background:#5b8def"></span>История диалога</span>
+        <span><span class="legend-dot" style="background:#e07a4a"></span>Файлы / результаты инструментов</span>
+      </div>
+      <p class="overflow-tag" id="overflow-tag"></p>
+    </div>
+
+    <div class="btn-row">
+      <button class="mode-btn primary" id="step">Новое сообщение →</button>
+      <button class="mode-btn" id="reset">Сбросить сессию</button>
+    </div>
+
+    <div class="two-col">
+      <div class="col">
+        <h2>Накопленные затраты на вход</h2>
+        <p class="hint">Серые — цена каждого шага отдельно. Башенка — реальная сумма</p>
+        <svg viewBox="0 0 320 190" role="img" aria-label="Нелинейный рост накопленных затрат на вход по сообщениям сессии">
+          <g id="bars"></g>
+          <line x1="30" y1="150" x2="310" y2="150" stroke="rgba(146,180,230,0.3)" stroke-width="0.5"/>
+        </svg>
+      </div>
+      <div class="col">
+        <h2>Шанс вспомнить факт по позиции</h2>
+        <p class="hint">Кликните сообщение на кривой</p>
+        <svg viewBox="0 0 320 180" role="img" aria-label="U-образная кривая вероятности вспомнить факт, провал в середине истории, усиливающийся с ростом числа сообщений">
+          <text class="axis" x="8" y="44">100%</text>
+          <text class="axis" x="8" y="97">50%</text>
+          <text class="axis" x="8" y="150">0%</text>
+          <line x1="34" y1="40" x2="34" y2="150" stroke="rgba(146,180,230,0.25)" stroke-width="0.5"/>
+          <line x1="30" y1="40" x2="300" y2="40" stroke="rgba(146,180,230,0.2)" stroke-width="0.5" stroke-dasharray="2 3"/>
+          <line x1="30" y1="95" x2="300" y2="95" stroke="rgba(146,180,230,0.2)" stroke-width="0.5" stroke-dasharray="2 3"/>
+          <path id="curve" fill="none" stroke="#8fb4f7" stroke-width="2.5"/>
+          <line x1="34" y1="150" x2="300" y2="150" stroke="rgba(146,180,230,0.3)" stroke-width="0.5"/>
+          <g id="marks"></g>
+        </svg>
+        <p class="readout" id="readout">Кликните по точке на кривой</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const perMsg = 600, sys = 8, maxN = 13;
+let n = 1, selected = null;
+const yTopPx = 40, yBotPx = 150, yRange = yBotPx - yTopPx;
+const edgeRecall = 92;
+
+function recallPct(t, dip) {
+  const x = (t - 50) / 50;
+  const shapeDip = dip * (1 - Math.pow(Math.abs(x), 1.6));
+  return edgeRecall - shapeDip;
+}
+function pctToY(pct) { return yBotPx - yRange * (pct / 100); }
+
+function drawCurve() {
+  const dip = Math.min(20 + n * 6, 80);
+  let d = '';
+  for (let t = 0; t <= 100; t += 4) {
+    const x = 44 + (300 - 44) * t / 100;
+    const y = pctToY(recallPct(t, dip));
+    d += (t === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  document.getElementById('curve').setAttribute('d', d);
+
+  const marksG = document.getElementById('marks');
+  marksG.innerHTML = '';
+  const r = n > 9 ? 3.5 : 5;
+  for (let i = 1; i <= n; i++) {
+    const t = n === 1 ? 0 : (i - 1) / (n - 1) * 100;
+    const x = 44 + (300 - 44) * t / 100;
+    const pct = recallPct(t, dip);
+    const y = pctToY(pct);
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y);
+    c.setAttribute('r', i === selected ? r + 2 : r);
+    c.setAttribute('fill', i === selected ? '#e07a4a' : '#5b8def');
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', () => { selected = i; drawCurve(); readout(i, t, pct); });
+    marksG.appendChild(c);
+  }
+  if (selected && selected <= n) {
+    const t = n === 1 ? 0 : (selected - 1) / (n - 1) * 100;
+    readout(selected, t, recallPct(t, dip));
+  }
+}
+function readout(i, t, pct) {
+  const place = t < 15 ? 'в начале истории' : (t > 85 ? 'в конце истории' : 'в середине истории');
+  document.getElementById('readout').innerHTML = 'Сообщение ' + i + ' — ' + place + ': <b>шанс вспомнить ~' + Math.round(pct) + '%</b>';
+}
+
+function renderBars() {
+  let stepCost = [], cum = [], run = 0;
+  for (let i = 1; i <= n; i++) { stepCost.push(i * perMsg); run += i * perMsg; cum.push(run); }
+  document.getElementById('msg-count').textContent = n;
+  document.getElementById('total-tokens').textContent = cum[cum.length - 1].toLocaleString('ru-RU');
+
+  const g = document.getElementById('bars');
+  g.innerHTML = '';
+  const maxStep = stepCost[stepCost.length - 1];
+  const maxTotal = cum[cum.length - 1];
+  const scaleMax = Math.max(maxStep, maxTotal);
+  const innerW = 280, barGap = n > 8 ? 4 : 10;
+  const bw = Math.max(n > 8 ? 6 : 14, (innerW / Math.max(n, 1)) - barGap);
+  const showLabels = n <= 8;
+
+  for (let i = 0; i < n - 1; i++) {
+    const v = stepCost[i];
+    const h = Math.max(3, (v / scaleMax) * 110);
+    const x = 30 + i * (innerW / n);
+    const y = 150 - h;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', x); rect.setAttribute('y', y);
+    rect.setAttribute('width', bw); rect.setAttribute('height', h);
+    rect.setAttribute('rx', '2'); rect.setAttribute('fill', 'rgba(157,176,204,0.3)');
+    g.appendChild(rect);
+    if (showLabels) {
+      const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      lbl.setAttribute('x', x + bw / 2); lbl.setAttribute('y', y - 6);
+      lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('class', 'axis');
+      lbl.textContent = (v / 1000).toFixed(1) + 'K';
+      g.appendChild(lbl);
+    }
+  }
+  const lastX = 30 + (n - 1) * (innerW / n);
+  let yTop = 150;
+  for (let i = 1; i <= n; i++) {
+    const layerV = stepCost[i - 1];
+    const layerH = Math.max(2, (layerV / scaleMax) * 110);
+    yTop -= layerH;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', lastX); rect.setAttribute('y', yTop);
+    rect.setAttribute('width', bw); rect.setAttribute('height', Math.max(1, layerH - 0.6));
+    rect.setAttribute('rx', '1.5');
+    rect.setAttribute('fill', i === n ? '#e07a4a' : '#5b8def');
+    rect.setAttribute('opacity', 0.35 + 0.65 * (i / n));
+    g.appendChild(rect);
+  }
+  const topLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  const labelX = Math.min(lastX + bw / 2, 300);
+  topLabel.setAttribute('x', labelX); topLabel.setAttribute('y', Math.max(14, yTop - 8));
+  topLabel.setAttribute('text-anchor', n > 8 ? 'end' : 'middle'); topLabel.setAttribute('class', 'axis');
+  topLabel.setAttribute('style', 'fill:#f08787');
+  topLabel.textContent = (cum[cum.length - 1] / 1000).toFixed(1) + 'K всего';
+  g.appendChild(topLabel);
+}
+
+function renderFill() {
+  const fillRaw = Math.round(90 * (1 - Math.exp(-n / 9)));
+  document.getElementById('fill-pct').textContent = fillRaw + '%';
+  const hist = Math.min(fillRaw * 0.45, 42);
+  const tools = Math.min(fillRaw * 0.35, 32);
+  document.getElementById('seg-sys').style.width = sys + '%';
+  document.getElementById('seg-hist').style.left = sys + '%';
+  document.getElementById('seg-hist').style.width = hist + '%';
+  document.getElementById('seg-tools').style.left = (sys + hist) + '%';
+  document.getElementById('seg-tools').style.width = tools + '%';
+  const used = sys + hist + tools;
+  document.getElementById('overflow-tag').textContent = used > 82 ? 'окно заметно заполнено: меньше места под ответ' : '';
+}
+
+document.getElementById('step').addEventListener('click', () => { if (n < maxN) { n++; renderBars(); renderFill(); drawCurve(); } });
+document.getElementById('reset').addEventListener('click', () => { n = 1; selected = null; renderBars(); renderFill(); drawCurve(); document.getElementById('readout').textContent = 'Кликните по точке на кривой'; });
+
+if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('embed');
+
+renderBars(); renderFill(); drawCurve();
+</script>
+</body>
+</html>

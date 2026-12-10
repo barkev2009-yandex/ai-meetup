@@ -153,6 +153,7 @@
   #additive-editor-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
   .avs-frame { height: min(560px, 74vh); }
   .pe-frame { height: min(600px, 68vh); width: min(1180px, 96vw); }
+  .cm-frame { height: min(680px, 78vh); width: min(1180px, 96vw); }
   #additive-editor-slide .split-right iframe { height: min(640px, 76vh); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal).
@@ -949,13 +950,11 @@
     </div>
   </section>
 
-  <section class="slide" data-index="12">
-    <p class="eyebrow">Контекст</p>
-    <h1>«Память» модели</h1>
-    <div class="body">
-      <p>Контекст — количество токенов, одномоментно попадающих в модель.</p>
-      <p>Сама LLM не обладает памятью. Важен порядок расположения информации.</p>
-      <p>Входные токены считаются каждый раз заново — чем длиннее сессия, тем больше плата за вход, тем медленнее генерация, тем выше вероятность галлюцинирования.</p>
+  <section class="slide slide-wide cm-slide" data-index="12" id="cm-slide">
+    <p class="eyebrow" style="text-align:center">Контекст</p>
+    <h1 style="text-align:center;margin:0 auto 1rem">«Память» модели</h1>
+    <div class="embed-frame cm-frame">
+      <iframe id="cm-iframe" src="../context-memory/?embed=1" title="Контекст и «память» модели: состав окна, цена сессии, lost-in-the-middle"></iframe>
     </div>
   </section>
 
