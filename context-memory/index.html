@@ -265,7 +265,11 @@ function drawCurve() {
   }
   const pointLabelG = document.getElementById('point-label');
   pointLabelG.innerHTML = '';
-  const activeI = selected && selected <= n ? selected : n;
+  const activeI = selected && selected <= n ? selected : null;
+  if (activeI === null) {
+    readout(null, null, null);
+    return;
+  }
   const activeT = n === 1 ? 0 : (activeI - 1) / (n - 1) * 100;
   const activePct = recallPct(activeT, dip);
   const activeX = 44 + (300 - 44) * activeT / 100;
@@ -290,6 +294,10 @@ function drawCurve() {
   readout(activeI, activeT, activePct);
 }
 function readout(i, t, pct) {
+  if (i === null) {
+    document.getElementById('readout').textContent = 'Кликните по точке на кривой';
+    return;
+  }
   const place = t < 15 ? 'в начале истории' : (t > 85 ? 'в конце истории' : 'в середине истории');
   document.getElementById('readout').innerHTML = 'Сообщение ' + i + ' — ' + place + ': <b>шанс вспомнить ~' + Math.round(pct) + '%</b>';
 }
