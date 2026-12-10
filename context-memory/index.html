@@ -148,9 +148,12 @@
       <div class="col">
         <h2>Накопленные затраты на вход</h2>
         <p class="hint">Серые — цена каждого шага отдельно. Башенка — реальная сумма</p>
-        <svg viewBox="0 0 320 190" role="img" aria-label="Нелинейный рост накопленных затрат на вход по сообщениям сессии">
+        <svg viewBox="0 0 320 205" role="img" aria-label="Нелинейный рост накопленных затрат на вход по сообщениям сессии">
           <g id="bars"></g>
+          <line id="split-line" x1="0" y1="18" x2="0" y2="150" stroke="#e4e9f2" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
           <line x1="30" y1="150" x2="310" y2="150" stroke="rgba(146,180,230,0.3)" stroke-width="0.5"/>
+          <text id="zone-label-prev" class="axis" x="0" y="168" text-anchor="middle">по шагам</text>
+          <text id="zone-label-last" class="axis" x="0" y="168" text-anchor="middle">накопленный итог</text>
         </svg>
       </div>
       <div class="col">
@@ -166,6 +169,7 @@
           <path id="curve" fill="none" stroke="#8fb4f7" stroke-width="2.5"/>
           <line x1="34" y1="150" x2="300" y2="150" stroke="rgba(146,180,230,0.3)" stroke-width="0.5"/>
           <g id="marks"></g>
+          <g id="point-label"></g>
         </svg>
         <p class="readout" id="readout">Кликните по точке на кривой</p>
       </div>
@@ -212,10 +216,31 @@ function drawCurve() {
     c.addEventListener('click', () => { selected = i; drawCurve(); readout(i, t, pct); });
     marksG.appendChild(c);
   }
-  if (selected && selected <= n) {
-    const t = n === 1 ? 0 : (selected - 1) / (n - 1) * 100;
-    readout(selected, t, recallPct(t, dip));
-  }
+  const pointLabelG = document.getElementById('point-label');
+  pointLabelG.innerHTML = '';
+  const activeI = selected && selected <= n ? selected : n;
+  const activeT = n === 1 ? 0 : (activeI - 1) / (n - 1) * 100;
+  const activePct = recallPct(activeT, dip);
+  const activeX = 44 + (300 - 44) * activeT / 100;
+  const activeY = pctToY(activePct);
+  const labelAnchor = activeT > 70 ? 'end' : (activeT < 30 ? 'start' : 'middle');
+  const labelX = Math.min(Math.max(activeX, 48), 296);
+  const labelY = activeY < 60 ? activeY + 18 : activeY - 12;
+  const bgText = Math.round(activePct) + '%';
+  const bgW = 14 + bgText.length * 7;
+  const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  bg.setAttribute('x', labelAnchor === 'end' ? labelX - bgW : (labelAnchor === 'start' ? labelX : labelX - bgW / 2));
+  bg.setAttribute('y', labelY - 13); bg.setAttribute('width', bgW); bg.setAttribute('height', 17);
+  bg.setAttribute('rx', '4'); bg.setAttribute('fill', '#17202f'); bg.setAttribute('stroke', 'rgba(146,180,230,0.3)'); bg.setAttribute('stroke-width', '0.5');
+  pointLabelG.appendChild(bg);
+  const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  lbl.setAttribute('x', labelX); lbl.setAttribute('y', labelY);
+  lbl.setAttribute('text-anchor', labelAnchor); lbl.setAttribute('class', 'axis');
+  lbl.setAttribute('style', 'fill:#eef2f9;font-weight:500');
+  lbl.textContent = bgText;
+  pointLabelG.appendChild(lbl);
+
+  readout(activeI, activeT, activePct);
 }
 function readout(i, t, pct) {
   const place = t < 15 ? 'в начале истории' : (t > 85 ? 'в конце истории' : 'в середине истории');
@@ -256,6 +281,25 @@ function renderBars() {
     }
   }
   const lastX = 30 + (n - 1) * (innerW / n);
+
+  const splitLine = document.getElementById('split-line');
+  const zoneLabelPrev = document.getElementById('zone-label-prev');
+  const zoneLabelLast = document.getElementById('zone-label-last');
+  if (n > 1) {
+    const splitX = lastX - 5;
+    splitLine.setAttribute('x1', splitX); splitLine.setAttribute('x2', splitX);
+    splitLine.style.display = '';
+    zoneLabelPrev.setAttribute('x', Math.max(30 + 28, Math.min((30 + splitX) / 2, splitX - 24)));
+    zoneLabelPrev.style.display = '';
+    zoneLabelLast.setAttribute('x', Math.min(310 - 44, Math.max((splitX + 310) / 2, splitX + 44)));
+    zoneLabelLast.style.display = '';
+  } else {
+    splitLine.style.display = 'none';
+    zoneLabelPrev.style.display = 'none';
+    zoneLabelLast.style.display = '';
+    zoneLabelLast.setAttribute('x', 170);
+  }
+
   let yTop = 150;
   for (let i = 1; i <= n; i++) {
     const layerV = stepCost[i - 1];
@@ -293,7 +337,7 @@ function renderFill() {
 }
 
 document.getElementById('step').addEventListener('click', () => { if (n < maxN) { n++; renderBars(); renderFill(); drawCurve(); } });
-document.getElementById('reset').addEventListener('click', () => { n = 1; selected = null; renderBars(); renderFill(); drawCurve(); document.getElementById('readout').textContent = 'Кликните по точке на кривой'; });
+document.getElementById('reset').addEventListener('click', () => { n = 1; selected = null; renderBars(); renderFill(); drawCurve(); });
 
 if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('embed');
 
