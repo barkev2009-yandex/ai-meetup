@@ -63,7 +63,7 @@
     background: rgba(255,255,255,0.03);
     border: 0.5px solid rgba(146,180,230,0.25);
   }
-  .ctx-seg { position: absolute; top: 0; bottom: 0; }
+  .ctx-seg { position: absolute; top: 0; bottom: 0; transition: left 0.5s cubic-bezier(.4,0,.2,1), width 0.5s cubic-bezier(.4,0,.2,1); }
   .ctx-seg-sys   { left: 0; background: rgba(157,176,204,0.35); }
   .ctx-seg-mcp   { background: #9b7fd4; opacity: 0.8; }
   .ctx-seg-hist  { background: #5b8def; opacity: 0.75; }
@@ -103,6 +103,36 @@
   .readout b { color: #8fb4f7; font-weight: 500; }
 
   svg text.axis { font-size: 11px; fill: #9db0cc; font-family: 'Inter', sans-serif; }
+
+  #bars rect {
+    transition: x 0.55s cubic-bezier(.4,0,.2,1), y 0.55s cubic-bezier(.4,0,.2,1),
+                width 0.55s cubic-bezier(.4,0,.2,1), height 0.55s cubic-bezier(.4,0,.2,1),
+                opacity 0.4s ease;
+  }
+  #bars rect.tower-layer.drop-in {
+    animation: tower-drop 0.5s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes tower-drop {
+    0%   { transform: translateY(-36px); opacity: 0; }
+    60%  { opacity: 1; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  #bars text, #bars line { transition: x 0.5s cubic-bezier(.4,0,.2,1), y 0.5s cubic-bezier(.4,0,.2,1); }
+
+  #marks circle {
+    transition: cx 0.55s cubic-bezier(.4,0,.2,1), cy 0.55s cubic-bezier(.4,0,.2,1), r 0.3s ease, fill 0.3s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  #marks circle.bead-in {
+    animation: bead-pop 0.45s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes bead-pop {
+    0%   { transform: scale(0); opacity: 0; }
+    70%  { transform: scale(1.25); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  #curve { transition: d 0.55s cubic-bezier(.4,0,.2,1); }
 
   @media (max-width: 760px) {
     .two-col { grid-template-columns: 1fr; }
@@ -187,7 +217,7 @@
 
 <script>
 const perMsg = 600, sys = 8, mcp = 11, maxN = 13;
-let n = 1, selected = null;
+let n = 1, selected = null, prevN = 0;
 const yTopPx = 40, yBotPx = 150, yRange = yBotPx - yTopPx;
 const edgeRecall = 92;
 
@@ -209,20 +239,29 @@ function drawCurve() {
   document.getElementById('curve').setAttribute('d', d);
 
   const marksG = document.getElementById('marks');
-  marksG.innerHTML = '';
   const r = n > 9 ? 3.5 : 5;
+  // убираем лишние точки, если сессию сбросили (n уменьшилось)
+  while (marksG.children.length > n) marksG.removeChild(marksG.lastChild);
   for (let i = 1; i <= n; i++) {
     const t = n === 1 ? 0 : (i - 1) / (n - 1) * 100;
     const x = 44 + (300 - 44) * t / 100;
     const pct = recallPct(t, dip);
     const y = pctToY(pct);
-    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    let c = marksG.children[i - 1];
+    const isNew = !c;
+    if (isNew) {
+      c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.style.cursor = 'pointer';
+      marksG.appendChild(c);
+    }
     c.setAttribute('cx', x); c.setAttribute('cy', y);
     c.setAttribute('r', i === selected ? r + 2 : r);
     c.setAttribute('fill', i === selected ? '#e07a4a' : '#5b8def');
-    c.style.cursor = 'pointer';
-    c.addEventListener('click', () => { selected = i; drawCurve(); readout(i, t, pct); });
-    marksG.appendChild(c);
+    c.onclick = () => { selected = i; drawCurve(); readout(i, t, pct); };
+    if (isNew) {
+      c.classList.add('bead-in');
+      c.addEventListener('animationend', () => c.classList.remove('bead-in'), { once: true });
+    }
   }
   const pointLabelG = document.getElementById('point-label');
   pointLabelG.innerHTML = '';
@@ -262,7 +301,14 @@ function renderBars() {
   document.getElementById('total-tokens').textContent = cum[cum.length - 1].toLocaleString('ru-RU');
 
   const g = document.getElementById('bars');
-  g.innerHTML = '';
+  // шаговые серые столбики живут в своей подгруппе — переиспользуем между рендерами для анимации
+  let stepsG = document.getElementById('bars-steps');
+  let towerG = document.getElementById('bars-tower');
+  if (!stepsG) {
+    stepsG = document.createElementNS('http://www.w3.org/2000/svg', 'g'); stepsG.id = 'bars-steps';
+    towerG = document.createElementNS('http://www.w3.org/2000/svg', 'g'); towerG.id = 'bars-tower';
+    g.appendChild(stepsG); g.appendChild(towerG);
+  }
   const maxStep = stepCost[stepCost.length - 1];
   const maxTotal = cum[cum.length - 1];
   const scaleMax = Math.max(maxStep, maxTotal);
@@ -276,6 +322,9 @@ function renderBars() {
   const barGap = n > 8 ? 4 : 8;
   const bw = Math.max(n > 8 ? 5 : 12, (stepsAreaW / n) - barGap);
 
+  // лишние пары (rect+label) убираем, если сессию сбросили
+  while (stepsG.children.length > n * (showLabels ? 2 : 1)) stepsG.removeChild(stepsG.lastChild);
+  stepsG.innerHTML = '';
   for (let i = 0; i < n; i++) {
     const v = stepCost[i];
     const h = Math.max(3, (v / scaleMax) * 110);
@@ -285,13 +334,13 @@ function renderBars() {
     rect.setAttribute('x', x); rect.setAttribute('y', y);
     rect.setAttribute('width', bw); rect.setAttribute('height', h);
     rect.setAttribute('rx', '2'); rect.setAttribute('fill', 'rgba(157,176,204,0.3)');
-    g.appendChild(rect);
+    stepsG.appendChild(rect);
     if (showLabels) {
       const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       lbl.setAttribute('x', x + bw / 2); lbl.setAttribute('y', y - 6);
       lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('class', 'axis');
       lbl.textContent = (v / 1000).toFixed(1) + 'K';
-      g.appendChild(lbl);
+      stepsG.appendChild(lbl);
     }
   }
 
@@ -305,28 +354,50 @@ function renderBars() {
   zoneLabelLast.setAttribute('x', (splitX + 310) / 2);
   zoneLabelLast.style.display = '';
 
-  // башенка справа от разделителя: те же n слоёв, сложенные друг на друга
+  // башенка справа от разделителя: те же n слоёв, сложенные друг на друга —
+  // переиспользуем существующие прямоугольники-слои, чтобы анимировались только изменения,
+  // а новый верхний слой получал анимацию "падения сверху"
+  let towerLayersG = document.getElementById('tower-layers');
+  let topLabel = document.getElementById('tower-top-label');
+  if (!towerLayersG) {
+    towerLayersG = document.createElementNS('http://www.w3.org/2000/svg', 'g'); towerLayersG.id = 'tower-layers';
+    towerG.appendChild(towerLayersG);
+    topLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text'); topLabel.id = 'tower-top-label';
+    topLabel.setAttribute('text-anchor', 'middle'); topLabel.setAttribute('class', 'axis');
+    topLabel.setAttribute('style', 'fill:#f08787');
+    towerG.appendChild(topLabel);
+  }
+  while (towerLayersG.children.length > n) towerLayersG.removeChild(towerLayersG.lastChild);
+  const isGrowth = n > prevN;
   const towerX = splitX + 14;
   let yTop = 150;
   for (let i = 1; i <= n; i++) {
     const layerV = stepCost[i - 1];
     const layerH = Math.max(2, (layerV / scaleMax) * 110);
     yTop -= layerH;
-    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    let rect = towerLayersG.children[i - 1];
+    const isNewLayer = !rect;
+    if (isNewLayer) {
+      rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('rx', '1.5');
+      towerLayersG.appendChild(rect);
+    }
     rect.setAttribute('x', towerX); rect.setAttribute('y', yTop);
     rect.setAttribute('width', towerW); rect.setAttribute('height', Math.max(1, layerH - 0.6));
-    rect.setAttribute('rx', '1.5');
     rect.setAttribute('fill', i === n ? '#e07a4a' : '#5b8def');
     rect.setAttribute('opacity', 0.35 + 0.65 * (i / n));
-    g.appendChild(rect);
+    rect.classList.remove('tower-layer', 'drop-in');
+    void rect.getBoundingClientRect(); // форсируем рестарт анимации
+    rect.classList.add('tower-layer');
+    if (isNewLayer && isGrowth) {
+      rect.classList.add('drop-in');
+      rect.addEventListener('animationend', () => rect.classList.remove('drop-in'), { once: true });
+    }
   }
-  const topLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
   topLabel.setAttribute('x', Math.min(towerX + towerW / 2, 296));
   topLabel.setAttribute('y', Math.max(14, yTop - 8));
-  topLabel.setAttribute('text-anchor', 'middle'); topLabel.setAttribute('class', 'axis');
-  topLabel.setAttribute('style', 'fill:#f08787');
   topLabel.textContent = (cum[cum.length - 1] / 1000).toFixed(1) + 'K';
-  g.appendChild(topLabel);
+  prevN = n;
 }
 
 function renderFill() {
@@ -346,7 +417,7 @@ function renderFill() {
 }
 
 document.getElementById('step').addEventListener('click', () => { if (n < maxN) { n++; renderBars(); renderFill(); drawCurve(); } });
-document.getElementById('reset').addEventListener('click', () => { n = 1; selected = null; renderBars(); renderFill(); drawCurve(); });
+document.getElementById('reset').addEventListener('click', () => { n = 1; selected = null; prevN = 0; renderBars(); renderFill(); drawCurve(); });
 
 if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('embed');
 
