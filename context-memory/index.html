@@ -65,6 +65,7 @@
   }
   .ctx-seg { position: absolute; top: 0; bottom: 0; }
   .ctx-seg-sys   { left: 0; background: rgba(157,176,204,0.35); }
+  .ctx-seg-mcp   { background: #9b7fd4; opacity: 0.8; }
   .ctx-seg-hist  { background: #5b8def; opacity: 0.75; }
   .ctx-seg-tools { background: #e07a4a; opacity: 0.8; }
 
@@ -133,11 +134,13 @@
       <p class="section-label">Состав контекста</p>
       <div class="ctx-bar">
         <div class="ctx-seg ctx-seg-sys" id="seg-sys"></div>
+        <div class="ctx-seg ctx-seg-mcp" id="seg-mcp"></div>
         <div class="ctx-seg ctx-seg-hist" id="seg-hist"></div>
         <div class="ctx-seg ctx-seg-tools" id="seg-tools"></div>
       </div>
       <div class="legend">
         <span><span class="legend-dot" style="background:rgba(157,176,204,0.6)"></span>Системный промпт / AGENTS.md</span>
+        <span><span class="legend-dot" style="background:#9b7fd4"></span>Описания MCP-серверов</span>
         <span><span class="legend-dot" style="background:#5b8def"></span>История диалога</span>
         <span><span class="legend-dot" style="background:#e07a4a"></span>Файлы / результаты инструментов</span>
       </div>
@@ -183,7 +186,7 @@
 </div>
 
 <script>
-const perMsg = 600, sys = 8, maxN = 13;
+const perMsg = 600, sys = 8, mcp = 11, maxN = 13;
 let n = 1, selected = null;
 const yTopPx = 40, yBotPx = 150, yRange = yBotPx - yTopPx;
 const edgeRecall = 92;
@@ -339,11 +342,13 @@ function renderFill() {
   const hist = Math.min(fillRaw * 0.45, 42);
   const tools = Math.min(fillRaw * 0.35, 32);
   document.getElementById('seg-sys').style.width = sys + '%';
-  document.getElementById('seg-hist').style.left = sys + '%';
+  document.getElementById('seg-mcp').style.left = sys + '%';
+  document.getElementById('seg-mcp').style.width = mcp + '%';
+  document.getElementById('seg-hist').style.left = (sys + mcp) + '%';
   document.getElementById('seg-hist').style.width = hist + '%';
-  document.getElementById('seg-tools').style.left = (sys + hist) + '%';
+  document.getElementById('seg-tools').style.left = (sys + mcp + hist) + '%';
   document.getElementById('seg-tools').style.width = tools + '%';
-  const used = sys + hist + tools;
+  const used = sys + mcp + hist + tools;
   document.getElementById('overflow-tag').textContent = used > 82 ? 'окно заметно заполнено: меньше места под ответ' : '';
 }
 
