@@ -298,19 +298,12 @@ function renderBars() {
   const splitLine = document.getElementById('split-line');
   const zoneLabelPrev = document.getElementById('zone-label-prev');
   const zoneLabelLast = document.getElementById('zone-label-last');
-  if (n > 1) {
-    splitLine.setAttribute('x1', splitX); splitLine.setAttribute('x2', splitX);
-    splitLine.style.display = '';
-    zoneLabelPrev.setAttribute('x', (leftStart + splitX) / 2);
-    zoneLabelPrev.style.display = '';
-    zoneLabelLast.setAttribute('x', (splitX + 310) / 2);
-    zoneLabelLast.style.display = '';
-  } else {
-    splitLine.style.display = 'none';
-    zoneLabelPrev.style.display = 'none';
-    zoneLabelLast.style.display = '';
-    zoneLabelLast.setAttribute('x', (leftStart + 310) / 2);
-  }
+  splitLine.setAttribute('x1', splitX); splitLine.setAttribute('x2', splitX);
+  splitLine.style.display = '';
+  zoneLabelPrev.setAttribute('x', (leftStart + splitX) / 2);
+  zoneLabelPrev.style.display = '';
+  zoneLabelLast.setAttribute('x', (splitX + 310) / 2);
+  zoneLabelLast.style.display = '';
 
   // башенка справа от разделителя: те же n слоёв, сложенные друг на друга
   const towerX = splitX + 14;
