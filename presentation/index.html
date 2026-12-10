@@ -298,6 +298,48 @@
   }
   .additive-warn-icon svg { display: block; width: 100%; height: 100%; }
 
+  /* hall-slide: степпер из 5 шагов, по одной причине на шаг. Ответ модели
+     «печатается» кусками, распределения вероятностей условные. */
+  #hall-slide { justify-content: center; }
+  #hall-slide h1 { margin-bottom: 1.4rem; }
+  .hall-row { display: flex; gap: 3vw; width: min(1200px, 94vw); text-align: left; margin-bottom: 56px; }
+  .hall-left { flex: 1.5; min-width: 0; }
+  .hall-right { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .hall-card { background: #111826; border: 0.5px solid rgba(146,180,230,0.25); border-radius: 12px; padding: 0.8rem 1.1rem; }
+  .hall-q { color: #b9c6dc; font-size: clamp(13px, 1.2vw, 16px); margin-bottom: 8px; }
+  .hall-answer { font-size: clamp(15px, 1.4vw, 19px); line-height: 2; min-height: 6.4em; }
+  .hall-tok { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 0 4px; border-radius: 4px; opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s, box-shadow 0.3s; }
+  .hall-tok.visible { opacity: 1; transform: none; transition-delay: var(--d, 0s); }
+  .hall-tok.bad { background: rgba(226,75,74,0.28); color: #ffb4b3; }
+  .hall-tok.roll { background: rgba(226,140,60,0.16); color: #f4c08a; }
+  .hall-tok.hl { box-shadow: 0 0 0 1px #8fb4f7; }
+  .hall-bars { height: 96px; margin-top: 12px; font: 12px 'Space Mono', monospace; color: #b9c6dc; }
+  .hall-bar { display: grid; grid-template-columns: minmax(0, 270px) 1fr 4em; gap: 10px; align-items: center; margin: 6px 0; }
+  .hall-bar i { height: 10px; border-radius: 3px; background: #5b8def; width: var(--w); min-width: 3px; transform-origin: left; animation: hallGrow 0.6s ease; }
+  .hall-bar.bad span { color: #ffb4b3; }
+  .hall-bar.bad i { background: #e24b4a; }
+  .hall-bar.honest i { background: #5dcaa5; }
+  @keyframes hallGrow { from { transform: scaleX(0); } }
+  .hall-note { font-size: clamp(13px, 1.2vw, 16px); color: #8fb4f7; min-height: 3em; margin: 6px 0 0; }
+  .hall-note.final { color: #ffb4b3; }
+  .hall-disclaimer { font-size: 11px; color: #76839c; margin: 4px 0 0; }
+  .hall-why { border: 0.5px solid rgba(146,180,230,0.25); border-radius: 10px; padding: 0.6rem 0.9rem; opacity: 0; transform: translateX(14px); transition: opacity 0.4s, transform 0.4s, border-color 0.3s, background-color 0.3s; }
+  .hall-why.visible { opacity: 0.6; transform: none; }
+  .hall-why.current { opacity: 1; border-color: #5b8def; background: rgba(91,141,239,0.12); }
+  .hall-why b { display: block; font-weight: 500; font-size: clamp(13px, 1.2vw, 16px); color: #f3f6fc; }
+  .hall-why span { display: block; font-size: clamp(12px, 1vw, 14px); line-height: 1.35; color: #b9c6dc; }
+  @media (max-width: 760px) {
+    #hall-slide { justify-content: flex-start; padding: 3.6rem 4vw 5rem; overflow-y: auto; }
+    #hall-slide .eyebrow, .hall-disclaimer { display: none; }
+    #hall-slide h1 { margin-bottom: 0.6rem; font-size: 19px; }
+    .hall-answer { font-size: 13px; line-height: 1.8; min-height: 9em; }
+    .hall-card { padding: 0.5rem 0.7rem; }
+    .hall-note { margin-top: 2px; }
+    .hall-row { flex-direction: column; gap: 8px; }
+    .hall-why span { display: none; }
+    .hall-why { padding: 0.3rem 0.7rem; }
+  }
+
   /* cope-slide: на заходе (step 0) виден только заголовок h1. По стрелке —
      два шага: шаг 1 показывает блок .cope-left, шаг 2 — блок .cope-right
      (тот же .cope-reveal/data-cope-step/applyCopeStep степпер, что у
@@ -339,6 +381,9 @@
      область, пока не наступил его шаг. */
   #cope-slide .cope-reveal { opacity: 0; visibility: hidden; }
   #cope-slide .cope-reveal.visible { opacity: 1; visibility: visible; }
+  /* Шаг 2: левая колонка затемняется, внимание уходит на оглавление справа. */
+  #cope-slide .cope-left { transition: opacity 0.6s ease; }
+  #cope-slide .cope-left.visible.dimmed { opacity: 0.28; }
   /* Пункты внутри — стартуют невидимыми и чуть смещёнными; .cope-stagger-play
      запускает им @keyframes copeItemIn с индивидуальной задержкой. До
      запуска (и после того как родитель снова спрятан) они остаются в этом
@@ -835,17 +880,36 @@
     </div>
   </section>
 
-  <section class="slide" data-index="6">
+  <section class="slide slide-wide" data-index="6" id="hall-slide">
     <p class="eyebrow">Провалы</p>
     <h1>Почему модель может «уверенно» нести бред?</h1>
-    <div class="body">
-      <ul>
-        <li>Нет понимания правда/неправда</li>
-        <li>Тренировка на «уверенных» формулировках</li>
-        <li>Температура модели</li>
-        <li>Пробелы заполняются — нет варианта сказать «не знаю»</li>
-        <li>«Снежный ком» от одной ошибки в контексте</li>
-      </ul>
+    <div class="hall-row">
+      <div class="hall-left">
+        <div class="hall-card hall-q">Как в PostgreSQL завершить простаивающие сессии?</div>
+        <div class="hall-card hall-answer">
+          <span class="hall-tok" data-hall-step="1" style="--d:0.00s">В PostgreSQL</span>
+          <span class="hall-tok" data-hall-step="1" style="--d:0.18s">для этого</span>
+          <span class="hall-tok" data-hall-step="1" style="--d:0.36s">есть</span>
+          <span class="hall-tok" data-hall-step="1" style="--d:0.54s">функция</span>
+          <span class="hall-tok bad" data-hall-step="2" style="--d:0.00s">pg_terminate_idle_sessions</span>
+          <span class="hall-tok roll" data-hall-step="4" style="--d:0.00s">(interval).</span>
+          <span class="hall-tok roll" data-hall-step="5" style="--d:0.00s">Она</span>
+          <span class="hall-tok roll" data-hall-step="5" style="--d:0.18s">завершает</span>
+          <span class="hall-tok roll" data-hall-step="5" style="--d:0.36s">все сессии старше</span>
+          <span class="hall-tok roll" data-hall-step="5" style="--d:0.54s">интервала:</span>
+          <span class="hall-tok roll" data-hall-step="5" style="--d:0.72s">SELECT pg_terminate_idle_sessions('10 min');</span>
+        </div>
+        <div class="hall-bars"></div>
+        <p class="hall-note"></p>
+        <p class="hall-disclaimer">Вероятности условные, разбиение на токены упрощено</p>
+      </div>
+      <div class="hall-right">
+        <div class="hall-why"><b>Нет понятия правды</b><span>У токена есть вероятность, а не пометка «верно»</span></div>
+        <div class="hall-why"><b>Пробел заполняется догадкой</b><span>Похожее на правду имя выигрывает, даже при T = 0</span></div>
+        <div class="hall-why"><b>«Не знаю» говорит неохотно</b><span>Обучение и тесты чаще награждают догадку</span></div>
+        <div class="hall-why"><b>Уверенный тон из данных</b><span>Документация не пишет «кажется, есть функция»</span></div>
+        <div class="hall-why"><b>Снежный ком</b><span>Свой же вымысел становится контекстом</span></div>
+      </div>
     </div>
   </section>
 
@@ -860,7 +924,7 @@
           <li style="--cope-i: 2">RAG — поиск по базе знаний</li>
           <li style="--cope-i: 3">Мульти-сэмплирование / self-consistency</li>
           <li style="--cope-i: 4">Chain-of-Thought — явное рассуждение перед ответом</li>
-          <li style="--cope-i: 5">Speculative decoding / verifier-модель</li>
+          <li style="--cope-i: 5">Verifier-модель</li>
           <li style="--cope-i: 6">Guardrails / structured output по схеме</li>
           <li style="--cope-i: 7">Ансамбль моделей / LLM-as-judge</li>
           <li style="--cope-i: 8">RLHF-дообучение на честность</li>
@@ -872,16 +936,16 @@
       <div class="cope-right cope-reveal" data-cope-step="2" style="--cope-stagger-gap: 0.16s">
         <p class="cope-right-title">А что может обычный пользователь?</p>
         <div class="mcp-def" style="--cope-i: 0">
-          <p class="mcp-def-text">Выбор модели и уровня effort под задачу</p>
-        </div>
-        <div class="mcp-def" style="--cope-i: 1">
           <p class="mcp-def-text">Дополнительные инструменты — MCP, Skills, AGENTS.md</p>
         </div>
-        <div class="mcp-def" style="--cope-i: 2">
+        <div class="mcp-def" style="--cope-i: 1">
           <p class="mcp-def-text">Грамотный промптинг</p>
         </div>
-        <div class="mcp-def" style="--cope-i: 3">
+        <div class="mcp-def" style="--cope-i: 2">
           <p class="mcp-def-text">Управление контекстом</p>
+        </div>
+        <div class="mcp-def" style="--cope-i: 3">
+          <p class="mcp-def-text">Выбор модели и уровня effort под задачу</p>
         </div>
       </div>
     </div>
@@ -1403,6 +1467,7 @@ const COPE_TOTAL_STEPS = Math.max(0, ...copeRevealEls.map(el => parseInt(el.data
 let copeStep = 0;
 
 function applyCopeStep() {
+  document.querySelector('#cope-slide .cope-left').classList.toggle('dimmed', copeStep >= 2);
   copeRevealEls.forEach(el => {
     const stepOfEl = parseInt(el.dataset.copeStep, 10);
     const shouldShow = stepOfEl <= copeStep;
@@ -1434,6 +1499,47 @@ function makeCopeStepper() {
   };
 }
 
+// hall-slide: шаг N открывает N-ю причину, свой кусок ответа и распределение.
+// bars: [подпись, проценты, класс].
+const HALL_STEPS = [
+  { bars: [], note: '' },
+  { bars: [['есть', 92], ['можно', 6], ['используют', 2]], note: 'Модель считает, что вероятнее дальше, а не что истинно.' },
+  { bars: [['pg_terminate_idle_sessions', 41, 'bad'], ['pg_terminate_backend', 33], ['pg_cancel_backend', 18]], note: 'Температура 0 всё равно выберет верхний вариант: он и есть выдумка.' },
+  { bars: [['pg_terminate_idle_sessions', 41, 'bad'], ['остальные имена', 58], ['«не уверен, что такая есть»', 1, 'honest']], note: 'Честный отказ есть среди продолжений, но почти не выпадает.' },
+  { bars: [['(interval)', 96, 'bad'], ['(timeout)', 3], ['(pid)', 1]], note: 'Дальше уверенность растёт: после такого имени скобки очевидны.' },
+  { bars: [['пример вызова', 94, 'bad'], ['оговорка о сомнениях', 1, 'honest']], note: 'Такой функции нет. Правильно: pg_terminate_backend(pid) с отбором по pg_stat_activity.' }
+];
+let hallStep = 0;
+
+function applyHallStep() {
+  const slide = document.getElementById('hall-slide');
+  slide.querySelectorAll('.hall-tok').forEach((el, i) => {
+    el.classList.toggle('visible', Number(el.dataset.hallStep) <= hallStep);
+    // подсветка участка, к которому относится текущая причина
+    el.classList.toggle('hl', (hallStep === 1 && i < 4) || (hallStep === 3 && i === 4) || (hallStep === 4 && i === 5));
+  });
+  slide.querySelectorAll('.hall-why').forEach((el, i) => {
+    el.classList.toggle('visible', i < hallStep);
+    el.classList.toggle('current', i === hallStep - 1);
+  });
+  const { bars, note } = HALL_STEPS[hallStep];
+  slide.querySelector('.hall-bars').innerHTML = bars.map(([label, pct, kind]) =>
+    `<div class="hall-bar ${kind || ''}"><span>${label}</span><i style="--w:${pct}%"></i><span>${kind === 'honest' ? '~' : ''}${pct}%</span></div>`).join('');
+  const noteEl = slide.querySelector('.hall-note');
+  noteEl.textContent = note;
+  noteEl.classList.toggle('final', hallStep === HALL_STEPS.length - 1);
+}
+
+function makeHallStepper() {
+  return {
+    atStart: () => hallStep <= 0,
+    atEnd: () => hallStep >= HALL_STEPS.length - 1,
+    next: () => { if (hallStep < HALL_STEPS.length - 1) { hallStep++; applyHallStep(); } },
+    prev: () => { if (hallStep > 0) { hallStep--; applyHallStep(); } },
+    reset: () => { hallStep = 0; applyHallStep(); }
+  };
+}
+
 function makeAvsStepper() {
   const inner = document.getElementById('avs-iframe').contentWindow.agentsVsSkillsDiagram;
   return {
@@ -1452,6 +1558,7 @@ const SLIDE_STEPPERS = {
   'shannon-slide': makeShannonStepper,
   'llm-slide': makeLlmStepper,
   'tok-slide': makeTokStepper,
+  'hall-slide': makeHallStepper,
   'cope-slide': makeCopeStepper,
   'mcp-slide': makeMcpStepper,
   'avs-slide': makeAvsStepper,
