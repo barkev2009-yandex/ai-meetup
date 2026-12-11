@@ -518,7 +518,7 @@
 
   .ctx-cards {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 14px;
     width: min(1000px, 94vw);
   }
@@ -542,6 +542,11 @@
     line-height: 1.45;
     color: #b9c6dc;
   }
+  .ctx-marker { transition: left 0.8s cubic-bezier(.22,.9,.3,1); }
+  .ctx-way { opacity: 0; transform: translateY(8px); transition: opacity 0.45s ease, transform 0.45s ease; }
+  .ctx-way.visible { opacity: 1; transform: none; }
+  .ctx-card-when { margin: 0 0 0.2rem; font-size: 12px; color: #9db0cc; }
+  .ctx-status { min-height: 1.4em; margin: 1rem 0 0; font-size: 15px; color: #8fb4f7; }
   .ctx-card-green .ctx-card-title { color: #7fd6a3; }
   .ctx-card-amber .ctx-card-title { color: #f2b94a; }
   .ctx-card-coral .ctx-card-title { color: #f09a6e; }
@@ -552,7 +557,7 @@
   .ctx-card-red   { border-color: rgba(168,58,58,0.4); background: rgba(168,58,58,0.08); }
 
   @media (max-width: 760px) {
-    .ctx-cards { grid-template-columns: repeat(2, 1fr); }
+    .ctx-cards { grid-template-columns: 1fr; }
   }
 
   .shannon-slide {
@@ -1021,8 +1026,8 @@
   </section>
 
   <section class="slide ctx-zones-slide" data-index="13" id="ctx-zones-slide">
-    <p class="eyebrow">Контекст</p>
-    <h1>Где начинается деградация модели</h1>
+    <p class="eyebrow">Контекст · где начинается деградация</p>
+    <h1>Контекст не резиновый</h1>
     <p class="body ctx-zones-note">Условно: новую сессию стоит начинать в районе <span class="highlight">50 000–100 000 токенов</span>.</p>
 
     <div class="ctx-scale">
@@ -1031,7 +1036,7 @@
         <div class="ctx-zone ctx-zone-amber" style="flex: 3"></div>
         <div class="ctx-zone ctx-zone-coral" style="flex: 3"></div>
         <div class="ctx-zone ctx-zone-red" style="flex: 1"></div>
-        <div class="ctx-marker" style="left:18%"><span>старт новой сессии</span></div>
+        <div class="ctx-marker" style="left:8%"><span>вы здесь</span></div>
       </div>
       <div class="ctx-scale-labels">
         <span style="flex: 2">до ~50-80K</span>
@@ -1042,40 +1047,27 @@
     </div>
 
     <div class="ctx-cards">
-      <div class="ctx-card ctx-card-green">
-        <p class="ctx-card-title">Комфортная зона</p>
-        <p class="ctx-card-desc">Минимум деградации, кэш работает хорошо</p>
+      <div class="ctx-card ctx-card-green ctx-way" data-ctx-step="1">
+        <p class="ctx-card-when">До старта</p>
+        <p class="ctx-card-title">Не грузи лишнее</p>
+        <p class="ctx-card-desc">Короткий AGENTS.md, Skills по запросу</p>
       </div>
-      <div class="ctx-card ctx-card-amber">
-        <p class="ctx-card-title">Рабочая зона</p>
-        <p class="ctx-card-desc">«Забывание середины», но терпимо</p>
+      <div class="ctx-card ctx-card-amber ctx-way" data-ctx-step="2">
+        <p class="ctx-card-when">По ходу</p>
+        <p class="ctx-card-title">Не смешивай темы</p>
+        <p class="ctx-card-desc">Одна задача — одна сессия, выжимки в файлы</p>
       </div>
-      <div class="ctx-card ctx-card-coral">
-        <p class="ctx-card-title">Зона риска</p>
-        <p class="ctx-card-desc">Рост галлюцинаций, путаница деталей из середины</p>
-      </div>
-      <div class="ctx-card ctx-card-red">
-        <p class="ctx-card-title">Край окна</p>
-        <p class="ctx-card-desc">Работает, но recall ощутимо проседает</p>
+      <div class="ctx-card ctx-card-coral ctx-way" data-ctx-step="4">
+        <p class="ctx-card-when">Разрослось</p>
+        <p class="ctx-card-title">Начинай заново</p>
+        <p class="ctx-card-desc">Сводка и новая сессия или компакция</p>
       </div>
     </div>
+    <p class="ctx-status" aria-live="polite">Контекст пока пуст</p>
     <p class="body ctx-zones-footnote">Ориентир по наблюдениям, не измеренная константа — зависит от модели и задачи. «700K-1M» бывает только у моделей с расширенным окном. В агентном режиме счёт идёт быстрее: один файл или дифф — уже 20-30K токенов.</p>
   </section>
 
-  <section class="slide" data-index="14">
-    <p class="eyebrow">Решения</p>
-    <h1>Как бороться?</h1>
-    <div class="body">
-      <ul>
-        <li>Артефакты для долговременного хранения информации</li>
-        <li>Чистка контекста / суммаризация диалога</li>
-        <li>RAG-подход — поиск по векторной БД, срабатывает до фазы трансформера</li>
-        <li>AGENTS.md / Skills</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="slide slide-wide" data-index="15" id="cva-slide">
+  <section class="slide slide-wide" data-index="14" id="cva-slide">
     <div class="split-row">
       <div class="split-left">
         <p class="eyebrow">Понятия</p>
@@ -1088,12 +1080,12 @@
     </div>
   </section>
 
-  <section class="slide" data-index="16">
+  <section class="slide" data-index="15">
     <p class="eyebrow">Реклама</p>
     <h1>Welcome to Unicraft!</h1>
   </section>
 
-  <section class="slide thanks-slide" id="thanks-slide" data-index="17">
+  <section class="slide thanks-slide" id="thanks-slide" data-index="16">
     <div class="thanks-bg">
       <svg class="neuro-svg" viewBox="0 0 760 420" preserveAspectRatio="none" aria-hidden="true">
         <line data-from="n0" data-to="n12"/>
@@ -1540,6 +1532,36 @@ function makeHallStepper() {
   };
 }
 
+// ctx-zones-slide: шаг двигает маркер «вы здесь» и открывает приёмы.
+const CTX_STEPS = [
+  [8, 'Контекст пока пуст'],
+  [16, 'Приём не отбрасывает назад, а замедляет рост'],
+  [34, 'Растём медленнее, пока тема одна'],
+  [72, 'Задача затянулась: зона риска'],
+  [14, 'Новая сессия со сводкой: снова в зелёной зоне']
+];
+let ctxStep = 0;
+
+function applyCtxStep() {
+  const slide = document.getElementById('ctx-zones-slide');
+  const [left, status] = CTX_STEPS[ctxStep];
+  slide.querySelector('.ctx-marker').style.left = left + '%';
+  slide.querySelector('.ctx-status').textContent = status;
+  slide.querySelectorAll('.ctx-way').forEach(el => {
+    el.classList.toggle('visible', Number(el.dataset.ctxStep) <= ctxStep);
+  });
+}
+
+function makeCtxStepper() {
+  return {
+    atStart: () => ctxStep <= 0,
+    atEnd: () => ctxStep >= CTX_STEPS.length - 1,
+    next: () => { if (ctxStep < CTX_STEPS.length - 1) { ctxStep++; applyCtxStep(); } },
+    prev: () => { if (ctxStep > 0) { ctxStep--; applyCtxStep(); } },
+    reset: () => { ctxStep = 0; applyCtxStep(); }
+  };
+}
+
 function makeAvsStepper() {
   const inner = document.getElementById('avs-iframe').contentWindow.agentsVsSkillsDiagram;
   return {
@@ -1560,6 +1582,7 @@ const SLIDE_STEPPERS = {
   'tok-slide': makeTokStepper,
   'hall-slide': makeHallStepper,
   'cope-slide': makeCopeStepper,
+  'ctx-zones-slide': makeCtxStepper,
   'mcp-slide': makeMcpStepper,
   'avs-slide': makeAvsStepper,
   'cva-slide': makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram'),
