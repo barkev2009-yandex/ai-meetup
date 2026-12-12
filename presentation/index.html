@@ -788,6 +788,51 @@
   @media (prefers-reduced-motion: reduce) {
     .thanks-badge .spark { animation: none; }
   }
+
+  /* ===== Слайд «Нарабатывайте харнесс» (hz-slide) ===== */
+  .hz-text {
+    font-size: clamp(18px, 2vw, 26px);
+    color: #b9c6dc;
+    margin: 0 0 1rem;
+    min-height: 1.6em;
+  }
+  .hz-text { display: flex; flex-direction: column; align-items: center; gap: 0.15em; min-height: 3.2em; }
+  .hz-text .hz-reveal { display: block; }
+  .hz-text .hz-accent { color: #e8a085; }
+  .hz-reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.3,.8,.3,1);
+  }
+  svg .hz-reveal { transform-box: fill-box; transform-origin: center; transform: scale(0.6); transition-duration: 0.7s; }
+  .hz-reveal.visible { opacity: 1; transform: none; }
+  .hz-svg { width: min(92vw, calc((100vh - 18rem) * 3.2)); height: auto; }
+  .hz-lb { font-size: 12px; font-family: 'Inter', sans-serif; text-anchor: middle; pointer-events: none; }
+
+  /* ===== Слайд «Welcome to Unicraft!»: ковёр (rug-slide) ===== */
+  .rug-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rug-link { display: block; width: min(88vw, calc((100vh - 9rem) * 1.86)); }
+  .rug-link svg { display: block; width: 100%; height: auto; }
+  .rug-ch { animation: rug-chase 6s linear infinite; }
+  .rug-tw { animation: rug-tw 4s ease-in-out infinite; }
+  .rug-sh { animation: rug-sh 7s ease-in-out infinite; }
+  .rug-mb { animation: rug-mb 3s linear infinite; }
+  .rug-px { animation: rug-px 5s ease-in-out infinite; }
+  .rug-ro { transform-box: fill-box; transform-origin: center; animation: rug-ro 50s linear infinite; }
+  .rug-ro2 { transform-box: fill-box; transform-origin: center; animation: rug-ro 36s linear infinite reverse; }
+  .rug-sw { animation: rug-sw 9s ease-in-out infinite; }
+  @keyframes rug-chase { 0%,100% { opacity: .45; } 6% { opacity: 1; } 20% { opacity: .45; } }
+  @keyframes rug-tw { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes rug-sh { 0%,100% { fill: #56603f; } 50% { fill: #2f5f63; } }
+  @keyframes rug-mb { to { stroke-dashoffset: -14; } }
+  @keyframes rug-px { 0%,100% { opacity: .05; } 50% { opacity: .55; } }
+  @keyframes rug-ro { to { transform: rotate(360deg); } }
+  @keyframes rug-sw { 0% { transform: translateX(-200px) skewX(-20deg); } 55%,100% { transform: translateX(720px) skewX(-20deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .rug-ch, .rug-tw, .rug-sh, .rug-mb, .rug-px, .rug-ro, .rug-ro2, .rug-sw { animation: none; }
+    .rug-ch, .rug-tw, .rug-px { opacity: .8; }
+    .hz-reveal { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -1080,12 +1125,32 @@
     </div>
   </section>
 
-  <section class="slide" data-index="15">
-    <p class="eyebrow">Реклама</p>
-    <h1>Welcome to Unicraft!</h1>
+  <section class="slide hz-slide" data-index="15" id="hz-slide">
+    <p class="eyebrow">Харнесс</p>
+    <h1>Нарабатывайте харнесс</h1>
+    <p class="hz-text">
+      <span class="hz-reveal" data-hz-step="1">Модель одна на всех.</span>
+      <span class="hz-reveal hz-accent" data-hz-step="2">Разница в том, что вокруг неё.</span>
+    </p>
+    <svg class="hz-svg" viewBox="0 0 640 200" role="img" aria-label="Три одинаковые модели, каждая окружена своим концентричным кругом харнесса другого цвета">
+      <g class="hz-reveal" data-hz-step="2" style="transition-delay:0s"><circle cx="110" cy="100" r="86" fill="#1D9E75" fill-opacity=".16" stroke="#1D9E75" stroke-width="1.5"/><text class="hz-lb" x="110" y="41" fill="#f3f6fc">харнесс</text></g>
+      <g class="hz-reveal" data-hz-step="2" style="transition-delay:.2s"><circle cx="320" cy="100" r="86" fill="#7F77DD" fill-opacity=".16" stroke="#7F77DD" stroke-width="1.5"/><text class="hz-lb" x="320" y="41" fill="#f3f6fc">харнесс</text></g>
+      <g class="hz-reveal" data-hz-step="2" style="transition-delay:.4s"><circle cx="530" cy="100" r="86" fill="#EF9F27" fill-opacity=".16" stroke="#EF9F27" stroke-width="1.5"/><text class="hz-lb" x="530" y="41" fill="#f3f6fc">харнесс</text></g>
+      <g class="hz-reveal" data-hz-step="1"><circle cx="110" cy="100" r="40" fill="#18233a" stroke="rgba(146,180,230,.65)" stroke-width="1.5"/><text class="hz-lb" x="110" y="104" fill="#e4e9f2">модель</text></g>
+      <g class="hz-reveal" data-hz-step="1" style="transition-delay:.1s"><circle cx="320" cy="100" r="40" fill="#18233a" stroke="rgba(146,180,230,.65)" stroke-width="1.5"/><text class="hz-lb" x="320" y="104" fill="#e4e9f2">модель</text></g>
+      <g class="hz-reveal" data-hz-step="1" style="transition-delay:.2s"><circle cx="530" cy="100" r="40" fill="#18233a" stroke="rgba(146,180,230,.65)" stroke-width="1.5"/><text class="hz-lb" x="530" y="104" fill="#e4e9f2">модель</text></g>
+    </svg>
   </section>
 
-  <section class="slide thanks-slide" id="thanks-slide" data-index="16">
+  <section class="slide rug-slide" data-index="16" id="unicraft-slide">
+    <p class="eyebrow">Что дальше</p>
+    <h1 class="rug-h1">Welcome to Unicraft!</h1>
+    <a class="rug-link" href="https://caseplatform.unicraft.org/admin/courses/6bab50f4-d074-4330-96bf-1a48f18f5187" target="_blank" rel="noopener" aria-label="Открыть курс в Unicraft">
+      <svg id="rug-svg" viewBox="0 0 640 344" role="img" aria-label="Ковёр с надписью Welcome to Unicraft"></svg>
+    </a>
+  </section>
+
+  <section class="slide thanks-slide" id="thanks-slide" data-index="17">
     <div class="thanks-bg">
       <svg class="neuro-svg" viewBox="0 0 760 420" preserveAspectRatio="none" aria-hidden="true">
         <line data-from="n0" data-to="n12"/>
@@ -1147,6 +1212,7 @@
   <div id="progress"></div>
 </div>
 
+<script src="unicraft-rug.js"></script>
 <script>
 const slides = Array.from(document.querySelectorAll('.slide'));
 
@@ -1448,6 +1514,28 @@ function makeTokStepper() {
   };
 }
 
+// hz-slide («Нарабатывайте харнесс»): накопительный степпер, как у tok-slide.
+// Шаг 1 — три одинаковые «модели» и первая фраза, шаг 2 — кольца «харнесс» и вторая фраза.
+const hzRevealEls = Array.from(document.querySelectorAll('#hz-slide .hz-reveal'));
+const HZ_TOTAL_STEPS = Math.max(0, ...hzRevealEls.map(el => parseInt(el.dataset.hzStep, 10)));
+let hzStep = 0;
+
+function applyHzStep() {
+  hzRevealEls.forEach(el => {
+    el.classList.toggle('visible', parseInt(el.dataset.hzStep, 10) <= hzStep);
+  });
+}
+
+function makeHzStepper() {
+  return {
+    atStart: () => hzStep <= 0,
+    atEnd: () => hzStep >= HZ_TOTAL_STEPS,
+    next: () => { if (hzStep < HZ_TOTAL_STEPS) { hzStep++; applyHzStep(); } },
+    prev: () => { if (hzStep > 0) { hzStep--; applyHzStep(); } },
+    reset: () => { hzStep = 0; applyHzStep(); }
+  };
+}
+
 // cope-slide: накопительный степпер, как у tok-slide, но всего два шага,
 // каждый навешен на блок-контейнер целиком (.cope-left / .cope-right),
 // а не на отдельные li внутри — поэтому каждая стрелка раскрывает целую
@@ -1583,6 +1671,7 @@ const SLIDE_STEPPERS = {
   'hall-slide': makeHallStepper,
   'cope-slide': makeCopeStepper,
   'ctx-zones-slide': makeCtxStepper,
+  'hz-slide': makeHzStepper,
   'mcp-slide': makeMcpStepper,
   'avs-slide': makeAvsStepper,
   'cva-slide': makeExpandStepper('cva-slide', 'cva-iframe', 'chatbotVsAgentDiagram'),
@@ -1616,6 +1705,8 @@ function slideFromHash() {
 let current = slideFromHash();
 let suppressHashHandler = false;
 
+let lastActiveId = null;
+
 function render() {
   slides.forEach((s, i) => {
     s.classList.remove('active', 'prev', 'next');
@@ -1623,6 +1714,10 @@ function render() {
     else if (i === current - 1) s.classList.add('prev');
     else if (i === current + 1) s.classList.add('next');
   });
+  // Ковёр разворачивается из рулона каждый раз, когда слайд только что появился
+  const activeId = slides[current].id;
+  if (activeId === 'unicraft-slide' && lastActiveId !== 'unicraft-slide' && window.UnicraftRug) window.UnicraftRug.play();
+  lastActiveId = activeId;
   document.getElementById('slide-counter').textContent = `${current + 1} / ${slides.length}`;
   dotEls.forEach((d, i) => {
     d.classList.toggle('done', i < current);
