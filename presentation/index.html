@@ -421,6 +421,21 @@
     transition: opacity 0.5s ease, transform 0.5s ease;
   }
   .mcp-tools-note.visible { opacity: 1; transform: translateY(0); }
+  .mcp-vs {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .mcp-vs.visible { opacity: 1; transform: translateY(0); }
+  .mcp-vs-item { padding: 0.65rem 1rem; border-radius: 10px; font-size: 14px; color: #b9c6dc; }
+  .mcp-vs-item b { display: block; font-size: 17px; font-weight: 600; margin-bottom: 2px; }
+  .mcp-vs-skill { background: rgba(93,202,165,0.1); }
+  .mcp-vs-skill b { color: #5dcaa5; }
+  .mcp-vs-tool { background: rgba(216,90,48,0.14); }
+  .mcp-vs-tool b { color: #f0997b; }
   .split-right iframe {
     width: 100%;
     height: 100%;
@@ -1057,6 +1072,10 @@
           <p class="mcp-def-text">Протокол для стандартизации взаимодействия ИИ-ассистентов с внешними системами.</p>
         </div>
         <p class="body mcp-tools-note">Каждый MCP-сервер предоставляет <span class="highlight">MCP-инструменты</span> — вызываемые действия с чётким описанием.</p>
+        <div class="mcp-vs">
+          <div class="mcp-vs-item mcp-vs-skill"><b>Skill — как делать</b>Инструкция, по которой идёт сама модель</div>
+          <div class="mcp-vs-item mcp-vs-tool"><b>MCP-тул — чем делать</b>Действие во внешней системе с результатом</div>
+        </div>
       </div>
       <div class="split-right">
         <iframe id="mcp-iframe" src="../mcp/?embed=1" title="Архитектура MCP: пошаговая диаграмма"></iframe>
@@ -1287,19 +1306,23 @@ const dotEls = slides.map((_, i) => {
 const mcpSlideEl = document.getElementById('mcp-slide');
 const mcpToolsNoteEl = document.querySelector('.mcp-tools-note');
 let mcpNoteShown = false;
+const mcpVsEl = document.querySelector('.mcp-vs');
+let mcpVsShown = false;
 
 function makeMcpStepper() {
   const inner = document.getElementById('mcp-iframe').contentWindow.mcpDiagram;
   const expanded = () => mcpSlideEl.classList.contains('expanded');
   return {
     atStart: () => !expanded(),
-    atEnd: () => expanded() && inner.atEnd() && mcpNoteShown,
+    atEnd: () => expanded() && inner.atEnd() && mcpVsShown,
     next: () => {
       if (!expanded()) { mcpSlideEl.classList.add('expanded'); return; }
+      if (mcpNoteShown) { mcpVsShown = true; mcpVsEl.classList.add('visible'); inner.showSkill(true); return; }
       if (inner.atEnd()) { mcpNoteShown = true; mcpToolsNoteEl.classList.add('visible'); return; }
       inner.next();
     },
     prev: () => {
+      if (mcpVsShown) { mcpVsShown = false; mcpVsEl.classList.remove('visible'); inner.showSkill(false); return; }
       if (expanded() && mcpNoteShown) { mcpNoteShown = false; mcpToolsNoteEl.classList.remove('visible'); return; }
       if (expanded() && inner.atStart()) { mcpSlideEl.classList.remove('expanded'); return; }
       inner.prev();
@@ -1308,6 +1331,8 @@ function makeMcpStepper() {
       mcpSlideEl.classList.remove('expanded');
       mcpNoteShown = false;
       mcpToolsNoteEl.classList.remove('visible');
+      mcpVsShown = false;
+      mcpVsEl.classList.remove('visible');
       inner.reset();
     }
   };

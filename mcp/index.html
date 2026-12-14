@@ -48,6 +48,14 @@
   .step { opacity: 0; transition: opacity 0.5s ease; }
   .step.visible { opacity: 1; }
 
+  .skill { opacity: 0; transition: opacity 0.5s ease; }
+  .skill.visible { opacity: 1; }
+  .skill-card { fill: rgba(93,202,165,0.08); stroke: #5dcaa5; stroke-dasharray: 5 4; }
+  text.skill-title { fill: #5dcaa5; }
+  .skill-line rect { fill: transparent; stroke: transparent; }
+  .node rect, .skill-line rect { transition: fill 0.3s ease, stroke 0.3s ease; }
+  .hot rect, rect.hot { fill: rgba(239,159,39,0.22); stroke: #EF9F27; stroke-width: 2px; }
+
   .nav-row { display: flex; align-items: center; justify-content: center; gap: 1.2rem; margin-top: 1rem; }
   body.embed .nav-row { display: none; }
   .nav-btn {
@@ -98,7 +106,7 @@
 <g class="step node c-blue" data-step="3a">
 <rect x="430" y="95" width="104" height="26" rx="13" stroke-width="0.5"/>
 <text class="ts" x="482" y="108" text-anchor="middle">read_file</text>
-<rect x="542" y="95" width="108" height="26" rx="13" stroke-width="0.5"/>
+<rect id="tool-write" x="542" y="95" width="108" height="26" rx="13" stroke-width="0.5"/>
 <text class="ts" x="596" y="108" text-anchor="middle">write_file</text>
 </g>
 
@@ -108,7 +116,7 @@
 <text class="th" x="540" y="220" text-anchor="middle">MCP-сервер: БД</text>
 </g>
 <g class="step node c-blue" data-step="3b">
-<rect x="430" y="251" width="104" height="26" rx="13" stroke-width="0.5"/>
+<rect id="tool-query" x="430" y="251" width="104" height="26" rx="13" stroke-width="0.5"/>
 <text class="ts" x="482" y="264" text-anchor="middle">run_query</text>
 <rect x="542" y="251" width="108" height="26" rx="13" stroke-width="0.5"/>
 <text class="ts" x="596" y="264" text-anchor="middle">insert_row</text>
@@ -124,6 +132,14 @@
 <text class="ts" x="482" y="420" text-anchor="middle">web_search</text>
 <rect x="542" y="407" width="108" height="26" rx="13" stroke-width="0.5"/>
 <text class="ts" x="596" y="420" text-anchor="middle">fetch_page</text>
+</g>
+
+<g class="skill" id="skill-card">
+<rect class="skill-card" x="40" y="302" width="220" height="134" rx="12" stroke-width="1"/>
+<text class="th skill-title" x="56" y="325">SKILL.md: отчёт</text>
+<g class="skill-line" id="skill-1"><rect x="52" y="336" width="196" height="28" rx="6"/><text class="ts" x="62" y="354">1. Выбрать данные из БД</text></g>
+<g class="skill-line" id="skill-2"><rect x="52" y="368" width="196" height="28" rx="6"/><text class="ts" x="62" y="386">2. Проверить и свести</text></g>
+<g class="skill-line" id="skill-3"><rect x="52" y="400" width="196" height="28" rx="6"/><text class="ts" x="62" y="418">3. Сохранить в файл</text></g>
 </g>
 
 <g class="step" data-step="3c" id="dots-group">
@@ -211,6 +227,26 @@ function render() {
   }
 }
 
+const SKILL_SEQUENCE = [['skill-1', 'tool-query'], ['skill-2'], ['skill-3', 'tool-write']];
+const skillCard = document.getElementById('skill-card');
+let skillTimer = null;
+
+function highlight(ids) {
+  SKILL_SEQUENCE.flat().forEach(id => document.getElementById(id).classList.toggle('hot', ids.includes(id)));
+}
+
+function showSkill(on) {
+  clearTimeout(skillTimer);
+  highlight([]);
+  skillCard.classList.toggle('visible', on);
+  if (!on) return;
+  const run = i => {
+    highlight(SKILL_SEQUENCE[i % SKILL_SEQUENCE.length]);
+    skillTimer = setTimeout(() => run(i + 1), 1500);
+  };
+  skillTimer = setTimeout(() => run(0), 600);
+}
+
 function goTo(step, { auto = false } = {}) {
   if (!auto) clearAutoAdvance();
   current = step;
@@ -235,7 +271,7 @@ function prev() {
   const idx = stepIndex(current);
   if (idx > 0) goTo(STEPS[idx - 1]);
 }
-function reset() { goTo(STEPS[0]); }
+function reset() { showSkill(false); goTo(STEPS[0]); }
 function atStart() { return stepIndex(current) <= 0; }
 function atEnd() { return stepIndex(current) >= STEPS.length - 1; }
 
@@ -246,7 +282,7 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
   document.body.classList.add('embed');
 }
 
-window.mcpDiagram = { next, prev, reset, atStart, atEnd };
+window.mcpDiagram = { next, prev, reset, atStart, atEnd, showSkill };
 
 // Forward slide-navigation keys to the parent presentation: keydown inside
 // this iframe never bubbles out on its own (separate browsing context).
