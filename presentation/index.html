@@ -804,6 +804,10 @@
     .thanks-badge .spark { animation: none; }
   }
 
+  /* ===== Бенчмарк моделей (bench-slide): вся страница ../benchmark/ в iframe ===== */
+  .bench-slide { padding: 1rem 2vw 4.5rem; }
+  .bench-slide iframe { width: 100%; height: 100%; border: 0; }
+
   /* ===== Слайд «Нарабатывайте харнесс» (hz-slide) ===== */
   .hz-text {
     font-size: clamp(18px, 2vw, 26px);
@@ -1198,7 +1202,12 @@
     </div>
   </section>
 
-  <section class="slide hz-slide" data-index="16" id="hz-slide">
+  <section class="slide bench-slide" data-index="16" id="bench-slide">
+    <h1 class="rug-h1">Модели на реальных задачах</h1>
+    <iframe id="bench-iframe" src="../benchmark/?embed=1" title="Сравнение моделей на реальных задачах: пошаговый разбор"></iframe>
+  </section>
+
+  <section class="slide hz-slide" data-index="17" id="hz-slide">
     <p class="eyebrow">Харнесс</p>
     <h1>Нарабатывайте харнесс</h1>
     <p class="hz-text">
@@ -1215,7 +1224,7 @@
     </svg>
   </section>
 
-  <section class="slide rug-slide" data-index="17" id="unicraft-slide">
+  <section class="slide rug-slide" data-index="18" id="unicraft-slide">
     <p class="eyebrow">Что дальше</p>
     <h1 class="rug-h1">Welcome to Unicraft!</h1>
     <a class="rug-link" href="https://caseplatform.unicraft.org/admin/courses/6bab50f4-d074-4330-96bf-1a48f18f5187" target="_blank" rel="noopener" aria-label="Открыть курс в Unicraft">
@@ -1223,7 +1232,7 @@
     </a>
   </section>
 
-  <section class="slide thanks-slide" id="thanks-slide" data-index="18">
+  <section class="slide thanks-slide" id="thanks-slide" data-index="19">
     <div class="thanks-bg">
       <svg class="neuro-svg" viewBox="0 0 760 420" preserveAspectRatio="none" aria-hidden="true">
         <line data-from="n0" data-to="n12"/>
@@ -1615,6 +1624,18 @@ function makeHzStepper() {
   };
 }
 
+// bench-slide: степпер живёт внутри iframe (../benchmark/)
+function makeBenchStepper() {
+  const inner = document.getElementById('bench-iframe').contentWindow.benchmarkDiagram;
+  return {
+    atStart: () => inner.atStart(),
+    atEnd: () => inner.atEnd(),
+    next: () => inner.next(),
+    prev: () => inner.prev(),
+    reset: () => inner.reset()
+  };
+}
+
 // plane-slide: три состояния (мотор, аппараты, пустой чертёж) через класс s0..s2
 const PLANE_TOTAL_STEPS = 2;
 let planeStep = 0;
@@ -1769,6 +1790,7 @@ const SLIDE_STEPPERS = {
   'hall-slide': makeHallStepper,
   'cope-slide': makeCopeStepper,
   'ctx-zones-slide': makeCtxStepper,
+  'bench-slide': makeBenchStepper,
   'hz-slide': makeHzStepper,
   'plane-slide': makePlaneStepper,
   'mcp-slide': makeMcpStepper,
