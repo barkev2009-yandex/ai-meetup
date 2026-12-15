@@ -75,6 +75,7 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
   }
   /* ===== Корпоративный стиль ФИС: синий #104f99, оранжевый #ee6a23, белый ===== */
   :root {
+    --u: 1; /* масштаб контента: 1 на 1366×768, растёт на больших экранах (задаётся в JS) */
     --fis-blue: #104f99;
     --fis-orange: #ee6a23;
   }
@@ -193,10 +194,14 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
   #mcp-slide.expanded .split-right,
   #cva-slide.expanded .split-right,
   #additive-editor-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
-  .avs-frame { height: min(560px, 74vh); }
-  .pe-frame { height: min(600px, 68vh); width: min(1180px, 96vw); }
-  .cm-frame { height: min(680px, 72vh); width: min(1180px, 96vw); }
-  #additive-editor-slide .split-right iframe { height: min(640px, 76vh); }
+  /* Размеры заданы для 1366×768 и умножаются на --u через zoom */
+  .avs-frame { zoom: var(--u); width: min(1100px, calc(94vw / var(--u))); height: min(560px, calc(74vh / var(--u))); }
+  .pe-frame { zoom: var(--u); height: min(522px, calc(68vh / var(--u))); width: min(1180px, calc(96vw / var(--u))); }
+  .cm-frame { zoom: var(--u); height: min(553px, calc(72vh / var(--u))); width: min(1180px, calc(96vw / var(--u))); }
+  #additive-editor-slide .split-row { zoom: var(--u); flex: none; width: 100%; height: calc((100vh - 3.5rem) / var(--u)); }
+  #additive-editor-slide .split-right { margin-left: calc(3vw / var(--u)); }
+  #additive-editor-slide.expanded .split-right { width: calc(100% - 460px - 3vw / var(--u)); }
+  #additive-editor-slide .split-right iframe { height: min(584px, calc(76vh / var(--u))); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal).
      justify-content:center overrides .slide-wide's flex-start so the slide
@@ -208,7 +213,7 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
      roughly #nav's visual footprint to compensate, and the positive
      margin-top keeps it clear of #back-link at the same time. */
   #tok-slide { justify-content: center; }
-  #tok-slide .split-row { align-items: flex-start; justify-content: center; max-width: min(1400px, 94vw); width: 100%; margin: 22px auto -40px; }
+  #tok-slide .split-row { zoom: var(--u); flex: none; align-items: flex-start; justify-content: center; max-width: calc(94vw / var(--u)); width: 100%; margin: 22px auto 40px; }
   #tok-slide .split-left {
     margin-left: 0;
     width: min(600px, 48%);
@@ -222,9 +227,9 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
     opacity: 1;
     height: auto;
     align-self: flex-start;
-    margin-left: 4vw;
+    margin-left: calc(4vw / var(--u));
   }
-  #tok-slide .tok-frame { width: 100%; height: min(540px, 74vh); }
+  #tok-slide .tok-frame { width: 100%; height: min(540px, calc(74vh / var(--u))); }
   #tok-slide .tok-frame-note {
     font-size: 12px;
     color: #76839c;
@@ -346,7 +351,7 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
      «печатается» кусками, распределения вероятностей условные. */
   #hall-slide { justify-content: center; }
   #hall-slide h1 { margin-bottom: 1.4rem; }
-  .hall-row { display: flex; gap: 3vw; width: min(1200px, 94vw); text-align: left; margin-bottom: 56px; }
+  .hall-row { zoom: var(--u); display: flex; gap: calc(3vw / var(--u)); width: min(1200px, calc(94vw / var(--u))); text-align: left; margin-bottom: 56px; }
   .hall-left { flex: 1.5; min-width: 0; }
   .hall-right { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
   .hall-card { background: #0d243d; border: 0.5px solid rgba(146,180,230,0.25); border-radius: 12px; padding: 0.8rem 1.1rem; }
@@ -400,8 +405,10 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
   #cope-slide .split-row {
     align-items: center;
     justify-content: center;
-    gap: 4vw;
-    max-width: min(1300px, 94vw);
+    zoom: var(--u);
+    flex: none;
+    gap: calc(4vw / var(--u));
+    max-width: min(1300px, calc(94vw / var(--u)));
     width: 100%;
   }
   #cope-slide .cope-left { flex: none; width: min(520px, 50%); min-width: 0; text-align: left; }
@@ -1985,6 +1992,12 @@ function toggleFullscreen() {
   requestAnimationFrame(tick);
 })();
 
+function setUiScale() {
+  const u = Math.max(1, Math.min(window.innerWidth / 1366, window.innerHeight / 768));
+  document.documentElement.style.setProperty('--u', u.toFixed(3));
+}
+window.addEventListener('resize', setUiScale);
+setUiScale();
 applyTokStep();
 applyCopeStep();
 render();
