@@ -9,7 +9,7 @@
   html, body { height: 100%; }
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-    background: #0d1420;
+    background: #091d34;
     color: #e4e9f2;
     margin: 0;
     padding: 1.5rem 2rem;
@@ -31,7 +31,7 @@
     text-decoration: none;
     margin-bottom: 0.75rem;
   }
-  .back-link:hover { color: #8fb4f7; }
+  .back-link:hover { color: #8dbdf3; }
   body.embed .back-link { display: none; }
 
   h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin: 0 0 0.75rem; color: #eef2f9; letter-spacing: -0.01em; }
@@ -44,14 +44,14 @@
     font-family: 'Space Grotesk', sans-serif;
     font-size: 24px;
     font-weight: 600;
-    background: rgba(91,141,239,0.16);
+    background: rgba(79,147,224,0.16);
     border: 1.5px solid rgba(146,180,230,0.55);
     border-radius: 14px;
     padding: 0.85rem 1.3rem;
     color: #eef2f9;
     flex: 1;
     min-width: 0;
-    box-shadow: 0 4px 20px rgba(91,141,239,0.12);
+    box-shadow: 0 4px 20px rgba(79,147,224,0.12);
   }
   body.embed .prompt-box { font-size: 19px; padding: 0.65rem 1rem; }
   .prompt-box .blank {
@@ -59,8 +59,8 @@
     min-width: 76px;
     padding: 3px 12px;
     border-radius: 8px;
-    background: #5b8def;
-    color: #0d1420;
+    background: #4f93e0;
+    color: #091d34;
     font-weight: 700;
   }
 
@@ -72,14 +72,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #5b8def;
+    background: #4f93e0;
     border: none;
-    color: #0d1420;
+    color: #091d34;
     cursor: pointer;
-    box-shadow: 0 2px 14px rgba(91,141,239,0.4);
+    box-shadow: 0 2px 14px rgba(79,147,224,0.4);
     transition: transform 0.15s ease, background 0.15s ease;
   }
-  #btn-sample:hover { background: #7aa3f3; transform: scale(1.06); }
+  #btn-sample:hover { background: #7fb2ee; transform: scale(1.06); }
   #btn-sample:active { transform: scale(0.96); }
   #btn-sample svg { width: 22px; height: 22px; }
   body.embed #btn-sample { width: 44px; height: 44px; }
@@ -98,7 +98,7 @@
   .controls-row { display: flex; align-items: center; gap: 14px; margin-bottom: 0.8rem; flex-wrap: wrap; }
   .temp-group { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
   label { font-size: 14px; color: #9db0cc; white-space: nowrap; }
-  input[type=range] { width: 130px; accent-color: #5b8def; height: 18px; }
+  input[type=range] { width: 130px; accent-color: #4f93e0; height: 18px; }
   #tempOut { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; min-width: 32px; }
 
   .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -113,8 +113,8 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  .mode-btn:hover { background: rgba(91,141,239,0.12); }
-  .mode-btn.active { background: #5b8def; color: #0d1420; border-color: #5b8def; }
+  .mode-btn:hover { background: rgba(79,147,224,0.12); }
+  .mode-btn.active { background: #4f93e0; color: #091d34; border-color: #4f93e0; }
 
   .chart-wrap { position: relative; flex: 1; min-height: 160px; margin-bottom: 0.6rem; }
   #note { font-size: 13px; color: #9db0cc; margin: 0; line-height: 1.4; }
@@ -199,7 +199,7 @@
 <script>
 const tokens = ['школу','магазин','кино','парк','лес','гости','запой','туалет'];
 const logits = [4.2, 3.9, 3.1, 2.8, 1.9, 1.5, 0.8, 0.3];
-const colors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#73d279', '#6250d6', '#e34948'];
+const colors = ['#2a78d6', '#ee6a23', '#1baf7a', '#eda100', '#e87ba4', '#73d279', '#6250d6', '#e34948'];
 const rouletteColors = colors;
 
 function softmax(xs, temp) {
@@ -254,7 +254,7 @@ let chart = new Chart(ctx, {
     responsive: true, maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      y: { min: 0, max: 1, ticks: { color: '#9db0cc', font: { size: 12 }, callback: v => (v*100).toFixed(0)+'%' }, grid: { color: '#1f2c3f' } },
+      y: { min: 0, max: 1, ticks: { color: '#9db0cc', font: { size: 12 }, callback: v => (v*100).toFixed(0)+'%' }, grid: { color: '#1b3d64' } },
       x: { ticks: { color: '#9db0cc', font: { size: 12 } }, grid: { display: false } }
     }
   }

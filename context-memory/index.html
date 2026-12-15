@@ -9,7 +9,7 @@
   html, body { height: 100%; }
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-    background: #0d1420;
+    background: #091d34;
     color: #e4e9f2;
     margin: 0;
     padding: 1.5rem 2rem;
@@ -31,7 +31,7 @@
     text-decoration: none;
     margin-bottom: 0.75rem;
   }
-  .back-link:hover { color: #8fb4f7; }
+  .back-link:hover { color: #8dbdf3; }
   body.embed .back-link { display: none; }
 
   h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin: 0 0 0.9rem; color: #eef2f9; letter-spacing: -0.01em; }
@@ -43,7 +43,7 @@
   .stat-row { display: flex; gap: 10px; }
   .stat-card {
     flex: 1;
-    background: rgba(91,141,239,0.08);
+    background: rgba(79,147,224,0.08);
     border: 0.5px solid rgba(146,180,230,0.25);
     border-radius: 10px;
     padding: 0.55rem 0.8rem;
@@ -64,8 +64,8 @@
   .ctx-seg { position: absolute; top: 0; bottom: 0; transition: left 0.5s cubic-bezier(.4,0,.2,1), width 0.5s cubic-bezier(.4,0,.2,1); }
   .ctx-seg-sys   { left: 0; background: rgba(157,176,204,0.35); }
   .ctx-seg-mcp   { background: #9b7fd4; opacity: 0.8; }
-  .ctx-seg-hist  { background: #5b8def; opacity: 0.75; }
-  .ctx-seg-tools { background: #e07a4a; opacity: 0.8; }
+  .ctx-seg-hist  { background: #4f93e0; opacity: 0.75; }
+  .ctx-seg-tools { background: #f58245; opacity: 0.8; }
 
   .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #9db0cc; margin: 6px 0 0; }
   .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
@@ -84,9 +84,9 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  .mode-btn:hover { background: rgba(91,141,239,0.12); }
-  .mode-btn.primary { background: #5b8def; color: #0d1420; border-color: #5b8def; font-weight: 500; }
-  .mode-btn.primary:hover { background: #7aa3f3; }
+  .mode-btn:hover { background: rgba(79,147,224,0.12); }
+  .mode-btn.primary { background: #4f93e0; color: #091d34; border-color: #4f93e0; font-weight: 500; }
+  .mode-btn.primary:hover { background: #7fb2ee; }
 
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; flex: 1; min-height: 0; }
   .col { display: flex; flex-direction: column; min-height: 0; }
@@ -98,7 +98,7 @@
   #curve-svg { aspect-ratio: 320 / 180; }
 
   .readout { font-size: 13px; color: #d7e0f0; margin-top: 6px; }
-  .readout b { color: #8fb4f7; font-weight: 500; }
+  .readout b { color: #8dbdf3; font-weight: 500; }
 
   svg text.axis { font-size: 11px; fill: #9db0cc; font-family: 'Inter', sans-serif; }
 
@@ -169,8 +169,8 @@
       <div class="legend">
         <span><span class="legend-dot" style="background:rgba(157,176,204,0.6)"></span>Системный промпт / AGENTS.md</span>
         <span><span class="legend-dot" style="background:#9b7fd4"></span>Описания MCP-серверов</span>
-        <span><span class="legend-dot" style="background:#5b8def"></span>История диалога</span>
-        <span><span class="legend-dot" style="background:#e07a4a"></span>Файлы / результаты инструментов</span>
+        <span><span class="legend-dot" style="background:#4f93e0"></span>История диалога</span>
+        <span><span class="legend-dot" style="background:#f58245"></span>Файлы / результаты инструментов</span>
       </div>
       <p class="overflow-tag" id="overflow-tag"></p>
     </div>
@@ -202,7 +202,7 @@
           <line x1="34" y1="40" x2="34" y2="150" stroke="rgba(146,180,230,0.25)" stroke-width="0.5"/>
           <line x1="30" y1="40" x2="300" y2="40" stroke="rgba(146,180,230,0.2)" stroke-width="0.5" stroke-dasharray="2 3"/>
           <line x1="30" y1="95" x2="300" y2="95" stroke="rgba(146,180,230,0.2)" stroke-width="0.5" stroke-dasharray="2 3"/>
-          <path id="curve" fill="none" stroke="#8fb4f7" stroke-width="2.5"/>
+          <path id="curve" fill="none" stroke="#8dbdf3" stroke-width="2.5"/>
           <line x1="34" y1="150" x2="300" y2="150" stroke="rgba(146,180,230,0.3)" stroke-width="0.5"/>
           <g id="marks"></g>
           <g id="point-label"></g>
@@ -254,7 +254,7 @@ function drawCurve() {
     }
     c.setAttribute('cx', x); c.setAttribute('cy', y);
     c.setAttribute('r', i === selected ? r + 2 : r);
-    c.setAttribute('fill', i === selected ? '#e07a4a' : '#5b8def');
+    c.setAttribute('fill', i === selected ? '#f58245' : '#4f93e0');
     c.onclick = () => { selected = i; drawCurve(); readout(i, t, pct); };
     if (isNew) {
       c.classList.add('bead-in');
@@ -280,7 +280,7 @@ function drawCurve() {
   const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   bg.setAttribute('x', labelAnchor === 'end' ? labelX - bgW : (labelAnchor === 'start' ? labelX : labelX - bgW / 2));
   bg.setAttribute('y', labelY - 13); bg.setAttribute('width', bgW); bg.setAttribute('height', 17);
-  bg.setAttribute('rx', '4'); bg.setAttribute('fill', '#17202f'); bg.setAttribute('stroke', 'rgba(146,180,230,0.3)'); bg.setAttribute('stroke-width', '0.5');
+  bg.setAttribute('rx', '4'); bg.setAttribute('fill', '#142d4b'); bg.setAttribute('stroke', 'rgba(146,180,230,0.3)'); bg.setAttribute('stroke-width', '0.5');
   pointLabelG.appendChild(bg);
   const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
   lbl.setAttribute('x', labelX); lbl.setAttribute('y', labelY);
@@ -390,7 +390,7 @@ function renderBars() {
     }
     rect.setAttribute('x', towerX); rect.setAttribute('y', yTop);
     rect.setAttribute('width', towerW); rect.setAttribute('height', Math.max(1, layerH - 0.6));
-    rect.setAttribute('fill', i === n ? '#e07a4a' : '#5b8def');
+    rect.setAttribute('fill', i === n ? '#f58245' : '#4f93e0');
     rect.setAttribute('opacity', 0.35 + 0.65 * (i / n));
     rect.classList.remove('tower-layer', 'drop-in');
     void rect.getBoundingClientRect(); // форсируем рестарт анимации

@@ -9,7 +9,7 @@
   html, body { height: 100%; }
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-    background: #0d1420;
+    background: #091d34;
     color: #e4e9f2;
     margin: 0;
     padding: 1.2rem 2rem;
@@ -32,7 +32,7 @@
     margin-bottom: 0.5rem;
     flex: none;
   }
-  .back-link:hover { color: #8fb4f7; }
+  .back-link:hover { color: #8dbdf3; }
   body.embed .back-link { display: none; }
 
   /* ---- Тезис (компактная цитата-плашка) ---- */
@@ -44,7 +44,7 @@
     padding: 0.55rem 1rem 0.55rem 1.1rem;
     margin: 0 0 0.65rem;
     flex: none;
-    background: linear-gradient(135deg, rgba(91,141,239,0.14), rgba(91,141,239,0.02));
+    background: linear-gradient(135deg, rgba(79,147,224,0.14), rgba(79,147,224,0.02));
     border: 0.5px solid rgba(146,180,230,0.35);
     border-radius: 12px;
   }
@@ -54,7 +54,7 @@
     left: 0; top: 0.45rem; bottom: 0.45rem;
     width: 3px;
     border-radius: 2px;
-    background: #5b8def;
+    background: #4f93e0;
   }
   .thesis-quote {
     font-family: 'Space Grotesk', sans-serif;
@@ -65,7 +65,7 @@
     flex: 1;
     min-width: 0;
   }
-  .thesis-quote .num { color: #8fb4f7; }
+  .thesis-quote .num { color: #8dbdf3; }
   .thesis-src {
     flex: none;
     font-size: 11px;
@@ -75,7 +75,7 @@
     max-width: 190px;
   }
   .thesis-src a {
-    color: #8fb4f7;
+    color: #8dbdf3;
     text-decoration: none;
     border-bottom: 1px dotted rgba(143,180,247,0.5);
   }
@@ -124,13 +124,13 @@
     height: 18px;
     margin-top: 1px;
     border-radius: 5px;
-    border: 2px solid var(--c, #5b8def);
+    border: 2px solid var(--c, #4f93e0);
     display: flex;
     align-items: center;
     justify-content: center;
     transition: background 0.2s ease;
   }
-  .check-item.on .check-box { background: var(--c, #5b8def); }
+  .check-item.on .check-box { background: var(--c, #4f93e0); }
   .check-box svg {
     width: 12px; height: 12px;
     opacity: 0;
@@ -143,7 +143,7 @@
   .check-title {
     font-weight: 600;
     font-size: 13px;
-    color: var(--c, #8fb4f7);
+    color: var(--c, #8dbdf3);
     line-height: 1.25;
   }
   .check-desc {
@@ -188,7 +188,7 @@
     font-family: 'Space Mono', monospace;
     font-size: 12.5px;
     line-height: 1.6;
-    background: #0a0f1a;
+    background: #07172a;
     border: 1.5px solid rgba(146,180,230,0.25);
     border-radius: 14px;
     padding: 0.85rem 1rem;
@@ -280,7 +280,7 @@ const STEPS = [
   },
   {
     id: 'decompose',
-    color: '#5b8def',
+    color: '#4f93e0',
     title: 'Декомпозиция задачи',
     desc: 'Разбить просьбу на понятные шаги, каждый — с новой строки',
     slot: 'task',
@@ -342,7 +342,7 @@ function renderChecks() {
     item.dataset.id = step.id;
     item.innerHTML = `
       <span class="check-box">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5 9.5 18 20 6" stroke="#0d1420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5 9.5 18 20 6" stroke="#091d34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </span>
       <span class="check-text">
         <div class="check-title">${step.title}</div>
