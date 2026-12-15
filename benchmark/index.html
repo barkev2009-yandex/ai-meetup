@@ -16,6 +16,7 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,49.2px,46px);font
 .d{width:min(44px,49.9px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(146,180,230,.35);background:rgba(79,147,224,.06);display:flex;align-items:center;justify-content:center;font:13px 'Space Mono';color:#76839c;cursor:pointer}
 .d.on{background:#4f93e0;border-color:#8dbdf3;color:#fff;animation:pop .4s backwards}
 .d.solo{background:#ee6a23;border-color:#ffd9a0;color:#091d34}
+#st.dg{--g:18px;gap:var(--g);align-items:center}.dg .r{grid-template-columns:92px max-content 92px;gap:var(--g);width:max-content}.dg .ds{justify-content:flex-start;gap:var(--g)}.dg .d{width:58px;font-size:15px}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .big{font:600 28px 'Space Grotesk',sans-serif;color:#f3f6fc}
 .bar{display:flex;gap:3px;height:min(40px,46.1px)}
@@ -60,7 +61,7 @@ if(s==4)h='<div class="cols" style="grid-template-columns:repeat(3,1fr)">'+[["Te
 if(s==5){const R=[["Александр","Пушкин","М","№ 1, 4"],["Марина","Цветаева","Ж","№ 2, 5"],["Тест","Тестов","М","№ 3"]];
 h='<div class="c er"><div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#ff8a4c;margin-bottom:.6rem">Terra M · копирование CRM</div><div class="tr hd"><span>Имя</span><span>Фамилия</span><span>Пол</span><span>Услуги</span></div>'+R.map((r,i)=>'<div class="tr">'+r.slice(0,3).map((v,j)=>'<span class="w" style="--d:'+(1.4+i*.35+j*.1)+'s"><b>'+v+'</b><i>пусто</i></span>').join("")+'<span>'+r[3]+'</span></div>').join("")+'</div><div class="th late">«Проверил значения после сохранения», отчиталась Terra. Проверила только услуги</div>';}
 if(s==6)h='<div class="cols" style="grid-template-columns:repeat(3,1fr)">'+["Terra M","Astra M","Sol M"].map(n=>card(n,'<div style="margin-top:.6rem">Таблица результатов поиска упала на пагинации:<br><code>HierTupleType</code></div>')).join("")+'</div><div class="th">Повторяющуюся ошибку закрывает инструмент, memory bank или AGENTS.md, а не модель подороже</div>';
-$("st").innerHTML=h;$("st").style.animation="none";$("st").offsetWidth;$("st").style.animation="";
+$("st").className=s<2?"dg":"";$("st").innerHTML=h;$("st").style.animation="none";$("st").offsetWidth;$("st").style.animation="";
 $("dots").innerHTML=T.map((_,i)=>'<i class="'+(i==s?"a":"")+'"></i>').join("");
 document.querySelectorAll("[data-j]").forEach(e=>e.onclick=()=>$("cap").textContent="Ошибка "+(+e.dataset.j+1)+": "+E[e.dataset.j][1])}
 const go=d=>{const n=Math.min(6,Math.max(0,s+d));if(n!=s){s=n;draw()}};$("pv").onclick=()=>go(-1);$("nx").onclick=()=>go(1);

@@ -195,7 +195,7 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
   #additive-editor-slide.expanded .split-right { width: calc(100% - 460px - 3vw); opacity: 1; }
   .avs-frame { height: min(560px, 74vh); }
   .pe-frame { height: min(600px, 68vh); width: min(1180px, 96vw); }
-  .cm-frame { height: min(680px, 78vh); width: min(1180px, 96vw); }
+  .cm-frame { height: min(680px, 72vh); width: min(1180px, 96vw); }
   #additive-editor-slide .split-right iframe { height: min(640px, 76vh); }
 
   /* Токенизация: split-layout, развёрнут сразу (без пошагового reveal).
@@ -850,7 +850,7 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
   }
   svg .hz-reveal { transform-box: fill-box; transform-origin: center; transform: scale(0.6); transition-duration: 0.7s; }
   .hz-reveal.visible { opacity: 1; transform: none; }
-  .hz-svg { width: min(92vw, calc((100vh - 18rem) * 3.2)); height: auto; }
+  .hz-svg { width: min(92vw, calc((100vh - 26rem) * 3.2)); height: auto; }
   .hz-lb { font-size: 12px; font-family: 'Inter', sans-serif; text-anchor: middle; pointer-events: none; }
 
   /* ===== Слайд «Welcome to Unicraft!»: ковёр (rug-slide) ===== */
@@ -882,7 +882,7 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
   #plane-slide.s0 .h0,#plane-slide.s1 .h1,#plane-slide.s2 .h2{display:inline;animation:plane-fin .6s}
   @keyframes plane-fin {from{opacity:0}}
   #plane-slide.s0 .ln{opacity:0}
-  #plane-slide svg{width:min(94vw,calc((100vh - 18rem)*2.15));height:auto;overflow:visible}
+  #plane-slide svg{width:min(94vw,calc((100vh - 21rem)*2.15));height:auto;overflow:visible}
   #plane-slide .ln{fill:none;stroke:#8dbdf3;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s ease var(--d)}
   #plane-slide .fly>*,#plane-slide .craft>text{transition:opacity .4s var(--d)}
   #plane-slide .fly>*:not(.ln),#plane-slide .craft>text{opacity:0}
