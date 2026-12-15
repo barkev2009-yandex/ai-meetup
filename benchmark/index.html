@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Модели на реальных задачах</title><link rel="stylesheet" href="../assets/fonts/fonts.css">
+<!DOCTYPE html><html lang="ru"><head><script>try{if([location,parent.location].some(l=>new URLSearchParams(l.search).get('motion')==='off'))document.documentElement.classList.add('motion-off')}catch(e){}</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Модели на реальных задачах</title><link rel="stylesheet" href="../assets/fonts/fonts.css">
 <style>
 body.embed{background:transparent}body.embed #nav{display:none}html.embed{background:transparent}
 
@@ -39,7 +39,7 @@ button{background:rgba(91,141,239,.12);border:.5px solid rgba(146,180,230,.3);co
 .er{text-align:left}.tr{display:grid;grid-template-columns:1fr 1fr 110px 130px;gap:16px;padding:.55rem 0;border-top:1px solid rgba(146,180,230,.2);font-size:22px}.tr.hd{border:0;font-size:14px;color:#76839c}
 .w{display:grid}.w>*{grid-area:1/1;font-style:normal;font-weight:400}.w b{animation:gone .5s var(--d) forwards}.w i{opacity:0;color:#ff9466;animation:come .5s var(--d) forwards}
 @keyframes gone{to{opacity:0;filter:blur(6px);transform:translateY(-8px)}}@keyframes come{to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.c,.th{animation:none}.w b,.w i{animation-duration:.01s}}
+html.motion-off .c, html.motion-off .th {animation:none}html.motion-off .w b, html.motion-off .w i {animation-duration:.01s}
 html{overflow:hidden}body{position:absolute;left:50%;top:50%;width:1366px;height:768px!important;transform:translate(-50%,-50%) scale(var(--k,1))}</style></head><body><div id="s"><p class="eyebrow" id="ey"></p><h1 id="t"></h1><div id="st"></div><div id="cap"></div></div>
 <div id="nav"><button id="pv" aria-label="Назад">←</button><span id="dots"></span><button id="nx" aria-label="Дальше">→</button></div><script>
 const $=i=>document.getElementById(i);

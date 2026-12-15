@@ -219,7 +219,7 @@
     rr.setAttribute('x', e - r); rr.setAttribute('width', 2 * r); rr.setAttribute('rx', Math.min(r, 5));
     rs.forEach(function (q) { const x = e - r + 2 * r * q[0]; q[1].setAttribute('x1', x); q[1].setAttribute('x2', x); });
   }
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = document.documentElement.classList.contains('motion-off');
   let raf, t0;
   function step(ts) {
     if (!t0) t0 = ts;

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<script>/* анимации всегда включены, независимо от настроек ОС; выключить: ?motion=off */
+if (new URLSearchParams(location.search).get('motion') === 'off') document.documentElement.classList.add('motion-off');</script>
 <meta charset="UTF-8">
 <title>Аддитивный редактор — презентация</title>
 <link href="../assets/fonts/fonts.css" rel="stylesheet">
@@ -657,9 +659,7 @@
     color: #D97757; /* фирменный терракотовый цвет Anthropic/Claude */
     font-weight: 700;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .shannon-cursor { animation: none; opacity: 1; }
-  }
+  html.motion-off .shannon-cursor { animation: none; opacity: 1; }
 
   /* chrome */
   #progress {
@@ -800,9 +800,7 @@
     0%, 100% { opacity: 0.85; transform: scale(1); }
     50% { opacity: 1; transform: scale(1.06); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .thanks-badge .spark { animation: none; }
-  }
+  html.motion-off .thanks-badge .spark { animation: none; }
 
   /* ===== Бенчмарк моделей (bench-slide): вся страница ../benchmark/ в iframe ===== */
   .bench-slide { padding: 1rem 2vw 4.5rem; }
@@ -847,11 +845,9 @@
   @keyframes rug-px { 0%,100% { opacity: .05; } 50% { opacity: .55; } }
   @keyframes rug-ro { to { transform: rotate(360deg); } }
   @keyframes rug-sw { 0% { transform: translateX(-200px) skewX(-20deg); } 55%,100% { transform: translateX(720px) skewX(-20deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .rug-ch, .rug-tw, .rug-sh, .rug-mb, .rug-px, .rug-ro, .rug-ro2, .rug-sw { animation: none; }
-    .rug-ch, .rug-tw, .rug-px { opacity: .8; }
-    .hz-reveal { transition: none; }
-  }
+  html.motion-off .rug-ch, html.motion-off .rug-tw, html.motion-off .rug-sh, html.motion-off .rug-mb, html.motion-off .rug-px, html.motion-off .rug-ro, html.motion-off .rug-ro2, html.motion-off .rug-sw { animation: none; }
+    html.motion-off .rug-ch, html.motion-off .rug-tw, html.motion-off .rug-px { opacity: .8; }
+    html.motion-off .hz-reveal { transition: none; }
   /* ===== Слайд «Чертежа самолёта ещё нет» (plane-slide) ===== */
   #plane-slide { background-image: linear-gradient(rgba(91,141,239,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(91,141,239,.07) 1px, transparent 1px); background-size: 32px 32px; }
   #plane-slide h1{font-size:clamp(24px,3.6vw,46px);font-weight:600;margin:0 0 1rem;color:#f3f6fc}
@@ -890,7 +886,7 @@
   @keyframes plane-dash {to{stroke-dashoffset:-28}}
   #plane-slide .q{fill:#e8a085;font-size:60px;font-weight:600;text-anchor:middle}
   #plane-slide .note{fill:#e8a085;font-size:17px}
-  @media (prefers-reduced-motion: reduce) { #plane-slide * { animation: none !important; transition: none !important; } }
+  html.motion-off #plane-slide * { animation: none !important; transition: none !important; }
 </style>
 </head>
 <body>
@@ -1918,7 +1914,7 @@ function toggleFullscreen() {
   if (!svg) return;
   const nodeEls = Array.from(svg.querySelectorAll('circle.node'));
   const lineEls = Array.from(svg.querySelectorAll('line[data-from]'));
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = document.documentElement.classList.contains('motion-off');
 
   const nodes = nodeEls.map((el) => ({
     el,
