@@ -11,16 +11,12 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
   html, body {
     height: 100%;
     margin: 0;
-    background: linear-gradient(160deg, #11549f 0%, #0c3d7c 50%, #082c5c 100%);
+    background: #091d34;
     color: #e4e9f2;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
     overflow: hidden;
   }
 
-  body::before {
-    content: ''; position: fixed; top: 0; left: 0; right: 0; height: 5px;
-    background: var(--fis-orange); z-index: 20; pointer-events: none;
-  }
   #stage {
     position: relative;
     height: 100vh;
@@ -73,7 +69,7 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
     font-size: 14px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #ee6a23;
+    color: #4f93e0;
     font-weight: 500;
     margin: 0 0 1rem;
   }
@@ -97,7 +93,7 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
   }
   .title-slide {
     background:
-      radial-gradient(ellipse 80% 70% at 50% 40%, rgba(40,110,200,0.55) 0%, rgba(16,79,153,0) 75%);
+      radial-gradient(ellipse 80% 70% at 50% 40%, rgba(16,79,153,0.95) 0%, rgba(16,79,153,0.55) 45%, rgba(9,29,52,0) 100%);
   }
   .title-slide h1 { color: #fff; font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; font-size: clamp(34px, 5.4vw, 68px); font-weight: 600; letter-spacing: -0.02em; }
   .brand-logos {
@@ -768,6 +764,21 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
   }
   #fullscreen-btn:hover { color: #e4e9f2; border-color: rgba(79,147,224,0.5); }
 
+  #back-link {
+    position: fixed;
+    top: 20px; left: 20px;
+    z-index: 10;
+    font-size: 13px;
+    color: #9db0cc;
+    text-decoration: none;
+    background: rgba(9,29,52,0.7);
+    backdrop-filter: blur(10px);
+    border: 0.5px solid rgba(146,180,230,0.2);
+    border-radius: 10px;
+    padding: 9px 14px;
+  }
+  #back-link:hover { color: #8dbdf3; }
+
   .thanks-slide { overflow: hidden; }
   .thanks-bg {
     position: absolute;
@@ -913,6 +924,7 @@ if (new URLSearchParams(location.search).get('motion') === 'off') document.docum
 </head>
 <body>
 
+<a id="back-link" href="../">← Все демо</a>
 <button id="fullscreen-btn" onclick="toggleFullscreen()" aria-label="Полноэкранный режим">⛶</button>
 
 <div id="stage">
