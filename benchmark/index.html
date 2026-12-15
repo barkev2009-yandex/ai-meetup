@@ -17,6 +17,7 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,49.2px,46px);font
 .d.on{background:#4f93e0;border-color:#8dbdf3;color:#fff;animation:pop .4s backwards}
 .d.solo{background:#ee6a23;border-color:#ffd9a0;color:#091d34}
 #st.dg{--g:18px;gap:var(--g);align-items:center}.dg .r{grid-template-columns:92px max-content 92px;gap:var(--g);width:max-content}.dg .ds{justify-content:flex-start;gap:var(--g)}.dg .d{width:58px;font-size:15px}
+#t,#ey,#cap{transition:opacity .25s}.fo{opacity:0}.d{transition:background .35s,border-color .35s,color .35s}.big,.v{transition:opacity .3s}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .big{font:600 28px 'Space Grotesk',sans-serif;color:#f3f6fc}
 .bar{display:flex;gap:3px;height:min(40px,46.1px)}
@@ -53,8 +54,20 @@ let s=Math.min(6,Math.max(0,(+location.hash.slice(1)||1)-1));
 function dots(on){return M.map(m=>'<div class="r"><span class="nm">'+m[0]+'</span><div class="ds">'+[...m[1]].map((v,j)=>'<div class="d'+(on&&v=="1"?" on":"")+'" style="animation-delay:'+j*50+'ms" data-j="'+j+'">'+(j+1)+'</div>').join("")+'</div><span>'+(on?'<span class="big">'+m[2][0]+'</span> <span class="v">из 9</span>':'<span class="big">?</span>')+'</span></div>').join("")}
 function bars(){return '<div class="r br"><span></span><span></span><span class="v">не баги · вывод</span></div>'+M.map(m=>'<div class="r br"><span class="nm">'+m[0]+'</span><div class="bar">'+["p","g","q","n"].map((c,i)=>'<div class="'+c+'" style="width:'+m[2][i]/28*100+'%">'+m[2][i]+'</div>').join("")+'</div><span class="v">'+m[3]+' · '+m[4]+'</span></div>').join("")+'<div class="leg"><span><i class="p"></i>заложенные</span><span><i class="g"></i>другие настоящие</span><span><i class="q"></i>под вопросом</span><span><i class="n"></i>не баги</span></div>'}
 const card=(n,h)=>'<div class="c"><span class="nm">'+n+'</span>'+h+'</div>';
-function draw(){$("t").textContent=T[s];$("ey").textContent=EY[s];$("cap").innerHTML=C[s];
-let h=s<2?dots(s==1):s==2?bars():"";
+let prevS=-1;
+function res(i,on){const m=M[i];return on?'<span class="big">'+m[2][0]+'</span> <span class="v">из 9</span>':'<span class="big">?</span>'}
+function softText(){const els=[$("t"),$("ey"),$("cap")];els.forEach(e=>e.classList.add("fo"));
+ setTimeout(()=>{$("t").textContent=T[s];$("ey").textContent=EY[s];$("cap").innerHTML=C[s];els.forEach(e=>e.classList.remove("fo"))},250)}
+function morph(){const on=s==1;
+ document.querySelectorAll("#st .r").forEach((r,i)=>{
+  r.querySelectorAll(".d").forEach((d,j)=>{const hit=M[i][1][j]=="1";d.style.animationDelay=(j*45+i*70)+"ms";
+   if(on&&hit){d.classList.add("on")}else{d.classList.remove("on")}});
+  const last=r.lastElementChild;last.style.opacity=0;setTimeout(()=>{last.innerHTML=res(i,on);last.style.opacity=1},300+i*70)});
+ softText()}
+function draw(){const was=prevS;prevS=s;
+if(was>=0&&was<2&&s<2&&was!=s&&$("st").querySelector(".d")){morph();$("dots").innerHTML=T.map((_,i)=>'<i class="'+(i==s?"a":"")+'"></i>').join("");return}
+$("t").textContent=T[s];$("ey").textContent=EY[s];$("cap").innerHTML=C[s];
+h=s<2?dots(s==1):s==2?bars():"";
 if(s==3){const R=[["Прочитано токенов",[189,155,571],["189 тыс","155 тыс","571 тыс"]],["Написано токенов",[2.6,3.6,4.7],["2,6 тыс","3,6 тыс","4,7 тыс"]],["Время до ответа",[28,63,88],["28 с","63 с","88 с"]],["План, по ценам API",[0.05,0.35,0.24],["$0,05","$0,35","$0,24"]],["Вся сессия: недельный лимит",[5,12,4],["~5%","~12%","~4%"].map((v,i)=>v+' <small style="font-size:13px;color:#76839c">по API '+["$8,5","$20,6","$7,4"][i]+'</small>')]];
 h='<div class="m"><span></span><span class="nm">Terra M</span><span class="nm">Astra M</span><span class="nm">Sol M</span></div>'+R.map(r=>'<div class="m"><span class="ml">'+r[0]+'</span>'+r[1].map((v,i)=>'<div><span class="big" style="'+(v==Math.max(...r[1])?"color:#ff8a4c":"")+'">'+r[2][i]+'</span><div class="mb"><i style="width:'+v/Math.max(...r[1])*100+'%"></i></div></div>').join("")+'</div>').join("")}
 if(s==4)h='<div class="cols" style="grid-template-columns:repeat(3,1fr)">'+[["Terra M","Быстрый набросок","Детали пришлось вытягивать вопросами"],["Astra M","Сразу в работу","Но ошибка в именах всплыла уже после"],["Sol M","Подробно, но с лишним","Структуру пришлось перекраивать"]].map(c=>card(c[0],'<div class="nm" style="font-size:27px;line-height:1.25;margin:1rem 0 .8rem">'+c[1]+'</div><div style="font-size:19px;line-height:1.5">'+c[2]+'</div>')).join("")+'</div><div class="th">Читай и правь план до кода: потом переделать может не получиться</div>';
