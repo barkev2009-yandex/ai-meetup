@@ -9,7 +9,7 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,49.2px,46px);font
 #st{width:min(1100px,1256.7px);height:min(440px,430.1px);display:flex;flex-direction:column;justify-content:center;gap:12.3px;animation:in .5s}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 #cap{min-height:3.2em;margin-top:23.0px;font-size:clamp(15px,20.5px,19px);color:#b9c6dc;line-height:1.6}
-.r{display:grid;grid-template-columns:130px 1fr 150px;gap:20px;align-items:center;text-align:left}
+.r{display:grid;grid-template-columns:80px 1fr 80px;gap:20px;align-items:center;text-align:left}.r>.ds~span{text-align:center;white-space:nowrap}.r.br{grid-template-columns:80px 1fr 124px}.r.br>*:last-child{white-space:nowrap}
 .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#f3f6fc}
 .v{font-family:'Space Mono',monospace;font-size:14px;color:#8fb4f7}
 .ds{display:flex;justify-content:space-between}
@@ -50,7 +50,7 @@ const EY=["Задача 1 · поиск ошибок", "Задача 1 · пои
 const C=["Один промпт, пять моделей, одно приложение.", "Все девять нашли только Astra M и Sol.", "Прирост найденных ошибок от Terra к Sol небольшой, при этом токенов потрачено в 3.3 раза больше", "Работа шла по подписке: проценты оценочные, доллары показывают эквивалент по ценам API.", "", "Перед массовым изменением проверь на одной записи и смотри на весь объект.", "Если спотыкаются все, чинить надо не модель, а её окружение."];
 let s=Math.min(6,Math.max(0,(+location.hash.slice(1)||1)-1));
 function dots(on){return M.map(m=>'<div class="r"><span class="nm">'+m[0]+'</span><div class="ds">'+[...m[1]].map((v,j)=>'<div class="d'+(on&&v=="1"?" on":"")+'" style="animation-delay:'+j*50+'ms" data-j="'+j+'">'+(j+1)+'</div>').join("")+'</div><span>'+(on?'<span class="big">'+m[2][0]+'</span> <span class="v">из 9</span>':'<span class="big">?</span>')+'</span></div>').join("")}
-function bars(){return '<div class="r"><span></span><span></span><span class="v">не баги · вывод</span></div>'+M.map(m=>'<div class="r"><span class="nm">'+m[0]+'</span><div class="bar">'+["p","g","q","n"].map((c,i)=>'<div class="'+c+'" style="width:'+m[2][i]/28*100+'%">'+m[2][i]+'</div>').join("")+'</div><span class="v">'+m[3]+' · '+m[4]+'</span></div>').join("")+'<div class="leg"><span><i class="p"></i>заложенные</span><span><i class="g"></i>другие настоящие</span><span><i class="q"></i>под вопросом</span><span><i class="n"></i>не баги</span></div>'}
+function bars(){return '<div class="r br"><span></span><span></span><span class="v">не баги · вывод</span></div>'+M.map(m=>'<div class="r br"><span class="nm">'+m[0]+'</span><div class="bar">'+["p","g","q","n"].map((c,i)=>'<div class="'+c+'" style="width:'+m[2][i]/28*100+'%">'+m[2][i]+'</div>').join("")+'</div><span class="v">'+m[3]+' · '+m[4]+'</span></div>').join("")+'<div class="leg"><span><i class="p"></i>заложенные</span><span><i class="g"></i>другие настоящие</span><span><i class="q"></i>под вопросом</span><span><i class="n"></i>не баги</span></div>'}
 const card=(n,h)=>'<div class="c"><span class="nm">'+n+'</span>'+h+'</div>';
 function draw(){$("t").textContent=T[s];$("ey").textContent=EY[s];$("cap").innerHTML=C[s];
 let h=s<2?dots(s==1):s==2?bars():"";
