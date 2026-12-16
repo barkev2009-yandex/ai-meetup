@@ -13,9 +13,9 @@
   const MAX = 90;               // потолок числа снежинок
   const FRAME = 1000 / 30;
   const LAYERS = [              // дальние → ближние
-    { r: 5,  vx: 14, vy: 22, alpha: 0.35 },
-    { r: 8,  vx: 22, vy: 34, alpha: 0.45 },
-    { r: 12, vx: 32, vy: 50, alpha: 0.65 },
+    { r: 3.5, vx: 11, vy: 17, alpha: 0.16 },
+    { r: 5.5, vx: 16, vy: 26, alpha: 0.23 },
+    { r: 8,   vx: 24, vy: 38, alpha: 0.32 },
   ];
 
   const canvas = document.createElement('canvas');
