@@ -10,12 +10,12 @@
    - буфер холста не больше 1920px по ширине и без учёта devicePixelRatio;
    - 30 кадров в секунду; в скрытой вкладке браузер сам останавливает rAF. */
 (function () {
-  const MAX = 90;               // потолок числа снежинок
+  const MAX = 120;              // потолок числа снежинок
   const FRAME = 1000 / 30;
   const LAYERS = [              // дальние → ближние
-    { r: 3.5, vx: 11, vy: 17, alpha: 0.16 },
-    { r: 5.5, vx: 16, vy: 26, alpha: 0.23 },
-    { r: 8,   vx: 24, vy: 38, alpha: 0.32 },
+    { r: 2,   vx: 6,  vy: 9 , alpha: 0.08 },
+    { r: 3.8, vx: 12, vy: 19, alpha: 0.15 },
+    { r: 6.5, vx: 23, vy: 36, alpha: 0.27 },
   ];
 
   const canvas = document.createElement('canvas');
@@ -71,7 +71,7 @@
     const k = Math.min(1, 1920 / window.innerWidth);
     w = canvas.width = Math.round(window.innerWidth * k);
     h = canvas.height = Math.round(window.innerHeight * k);
-    count = Math.min(MAX, Math.round(w * h / 20000));
+    count = Math.min(MAX, Math.round(w * h / 14000));
   }
 
   function frame(t) {
