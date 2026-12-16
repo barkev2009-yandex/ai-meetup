@@ -93,7 +93,7 @@
   .col ul { font-size: 13px; color: #b9c6dc; margin: 0 0 1rem; padding-left: 1.1rem; line-height: 1.6; }
   .col ul:last-of-type { margin-bottom: 0; }
 
-  .scale-block { margin-top: 5rem; }
+  .scale-block { margin-top: auto; padding-top: 5rem; }
   .shared-slider {
     max-width: 460px;
     margin: 0 auto;
@@ -133,6 +133,16 @@
   .bar-fill { height: 100%; width: 0%; border-radius: 8px; transition: width 0.4s cubic-bezier(.22,.9,.3,1); }
   .bar-fill.agents { background: linear-gradient(90deg, #4f93e0, #8dbdf3); }
   .bar-fill.skills { background: linear-gradient(90deg, #5dcaa5, #9fe1cb); }
+
+  .bar-wrap { position: relative; }
+  .bar-lost {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 0;
+    background: repeating-linear-gradient(45deg, rgba(141,189,243,0.75) 0 3px, transparent 3px 8px);
+    border-radius: 0 8px 8px 0;
+    transition: width 0.4s cubic-bezier(.22,.9,.3,1);
+  }
+  .limit-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: #ef9f27; }
+  .limit-note { font-size: 11px; line-height: 16px; height: 16px; margin-top: 8px; color: #ef9f27; white-space: nowrap; }
 
   .footnote { font-size: 11px; color: #5f6b80; text-align: center; margin: 1.1rem 0 0; line-height: 1.45; }
   body.embed .footnote { margin-top: 0.9rem; }
@@ -179,10 +189,17 @@
         <div class="step scale-block" data-step="4">
           <div class="scale-row">
             <div class="scale-head">
-              <span>если включить все темы в один файл</span>
+              <span>все темы в одном AGENTS.md</span>
               <span class="val" id="am-val">0 ток.</span>
             </div>
-            <div class="bar-track"><div class="bar-fill agents" id="am-bar"></div></div>
+            <div class="bar-wrap">
+              <div class="bar-track bar-wrap">
+                <div class="bar-fill agents" id="am-bar"></div>
+                <div class="bar-lost" id="am-lost"></div>
+              </div>
+              <div class="limit-mark" id="am-limit"></div>
+            </div>
+            <div class="limit-note" id="am-note"></div>
           </div>
         </div>
       </div>
@@ -205,6 +222,7 @@
               <span class="val" id="sk-val">0 ток.</span>
             </div>
             <div class="bar-track"><div class="bar-fill skills" id="sk-bar"></div></div>
+            <div class="limit-note"></div>
           </div>
         </div>
       </div>
@@ -298,6 +316,8 @@ nextBtn.addEventListener('click', next);
 prevBtn.addEventListener('click', prev);
 
 const AVG_FULL = 2574, AVG_DESC = 94, PPTX_SKILL = 2000, MAX = 95000;
+// Лимит Codex по умолчанию (project_doc_max_bytes = 32 КиБ), в токенах грубо.
+const CODEX_LIMIT = 8000;
 const fmt = n => '~' + Math.round(n).toLocaleString('ru-RU') + ' ток.';
 
 function updateScales() {
@@ -305,7 +325,18 @@ function updateScales() {
   document.getElementById('n-val').textContent = n;
   const agentsTotal = AVG_FULL * n * 0.6;
   const skillsTotal = AVG_DESC * n + PPTX_SKILL;
-  document.getElementById('am-bar').style.width = Math.min(100, agentsTotal / MAX * 100) + '%';
+  const pct = t => Math.min(100, t / MAX * 100);
+  const limit = pct(CODEX_LIMIT);
+  const over = agentsTotal > CODEX_LIMIT;
+  const amBar = document.getElementById('am-bar');
+  amBar.style.width = pct(Math.min(agentsTotal, CODEX_LIMIT)) + '%';
+  amBar.style.borderRadius = over ? '8px 0 0 8px' : '';
+  const lost = document.getElementById('am-lost');
+  lost.style.left = limit + '%';
+  lost.style.width = Math.max(0, pct(agentsTotal) - limit) + '%';
+  document.getElementById('am-limit').style.left = limit + '%';
+  document.getElementById('am-note').textContent =
+    'лимит Codex по умолчанию ≈8 тыс.' + (over ? ' — хвост не загрузится' : '');
   document.getElementById('am-val').textContent = fmt(agentsTotal);
   document.getElementById('sk-bar').style.width = Math.min(100, skillsTotal / MAX * 100) + '%';
   document.getElementById('sk-val').textContent = fmt(skillsTotal);
